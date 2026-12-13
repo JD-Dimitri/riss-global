@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
-import { api, ApiError, type GraphLink, type Relation } from '../../api/knowledge'
+import { api, ApiError, type Graph, type GraphLink, type GraphNode, type Relation } from '../../api/knowledge'
+import { nodeInfo } from './graphFocus'
 import { PermalinkQr } from '../permalink/PermalinkQr'
 import { epistemicColor, epistemicLabel } from './legend'
 
@@ -17,7 +18,75 @@ function Badge({ status }: { status: string }) {
   )
 }
 
-export function NodePanel({ id, onSelectNode }: { id: string; onSelectNode: (id: string) => void }) {
+/** Liste de sphères avec leur nom et leurs informations ; chaque nom ouvre la sphère. */
+export function SphereList({
+  nodes,
+  onSelectNode,
+  relationOf,
+}: {
+  nodes: GraphNode[]
+  onSelectNode: (id: string) => void
+  relationOf?: (id: string) => string | undefined
+}) {
+  return (
+    <ul className="mt-2 flex flex-col gap-1.5">
+      {nodes.map((m) => (
+        <li key={m.id} className="rounded border border-riss-line p-2 text-sm">
+          <button
+            type="button"
+            className="text-left text-riss-cyan underline"
+            onClick={() => onSelectNode(m.id)}
+          >
+            {m.title}
+          </button>
+          <p className="mt-0.5 text-xs text-riss-muted">
+            {relationOf?.(m.id) ? `${relationOf(m.id)} · ` : ''}
+            {nodeInfo(m)}
+          </p>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function AttachedSpheres({
+  id,
+  graph,
+  onSelectNode,
+}: {
+  id: string
+  graph: Graph
+  onSelectNode: (id: string) => void
+}) {
+  const types = new Map<string, string>()
+  for (const l of graph.links) {
+    if (l.source === id) types.set(l.target, `→ ${l.type}`)
+    else if (l.target === id) types.set(l.source, `← ${l.type}`)
+  }
+  const attached = graph.nodes
+    .filter((m) => types.has(m.id))
+    .sort((a, b) => a.title.localeCompare(b.title, 'fr'))
+  if (attached.length === 0) return null
+  return (
+    <section aria-labelledby="attached-title">
+      <h3 id="attached-title" className="text-sm font-medium text-riss-cyan">
+        Sphères rattachées ({attached.length})
+      </h3>
+      <SphereList nodes={attached} onSelectNode={onSelectNode} relationOf={(m) => types.get(m)} />
+    </section>
+  )
+}
+
+export function NodePanel({
+  id,
+  onSelectNode,
+  graph,
+}: {
+  id: string
+  onSelectNode: (id: string) => void
+  /** Graphe affiché : sert à lister les sphères rattachées avec leurs informations. */
+  graph?: Graph
+}) {
   const node = useQuery({ queryKey: ['node', id], queryFn: ({ signal }) => api.node(id, signal) })
   const relations = useQuery({
     queryKey: ['node-relations', id],
@@ -65,6 +134,7 @@ export function NodePanel({ id, onSelectNode }: { id: string; onSelectNode: (id:
         <dd>{n.restitution}</dd>
       </dl>
       {n.summary ? <p className="text-sm leading-relaxed">{n.summary}</p> : null}
+      {graph ? <AttachedSpheres id={n.id} graph={graph} onSelectNode={onSelectNode} /> : null}
       {n.investigations ? (
         <section>
           <h3 className="text-sm font-medium text-riss-cyan">Investigations</h3>

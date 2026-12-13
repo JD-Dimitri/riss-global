@@ -4,7 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { api, ApiError, type Graph, type GraphLink } from '../../api/knowledge'
 import { GraphCanvas } from './GraphCanvas'
 import { domainColor, EPISTEMIC, epistemicLabel, NODE_TYPE_LABELS } from './legend'
-import { LinkPanel, NodePanel } from './NodePanel'
+import { LinkPanel, NodePanel, SphereList } from './NodePanel'
 import { hasWebGL } from './webgl'
 
 type View = '3d' | 'text'
@@ -345,7 +345,21 @@ export function NeuralPage() {
             {selectedLink ? (
               <LinkPanel link={selectedLink} onClose={() => setSelectedLink(null)} />
             ) : nodeId ? (
-              <NodePanel id={nodeId} onSelectNode={selectNode} />
+              <NodePanel id={nodeId} onSelectNode={selectNode} graph={visible} />
+            ) : domain && visible ? (
+              <section aria-labelledby="domain-spheres-title">
+                <h2 id="domain-spheres-title" className="text-lg font-semibold text-riss-cyan">
+                  Domaine {domain}
+                  {labels.get(domain) ? ` : ${labels.get(domain)}` : ''}
+                </h2>
+                <p className="mt-1 text-sm text-riss-muted">
+                  {visible.nodes.length} sphère(s) rattachée(s). Touchez-en une pour ouvrir sa fiche.
+                </p>
+                <SphereList
+                  nodes={[...visible.nodes].sort((a, b) => a.title.localeCompare(b.title, 'fr'))}
+                  onSelectNode={selectNode}
+                />
+              </section>
             ) : (
               <p className="text-sm text-riss-muted">
                 Sélectionnez un nœud pour afficher sa fiche, ses relations et leurs sources.

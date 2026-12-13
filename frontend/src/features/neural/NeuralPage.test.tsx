@@ -226,6 +226,28 @@ describe('RISS NEURAL', () => {
     expect(fetchMock).toHaveBeenCalledWith('/api/v1/graph?domain=ZZ', expect.anything())
   })
 
+  it('liste les sphères rattachées au nœud touché, avec leurs informations', async () => {
+    stubApi()
+    renderAt('/neural/DEMO-B')
+    const section = await screen.findByRole('region', { name: 'Sphères rattachées (1)' })
+    expect(within(section).getByRole('button', { name: 'Nœud fictif A' })).toBeInTheDocument()
+    expect(within(section).getByText(/← INFLUENCES · .* · domaine ZZ · Hypothèse/)).toBeInTheDocument()
+  })
+
+  it('affiche toutes les sphères d’un domaine choisi avec leurs informations', async () => {
+    stubApi()
+    renderAt('/neural')
+    await screen.findByRole('list', { name: 'Nœuds du graphe' })
+    await userEvent.click(screen.getByRole('tab', { name: 'Domaines' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'ZZ · Domaine fictif' }))
+    const section = await screen.findByRole('region', { name: 'Domaine ZZ : Domaine fictif' })
+    expect(
+      within(section).getByText('3 sphère(s) rattachée(s). Touchez-en une pour ouvrir sa fiche.'),
+    ).toBeInTheDocument()
+    expect(within(section).getAllByRole('listitem')).toHaveLength(3)
+    expect(within(section).getByText(/domaine ZZ · Controverse/)).toBeInTheDocument()
+  })
+
   it('colore et regroupe par domaine', async () => {
     stubApi()
     renderAt('/neural')

@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ForceGraph3DInstance, NodeObject } from '3d-force-graph'
 import type { Graph, GraphLink, GraphNode } from '../../api/knowledge'
+import type { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
+import { directNeighbors, LABEL_ALL_MAX, LABEL_INFO_MAX, nodeInfo } from './graphFocus'
 import { domainColor, epistemicColor, epistemicLabel, nodeSize } from './legend'
+import type { LabelStyle } from './nodeLabel'
 import { prefersReducedMotion } from './webgl'
 
 type Props = {
@@ -13,6 +16,18 @@ type Props = {
   colorMode?: 'epistemic' | 'domain'
   /** Attire les nœuds d'un même domaine vers un centre commun. */
   groupByDomain?: boolean
+}
+
+const NODE_REL_SIZE = 2.5
+
+/** Atténue une couleur hexadécimale vers le fond (nœuds hors du voisinage de la sélection). */
+function dim(hex: string): string {
+  const v = parseInt(hex.slice(1), 16)
+  const mix = (c: number, bg: number) => Math.round(c * 0.3 + bg * 0.7)
+  const r = mix((v >> 16) & 255, 2)
+  const g = mix((v >> 8) & 255, 6)
+  const b = mix(v & 255, 10)
+  return `#${((r << 16) | (g << 8) | b).toString(16).padStart(6, '0')}`
 }
 
 type GroupForce = ((alpha: number) => void) & { initialize: (nodes: NodeObject[]) => void }
@@ -79,6 +94,7 @@ export function GraphCanvas({
   const colorModeRef = useRef(colorMode)
   const groupRef = useRef(groupByDomain)
   const fitPending = useRef(true)
+  const neighborsRef = useRef(directNeighbors(graph, selected))
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
@@ -90,27 +106,57 @@ export function GraphCanvas({
     if (!el) return
     let disposed = false
     let observer: ResizeObserver | null = null
-    import('3d-force-graph')
-      .then(({ default: ForceGraph3D }) => {
+    Promise.all([import('3d-force-graph'), import('./nodeLabel')])
+      .then(([{ default: ForceGraph3D }, { makeNodeLabel, emptyLabel }]) => {
         if (disposed) return
         const fg = new ForceGraph3D(el, { controlType: 'orbit' })
+        const styleOf = (node: SimNode): LabelStyle | null => {
+          const sel = selectedRef.current
+          if (node.id === sel) return 'selected'
+          if (neighborsRef.current.has(node.id)) return 'normal'
+          if (latestGraph.current.nodes.length > LABEL_ALL_MAX) return null
+          return sel ? 'dimmed' : 'normal'
+        }
         fg.backgroundColor('#02060a')
           .showNavInfo(false)
           .nodeId('id')
-          .nodeRelSize(2.5)
+          .nodeRelSize(NODE_REL_SIZE)
           .nodeVal((n) => nodeSize((n as SimNode).degree))
           .nodeColor((n) => {
             const node = n as SimNode
             if (node.id === selectedRef.current) return '#ffffff'
-            return colorModeRef.current === 'domain'
-              ? domainColor(node.primaryDomain)
-              : epistemicColor(node.epistemicStatus)
+            const color =
+              colorModeRef.current === 'domain'
+                ? domainColor(node.primaryDomain)
+                : epistemicColor(node.epistemicStatus)
+            return styleOf(node) === 'dimmed' || (selectedRef.current && styleOf(node) === null)
+              ? dim(color)
+              : color
+          })
+          // Étiquette « nom : informations » sur chaque sphère (ou sur la sélection et ses voisins si le graphe est grand).
+          .nodeThreeObjectExtend(true)
+          .nodeThreeObject((n) => {
+            const node = n as SimNode
+            const style = styleOf(node)
+            if (!style) return emptyLabel()
+            // Nom et informations sur la sélection et ses voisins ; nom seul ailleurs, pour rester lisible.
+            const withInfo =
+              style === 'selected' ||
+              (style === 'normal' &&
+                (selectedRef.current !== null || latestGraph.current.nodes.length <= LABEL_INFO_MAX))
+            return makeNodeLabel(node.title, withInfo ? nodeInfo(node) : null, style)
           })
           .nodeLabel((n) => {
             const node = n as SimNode
             return `${node.title} · ${node.id} · ${epistemicLabel(node.epistemicStatus)}`
           })
-          .linkColor((l) => ((l as SimLink).causalClaim ? '#5ee7f2' : '#2b6f7a'))
+          .linkColor((l) => {
+            const link = l as SimLink
+            const color = link.causalClaim ? '#5ee7f2' : '#2b6f7a'
+            const sel = selectedRef.current
+            if (!sel) return color
+            return endId(link.source) === sel || endId(link.target) === sel ? '#5ee7f2' : dim(color)
+          })
           .linkOpacity(0.45)
           .linkWidth(0.4)
           .linkDirectionalArrowLength((l) => ((l as SimLink).direction === 'DIRECTED' ? 3 : 0))
@@ -128,12 +174,21 @@ export function GraphCanvas({
             // Cadrage automatique une fois la simulation stabilisée, à chaque nouveau jeu de données.
             if (fitPending.current) {
               fitPending.current = false
-              fg.zoomToFit(prefersReducedMotion() ? 0 : 600, 40)
+              fg.zoomToFit(prefersReducedMotion() ? 0 : 600, 90)
             }
           })
           .cooldownTicks(prefersReducedMotion() ? 0 : 200)
           .width(el.clientWidth)
           .height(el.clientHeight)
+        // Manipulation plus douce : rotation ralentie et amortie, zoom progressif (souris, tactile, pincement).
+        const controls = fg.controls() as OrbitControls
+        controls.rotateSpeed = 0.35
+        controls.zoomSpeed = 0.6
+        controls.panSpeed = 0.5
+        controls.enableDamping = !prefersReducedMotion()
+        controls.dampingFactor = 0.12
+        controls.minDistance = 15
+        controls.maxDistance = 2500
         fg.d3Force('domainGroup', groupRef.current ? domainGroupForce(0.08) : null)
         fg.graphData(copy(latestGraph.current))
         instance.current = fg
@@ -151,6 +206,7 @@ export function GraphCanvas({
 
   useEffect(() => {
     latestGraph.current = graph
+    neighborsRef.current = directNeighbors(graph, selectedRef.current)
     fitPending.current = true
     instance.current?.graphData(copy(graph))
   }, [graph])
@@ -173,8 +229,13 @@ export function GraphCanvas({
   useEffect(() => {
     // Le nœud sélectionné est mis en évidence (blanc) ; l'accesseur est réappliqué pour rafraîchir le rendu.
     selectedRef.current = selected
+    neighborsRef.current = directNeighbors(latestGraph.current, selected)
     const fg = instance.current
-    if (fg) fg.nodeColor(fg.nodeColor())
+    if (fg) {
+      fg.nodeColor(fg.nodeColor())
+      fg.linkColor(fg.linkColor())
+      fg.nodeThreeObject(fg.nodeThreeObject())
+    }
   }, [selected])
 
   if (error) {
