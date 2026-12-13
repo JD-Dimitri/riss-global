@@ -34,6 +34,7 @@ Mise à jour : 13/12/2026 (Europe/Paris). Référence : prompt V1.3. Ce document
 | F9 | Limitation des tentatives de connexion (5 par 15 minutes), déconnexion en POST, en-têtes de sécurité | `docs/09-SECURITY.md` |
 | F10 | Chargement à la demande (bundle initial 98 Ko compressé), 0 violation axe-core sur toutes les pages, mesures | `docs/10-PERFORMANCE-ACCESSIBILITY.md` |
 | F11 | Ce bilan, README avec les commandes | — |
+| Démo autonome | `npm run build:standalone` produit `frontend/dist-standalone/riss-global-demo.html` : un fichier unique, hors ligne, avec une API simulée sur un instantané du jeu FICTIF DEMO-* (`src/standalone/demo-snapshot.json`), une navigation par `#` et la connexion désactivée | build en CI, vérification Chromium hors ligne (0 requête externe) |
 
 ## Tests exécutés
 

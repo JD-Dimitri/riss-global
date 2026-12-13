@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { absoluteAppUrl, appHref } from '../../lib/appUrl'
 
 /**
  * Lien permanent et QR code (F7). Réservé aux contenus publics ; jamais pour une reconstruction (L6).
@@ -14,7 +15,7 @@ export function PermalinkQr({
   restitution?: string
 }) {
   const [svg, setSvg] = useState<string | null>(null)
-  const url = `${window.location.origin}${path}`
+  const url = absoluteAppUrl(path)
   const allowed = restitution !== 'REC'
 
   useEffect(() => {
@@ -48,7 +49,7 @@ export function PermalinkQr({
   return (
     <section aria-label="Lien permanent" className="flex flex-col gap-2 text-xs">
       <p className="text-riss-muted">Lien permanent</p>
-      <a href={path} className="break-all text-riss-cyan underline">
+      <a href={appHref(path)} className="break-all text-riss-cyan underline">
         {url}
       </a>
       {src ? (

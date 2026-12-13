@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { fetchHealth } from '../api/health'
+import { IS_STANDALONE } from '../lib/appUrl'
 
 export function ApiStatus() {
   const { data, isPending, isError } = useQuery({
@@ -12,6 +13,9 @@ export function ApiStatus() {
   let tone = 'text-riss-muted'
   if (isError) {
     label = 'API injoignable'
+    tone = 'text-amber-300'
+  } else if (data && IS_STANDALONE) {
+    label = 'Démonstration autonome : données fictives intégrées, sans serveur'
     tone = 'text-amber-300'
   } else if (data) {
     label =
