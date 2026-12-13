@@ -37,7 +37,9 @@ final class KnowledgeModelTest extends DatabaseTestCase
 
     private function node(string $id, ?Domain $domain = null, Visibility $visibility = Visibility::PRIVATE): KnowledgeNode
     {
-        $n = new KnowledgeNode($id, NodeType::KNOWLEDGE, 'Nœud fictif '.$id, strtolower($id), Origin::IA, Restitution::REC, EpistemicStatus::INV);
+        // Fixtures fictives : une reconstruction (REC) ne peut pas être publique (L6), les nœuds publics sont NEW.
+        $restitution = Visibility::PUBLIC === $visibility ? Restitution::NEW : Restitution::REC;
+        $n = new KnowledgeNode($id, NodeType::KNOWLEDGE, 'Nœud fictif '.$id, strtolower($id), Origin::IA, $restitution, EpistemicStatus::INV);
         $n->setPrimaryDomain($domain);
         $n->setVisibility($visibility);
         $this->em->persist($n);
@@ -72,6 +74,15 @@ final class KnowledgeModelTest extends DatabaseTestCase
         self::assertSame(Visibility::PRIVATE, $reloaded->getVisibility());
         self::assertSame('ZZ', $reloaded->getPrimaryDomain()?->getCode());
         self::assertCount(1, $reloaded->getDomains());
+    }
+
+    public function testReconstructionCannotBePublic(): void
+    {
+        $n = $this->node('FIX-R001');
+        self::assertSame(Restitution::REC, $n->getRestitution());
+
+        $this->expectException(\DomainException::class);
+        $n->setVisibility(Visibility::PUBLIC);
     }
 
     public function testBusinessIdIsUnique(): void

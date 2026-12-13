@@ -61,6 +61,7 @@ final class Presenter
                 'self' => '/api/v1/nodes/'.rawurlencode($n->getBusinessId()),
                 'neighborhood' => '/api/v1/graph/neighborhood?node='.rawurlencode($n->getBusinessId()),
                 'neural' => '/neural/'.rawurlencode($n->getBusinessId()),
+                'permalink' => '/n/'.rawurlencode($n->getBusinessId()),
             ],
         ];
     }
@@ -112,6 +113,7 @@ final class Presenter
                 'self' => '/api/v1/articles/'.rawurlencode($a->getBusinessId()),
                 'revisions' => '/api/v1/articles/'.rawurlencode($a->getBusinessId()).'/revisions',
                 'neural' => '/neural/'.rawurlencode($a->getNode()->getBusinessId()),
+                'permalink' => '/a/'.rawurlencode($a->getBusinessId()),
             ],
         ];
         if ($withContent) {

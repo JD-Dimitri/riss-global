@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import { api, ApiError, type GraphLink, type Relation } from '../../api/knowledge'
+import { PermalinkQr } from '../permalink/PermalinkQr'
 import { epistemicColor, epistemicLabel } from './legend'
 
 function Badge({ status }: { status: string }) {
@@ -90,6 +91,7 @@ export function NodePanel({ id, onSelectNode }: { id: string; onSelectNode: (id:
           ))}
         </ul>
       </section>
+      <PermalinkQr path={`/n/${encodeURIComponent(n.id)}`} label={n.id} restitution={n.restitution} />
       <p className="text-xs text-riss-muted">
         Sources et preuves : affichées par relation. Aucune relation n’est présentée comme causale sans statut
         explicite.

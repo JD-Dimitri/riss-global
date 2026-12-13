@@ -4,6 +4,7 @@ import { api, ApiError, type ArticleContent } from '../../api/knowledge'
 import { isEditor } from '../../api/auth'
 import { SiteHeader } from '../../components/SiteHeader'
 import { useSession } from '../auth/useSession'
+import { PermalinkQr } from '../permalink/PermalinkQr'
 
 const dateFormat = new Intl.DateTimeFormat('fr-FR', {
   dateStyle: 'long',
@@ -153,6 +154,7 @@ export function ArticlePage() {
             <dt className="text-riss-muted">Mise à jour</dt>
             <dd>{formatDate(a.updatedAt)}</dd>
           </dl>
+          <PermalinkQr path={`/a/${encodeURIComponent(a.id)}`} label={a.id} />
           <section aria-labelledby="revisions-title">
             <h2 id="revisions-title" className="font-medium text-riss-cyan">
               Historique des révisions

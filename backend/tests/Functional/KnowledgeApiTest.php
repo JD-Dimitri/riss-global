@@ -82,6 +82,8 @@ final class KnowledgeApiTest extends WebTestCase
         self::assertSame('ART-DEMO-G001', $data['article']['id']);
         self::assertArrayNotHasKey('provenanceRaw', $data);
         self::assertArrayNotHasKey('sourceLot', $data);
+        self::assertSame('/n/DEMO-G001', $data['links']['permalink']);
+        self::assertSame('/a/ART-DEMO-G001', $data['article']['links']['permalink']);
     }
 
     public function testRelationsOfNodeShowDirectionTypeAndStatus(): void

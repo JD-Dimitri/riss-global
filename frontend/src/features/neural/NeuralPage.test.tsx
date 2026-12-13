@@ -130,6 +130,27 @@ function renderAt(path: string) {
 afterEach(() => vi.unstubAllGlobals())
 
 describe('RISS NEURAL', () => {
+  it('résout un lien permanent et affiche le QR code du nœud', async () => {
+    stubApi()
+    renderAt('/n/DEMO-B')
+    expect(await screen.findByRole('heading', { name: 'Nœud fictif B' })).toBeInTheDocument()
+    expect(await screen.findByRole('img', { name: 'QR code du lien permanent : DEMO-B' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /\/n\/DEMO-B$/ })).toHaveAttribute('href', '/n/DEMO-B')
+  })
+
+  it('n’affiche ni lien public ni QR pour une reconstruction (L6)', async () => {
+    const fetchMock = stubApi()
+    const base = fetchMock.getMockImplementation()
+    fetchMock.mockImplementation(async (input: RequestInfo | URL) =>
+      String(input) === '/api/v1/nodes/DEMO-B' ? json({ ...nodeB, restitution: 'REC' }) : base!(input),
+    )
+    renderAt('/neural/DEMO-B')
+    expect(
+      await screen.findByText('Reconstruction : pas de lien public ni de QR code (L6).'),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('img', { name: /QR code/ })).not.toBeInTheDocument()
+  })
+
   it('bascule sur la vue texte sans WebGL et liste les nœuds par degré', async () => {
     stubApi()
     renderAt('/neural')

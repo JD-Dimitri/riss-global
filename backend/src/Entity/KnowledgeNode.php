@@ -261,6 +261,10 @@ class KnowledgeNode
 
     public function setVisibility(Visibility $visibility): void
     {
+        // L6 : une reconstruction (REC) reste privée, sans lien public ni QR.
+        if (Visibility::PUBLIC === $visibility && Restitution::REC === $this->restitution) {
+            throw new \DomainException('Une reconstruction (REC) ne peut pas être rendue publique (L6).');
+        }
         $this->visibility = $visibility;
     }
 
