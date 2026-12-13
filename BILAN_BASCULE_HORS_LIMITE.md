@@ -10,7 +10,7 @@ Mise à jour : 13/12/2026 (Europe/Paris). Référence : prompt V1.3. Ce document
 | Dépôt | https://github.com/JD-Dimitri/riss-global (public) |
 | Branche | `develop/riss-neural-mvp-01` (poussée) ; `main` inchangée (`9fcf773`), aucune fusion sans accord |
 | Dernier commit | voir `git log -1` sur la branche (ce fichier est mis à jour dans le même commit) |
-| Identité Git | `RISS GLOBAL Dev <dev@riss-global.invalid>` depuis D011, en configuration locale de chaque clone ; les premiers commits sont sous `JD-Dimitri` |
+| Identité Git | D011 : `RISS GLOBAL Dev <dev@riss-global.invalid>` pour les clones locaux ; D011-BIS validée le 13/12/2026 : identité technique attribuée par le connecteur GitHub autorisée sur la branche de développement exclusive ; les premiers commits sont sous `JD-Dimitri` |
 | Environnement de l'assistant | Conteneur cloud : PHP 8.6 (conda-forge) et PostgreSQL 16 temporaires pour les tests locaux ; la CI fait foi (PHP 8.4, PostgreSQL 17, Docker) |
 | Déploiement | aucun ; aucune migration de production |
 | Blocages | aucun |
