@@ -30,7 +30,7 @@ export function ArticleBody({ content }: { content: ArticleContent | null | unde
             {s.text}
           </p>
         ) : (
-          <section key={i} aria-label={s.title ?? s.type}>
+          <section key={i} aria-label={s.title}>
             {s.title ? <h2 className="text-lg font-medium text-riss-cyan">{s.title}</h2> : null}
             {s.text ? <p className="mt-2 leading-relaxed">{s.text}</p> : null}
             {s.items ? (

@@ -154,7 +154,7 @@ describe('RISS NEURAL', () => {
   it('bascule sur la vue texte sans WebGL et liste les nœuds par degré', async () => {
     stubApi()
     renderAt('/neural')
-    expect(screen.getByRole('heading', { name: 'RISS NEURAL' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'RISS NEURAL' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Vue 3D' })).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Vue texte' })).toHaveAttribute('aria-pressed', 'true')
     const list = await screen.findByRole('list', { name: 'Nœuds du graphe' })
@@ -198,7 +198,7 @@ describe('RISS NEURAL', () => {
   it('recherche un nœud et y navigue', async () => {
     stubApi()
     renderAt('/neural')
-    await userEvent.type(screen.getByLabelText('Rechercher un nœud'), 'fictif')
+    await userEvent.type(await screen.findByLabelText('Rechercher un nœud'), 'fictif')
     await userEvent.click(screen.getByRole('button', { name: 'OK' }))
     const results = await screen.findByRole('list', { name: 'Résultats de recherche' })
     expect(within(results).getByRole('button', { name: 'Nœud fictif C' })).toBeInTheDocument()

@@ -52,9 +52,11 @@ export function ArticleEditorPage() {
     return (
       <div className="min-h-screen">
         <SiteHeader title="Rédaction" />
-        <p role="alert" className="p-8 text-sm text-riss-muted">
-          Votre compte n’a pas le rôle de rédaction.
-        </p>
+        <main>
+          <p role="alert" className="p-8 text-sm text-riss-muted">
+            Votre compte n’a pas le rôle de rédaction.
+          </p>
+        </main>
       </div>
     )
   }
@@ -158,7 +160,7 @@ function EditorForm({
   return (
     <div className="min-h-screen">
       <SiteHeader title="Rédaction" />
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-8 sm:px-8 lg:grid-cols-2">
+      <main className="mx-auto grid max-w-6xl gap-8 px-4 py-8 sm:px-8 lg:grid-cols-2">
         <form onSubmit={submit} className="flex flex-col gap-4" aria-label="Éditeur d’article">
           <h2 className="text-xl font-semibold">
             {article ? `Modifier ${article.id} (révision ${baseRevision})` : 'Nouvel article'}
@@ -329,7 +331,7 @@ function EditorForm({
           {subtitle ? <p className="text-riss-muted">{subtitle}</p> : null}
           <ArticleBody content={{ sections: sections.map(fromDraft) }} />
         </section>
-      </div>
+      </main>
     </div>
   )
 }

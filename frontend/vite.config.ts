@@ -7,6 +7,10 @@ const apiTarget = process.env.VITE_API_PROXY_TARGET ?? 'http://localhost:8000'
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  build: {
+    // Le moteur 3D (three.js, ~1,5 Mo, ~410 Ko compressé) est chargé à la demande sur /neural uniquement.
+    chunkSizeWarningLimit: 1600,
+  },
   server: {
     host: true,
     port: 5173,

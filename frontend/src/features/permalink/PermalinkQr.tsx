@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import QRCode from 'qrcode'
 
 /**
  * Lien permanent et QR code (F7). Réservé aux contenus publics ; jamais pour une reconstruction (L6).
@@ -21,14 +20,18 @@ export function PermalinkQr({
   useEffect(() => {
     if (!allowed) return
     let cancelled = false
-    QRCode.toString(url, {
-      type: 'svg',
-      errorCorrectionLevel: 'M',
-      margin: 2,
-      color: { dark: '#02060a', light: '#ffffff' },
-    })
-      .then((s) => {
-        if (!cancelled) setSvg(s)
+    // Bibliothèque QR chargée à la demande.
+    import('qrcode')
+      .then(({ default: QRCode }) =>
+        QRCode.toString(url, {
+          type: 'svg',
+          errorCorrectionLevel: 'M',
+          margin: 2,
+          color: { dark: '#02060a', light: '#ffffff' },
+        }),
+      )
+      .then((result) => {
+        if (!cancelled) setSvg(result)
       })
       .catch(() => {
         if (!cancelled) setSvg(null)
