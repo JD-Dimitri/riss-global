@@ -1,22 +1,90 @@
 # BILAN_BASCULE_HORS_LIMITE — RISS GLOBAL
 
-Mise à jour : 13/12/2026 (Europe/Paris). Référence : prompt V1.3.
+Mise à jour : 13/12/2026 (Europe/Paris). Référence : prompt V1.3. Ce document permet à un autre assistant de reprendre sans l'historique des conversations.
+
+## Synthèse
 
 | Rubrique | État |
 |---|---|
-| Projet | RISS GLOBAL : encyclopédie systémique, RISS NEURAL (graphe 3D), RISS EDITIONS |
+| Projet | RISS GLOBAL : encyclopédie systémique (ENCYCLOPEDIA), graphe 3D (NEURAL), édition imprimée (EDITIONS, hors MVP01) |
 | Dépôt | https://github.com/JD-Dimitri/riss-global (public) |
-| Branche | `develop/riss-neural-mvp-01` (poussée) ; `main` inchangée (`9fcf773`) |
+| Branche | `develop/riss-neural-mvp-01` (poussée) ; `main` inchangée (`9fcf773`), aucune fusion sans accord |
 | Dernier commit | voir `git log -1` sur la branche (ce fichier est mis à jour dans le même commit) |
-| Environnement de l'assistant | PHP 8.6 (conda-forge) et PostgreSQL 16 temporaires pour les tests locaux ; la CI fait foi (PHP 8.4, PostgreSQL 17) |
-| Identité Git | `RISS GLOBAL Dev <dev@riss-global.invalid>` depuis D011 ; les 4 premiers commits sont sous `JD-Dimitri` |
-| Fonctionnalités réalisées | F0 audit et gouvernance. F1 socle : Docker Compose (PostgreSQL 17, php-fpm 8.4, nginx, Vite), Symfony 7.4 `/api/v1/health` avec contrôle base et en-têtes de sécurité, React 19 avec accueil à deux entrées et état de l'API. F2 modèle de données : 10 entités Doctrine, 2 migrations (schéma avec contraintes et déclencheurs append-only ; domaines A–AZ et méthodologies), voisinage par CTE récursive bornée. F3 API publique en lecture `/api/v1` : domaines, méthodologies, nœuds (filtres, pagination), relations, graphe global, voisinage et statistiques (taille = degré, expliquée), articles et révisions, recherche plein texte française ; erreurs problem+json ; aucune donnée privée exposée (404) ; contrat OpenAPI 3.1 (`docs/openapi.yaml`) vérifié par test ; jeu de démonstration fictif `riss:demo:load` (22 nœuds DEMO, 24 relations, article pilote marqué démonstration). F5 interface RISS NEURAL (`/neural`, `/neural/:id`) : graphe 3D (3d-force-graph chargé à la demande), fond noir, couleur par statut épistémique, taille = degré, filaments clairs pour les relations à prétention causale, panneau gauche (recherche, filtre par domaine, profondeur du voisinage, légende), fiche du nœud à droite (statuts, domaines, résumé, relations directes avec justification et sources), fiche de lien, vue texte équivalente (accessibilité, absence de WebGL), mise en page mobile empilée. F4 (lecture) : liste des articles publics (`GET /api/v1/articles`), lecture d'un article en sections structurées avec avertissement, statuts éditorial et scientifique, historique des révisions et consultation d'une révision antérieure ; F6 (navigation) : article → « Voir dans RISS NEURAL », fiche nœud → « Lire l'article ». F8 import en base : commande `riss:corpus:import` (à blanc par défaut, `--apply`), tout en DRAFT et PRIVATE, refus de toute promotion, idempotente (empreinte, nœuds, relations), journalisée ; essai local sur les lots 01–05 : 323 nœuds, 20 propositions ou pistes, 1 069 relations, 0 écartée. F4 édition : comptes de rédaction (`riss:user:create`, mot de passe saisi masqué), connexion par session (cookie HttpOnly, SameSite=Lax), jeton CSRF exigé sur toute écriture, rôles ROLE_EDITOR, ROLE_REVIEWER, ROLE_ADMIN ; API `/api/v1/editor` (création de l'article d'un nœud, privé par défaut ; révisions protégées contre les conflits ; contenu structuré validé) ; interface de connexion et éditeur par sections avec aperçu ; journal d'audit. F7 : liens permanents `/n/:id` (nœud, alias résolus) et `/a/:id` (article), QR code SVG produit localement sur la fiche du nœud et l'article, refusé pour une reconstruction (L6) ; le modèle interdit désormais de rendre public un nœud REC. F9 : limitation des tentatives de connexion (5 par 15 minutes, 429), déconnexion en POST seulement, synthèse des mesures et des points ouverts dans `docs/09-SECURITY.md`. F10 : chargement à la demande de NEURAL, de l'éditeur et du QR (bundle initial 98 Ko compressé), audit axe-core à 0 violation sur toutes les pages, mesures dans `docs/10-PERFORMANCE-ACCESSIBILITY.md`. Convertisseur de corpus v2.3 (quatre axes, L1–L9, axes explicites contrôlés, propositions en tableau ou en puces identifiées, pistes INV), schéma JSON v0.2, exemple fictif, contrat d'import. |
-| Tests | Backend : PHPUnit 47 tests, 296 assertions (21 d'intégration PostgreSQL dont 6 import sur l'exemple fictif, 12 API publique, 9 rédaction et sécurité, 1 contrat OpenAPI, 4 santé) + PHPStan niveau 8, migrations montée/descente/remontée et validation du schéma (local et CI). Frontend : 21 tests Vitest (7 NEURAL dont lien permanent et L6, 4 encyclopédie, 5 rédaction, sur données fictives), Oxlint, typecheck, build, Prettier (local et CI). Corpus : 23 tests (local et CI). Docker : démarrage, santé API + base, persistance après redémarrage (CI). |
-| Résultats CI | CI verte sur `2c081e0` (F3) et `4125a81` (F2) ; runs verts aussi sur `b59df30` et `99f2862`. F5 vérifié aussi dans Chromium headless (WebGL SwiftShader) sur l'API locale avec le jeu de démonstration : rendu 3D, fiche, vue texte, mobile, aucune erreur console. F4 et la navigation article ↔ graphe vérifiés de la même façon. Parcours de rédaction vérifié de bout en bout en local (connexion, modification, nouvelle révision visible, déconnexion) avec un compte jetable local. Le résultat du dernier commit est à vérifier dans GitHub Actions. |
-| Corpus | Lots 01 à 05 V0.1 (323 entrées) convertis en v0.2 hors dépôt public, dans le dossier projet `riss-global-corpus/` (`lots-01-05.v0.2.json`, rapport `LOTS-01-05-MIGRATION-REPORT.md`) : 0 erreur, 3 avertissements (libellés I, N, O, Q17), 1 038 relations candidates, 1 suspendue, 20 propositions ou pistes du fondateur. Prochain lot attendu : P à S (112). |
-| Travaux restants | circuit de publication (Q18) ; configuration de production (CSP, nginx du frontend, HTTPS) ; F10 restant performance, responsive, accessibilité ; F11 passation (prompt §17) |
+| Identité Git | `RISS GLOBAL Dev <dev@riss-global.invalid>` depuis D011, en configuration locale de chaque clone ; les premiers commits sont sous `JD-Dimitri` |
+| Environnement de l'assistant | Conteneur cloud : PHP 8.6 (conda-forge) et PostgreSQL 16 temporaires pour les tests locaux ; la CI fait foi (PHP 8.4, PostgreSQL 17, Docker) |
+| Déploiement | aucun ; aucune migration de production |
 | Blocages | aucun |
-| Décisions attendues | Q12 à Q18 (`docs/14-OPEN-QUESTIONS.md`) |
-| Prochaine action concrète | F11 : passation finale du MVP01 (guide de reprise, mise à jour de l'architecture, jauges) ; puis décisions Q12 à Q18 du fondateur |
-| JP | F0 100 % ; F1 100 % ; contrat corpus 100 % ; F2 100 % (CI verte) ; F3 100 % (CI verte) ; F7 100 % ; F9 80 % ; F10 80 % (reste : lecteur d'écran réel, Lighthouse en production) (reste : CSP frontend en production, revue externe) ; F8 import 90 % (reste : extension aux articles et sources, interface d'import) ; F4 lecture 100 %, F4 édition 85 % (reste : circuit de publication Q18, relecture) ; F6 70 % ; F5 85 % (reste : regroupement visuel par domaine, onglets Événements/Sources/Investigations du panneau gauche, tiroirs mobiles repliables, performances au-delà de 2 000 nœuds) |
-| JPGLOB | environ 78 % du MVP01 (F0 à F3, F7, essentiel de F4 à F6 et F8 à F10 ; pas encore de passation finale ni de configuration de production) |
+| Décisions attendues | Q12 à Q18 (`docs/14-OPEN-QUESTIONS.md`), dont Q18 : circuit de publication |
+| Prochaine action concrète | Décisions Q17 (libellés I, N, O) et Q18 (publication) ; puis configuration de production (nginx du frontend, CSP, HTTPS) dès qu'un hébergement est choisi par le fondateur |
+
+## Fonctionnalités réalisées (implémentées, testées, synchronisées ; non déployées)
+
+| Phase | Contenu | Preuves |
+|---|---|---|
+| F0 | Audit, gouvernance (`AGENTS.md`), architecture, décisions | `docs/F0-AUDIT.md`, `docs/13-DECISIONS.md` |
+| F1 | Docker Compose (PostgreSQL 17, php-fpm 8.4, nginx, Vite), Symfony 7.4 `/api/v1/health`, React 19, CI 4 jobs | CI |
+| Corpus | Convertisseur v2.3 (quatre axes, L1–L9), schéma JSON v0.2, exemple fictif, contrat d'import | 23 tests Python |
+| F2 | 11 entités Doctrine, 3 migrations (schéma avec contraintes et déclencheurs en ajout seul ; domaines A–AZ et méthodologies ; comptes), voisinage par CTE récursive bornée | tests d'intégration |
+| F3 | API publique en lecture `/api/v1` (domaines, méthodologies, nœuds, relations, graphe, voisinage, statistiques, articles, révisions, recherche), problem+json, rien de privé exposé, OpenAPI 3.1 vérifié par test, jeu de démonstration fictif `riss:demo:load` | `KnowledgeApiTest`, `OpenApiContractTest` |
+| F4 | Encyclopédie : liste, lecture en sections, révisions ; rédaction : comptes (`riss:user:create`), session HttpOnly SameSite=Lax, CSRF, rôles, API `/api/v1/editor`, éditeur par sections avec aperçu, conflits de révision | `EditorApiTest`, tests Vitest |
+| F5 | RISS NEURAL : graphe 3D (couleur = statut épistémique, taille = degré), recherche, filtre de domaine, voisinage, fiche du nœud et du lien, vue texte accessible, mobile | tests Vitest, vérification Chromium |
+| F6 | Navigation article ↔ graphe dans les deux sens | tests Vitest |
+| F7 | Liens permanents `/n/:id` (alias résolus) et `/a/:id`, QR code SVG local, jamais pour une reconstruction (L6, garde dans le modèle) | tests PHPUnit et Vitest |
+| F8 | `riss:corpus:import` : à blanc par défaut, `--apply`, tout en DRAFT et PRIVATE, aucune promotion, idempotent, journalisé ; essai local sur les lots 01–05 : 323 nœuds, 20 propositions ou pistes, 1 069 relations, 0 écartée | `CorpusImporterTest` (exemple fictif) |
+| F9 | Limitation des tentatives de connexion (5 par 15 minutes), déconnexion en POST, en-têtes de sécurité | `docs/09-SECURITY.md` |
+| F10 | Chargement à la demande (bundle initial 98 Ko compressé), 0 violation axe-core sur toutes les pages, mesures | `docs/10-PERFORMANCE-ACCESSIBILITY.md` |
+| F11 | Ce bilan, README avec les commandes | — |
+
+## Tests exécutés
+
+- Backend : PHPUnit 47 tests, 296 assertions ; PHPStan niveau 8 ; migrations montée, descente et remontée ; validation du schéma (local et CI).
+- Frontend : 21 tests Vitest sur données fictives, Oxlint, typecheck, build, Prettier (local et CI).
+- Corpus : 23 tests Python (local et CI).
+- Docker : démarrage, santé de l'API et de la base, persistance après redémarrage (CI).
+- Vérifications automatisées en Chromium headless sur l'API locale : rendu 3D, fiche, vue texte, mobile, parcours de rédaction de bout en bout (compte jetable local), liens permanents et QR, audit axe-core.
+
+## Résultats CI
+
+Tous les commits de F2 à F9 ont une CI 4/4 verte, sauf `675565f` (échec de mise en forme Prettier, corrigé par `875882e`, vert). Le résultat du dernier commit est à vérifier dans GitHub Actions.
+
+## Corpus
+
+Lots 01 à 05 V0.1 (323 entrées) convertis hors dépôt public, dans le dossier projet `riss-global-corpus/` (`lots-01-05.v0.2.json`, rapport `LOTS-01-05-MIGRATION-REPORT.md`) : 0 erreur, 3 avertissements (libellés I, N, O : Q17). Prochain lot attendu : P à S. Le corpus n'entre jamais dans le dépôt, les logs CI ni les artefacts (L9).
+
+## Reprise en local
+
+1. Cloner, se placer sur `develop/riss-neural-mvp-01`, configurer l'identité D011 localement.
+2. `cp .env.example .env`, puis `docker compose up -d --build`.
+3. Dans le conteneur `php` : `doctrine:migrations:migrate`, `riss:demo:load`, `riss:user:create … -r ROLE_EDITOR`.
+4. Interface sur http://localhost:5173.
+
+Sans Docker (conteneur d'assistant) : PHP 8.4 ou plus et PostgreSQL ; Composer peut exiger `--prefer-source` si le proxy bloque les archives GitHub.
+
+## Travaux restants
+
+- Circuit de publication (Q18) : relecture obligatoire avant mise en ligne d'une révision, et droit de publier.
+- Configuration de production : nginx du frontend, CSP, HTTPS, sauvegardes (relève d'un déploiement, non autorisé à ce stade).
+- F5 : regroupement visuel par domaine, onglets Événements, Sources, Investigations, tiroirs mobiles.
+- F8 : import des articles, sources et preuves quand le format du corpus les portera.
+- F10 : test avec un vrai lecteur d'écran, Lighthouse sur un build de production.
+
+## JP (jauge de progression)
+
+| Chantier | Avancement | État |
+|---|---|---|
+| F0 audit | ██████████ 100 % | CI verte |
+| F1 socle | ██████████ 100 % | CI verte |
+| F2 modèle | ██████████ 100 % | CI verte |
+| F3 API publique | ██████████ 100 % | CI verte |
+| F4 encyclopédie et rédaction | █████████░ 90 % | reste Q18 |
+| F5 RISS NEURAL | ████████░░ 85 % | reste regroupements, onglets |
+| F6 navigation | █████████░ 90 % | — |
+| F7 liens et QR | ██████████ 100 % | CI verte |
+| F8 import | █████████░ 90 % | reste articles et sources |
+| F9 sécurité | ████████░░ 80 % | reste production, revue externe |
+| F10 performance et accessibilité | ████████░░ 80 % | reste lecteur d'écran, Lighthouse |
+| F11 passation | ██████████ 100 % | ce document |
+
+## JPGLOB (jauge globale)
+
+Environ 80 % du MVP01 : tout le périmètre fonctionnel est implémenté et testé ; restent les décisions Q12 à Q18, la configuration de production et les finitions listées ci-dessus. Le projet global (MVP02 et suivants : EARTH, SOLAR, GALAXY, TIME, EDITIONS, COGNITION) n'est pas commencé.

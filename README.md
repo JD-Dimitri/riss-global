@@ -4,7 +4,7 @@
 
 Refonte intégrale du système sociétal : encyclopédie systémique, scientifique et critique de la société humaine (RISS ENCYCLOPEDIA), reliée à une visualisation interactive en 3D de ses interdépendances (RISS NEURAL), et préparant une édition imprimée (RISS EDITIONS).
 
-Statut : MVP01 en développement sur la branche `develop/riss-neural-mvp-01`. Aucun contenu publié, aucun déploiement.
+Statut : MVP01 en développement sur la branche `develop/riss-neural-mvp-01`. Seul un jeu de démonstration fictif est publiable ; aucun déploiement.
 
 ## Démarrage local
 
@@ -15,8 +15,19 @@ cp .env.example .env   # puis remplacer APP_SECRET et POSTGRES_PASSWORD
 docker compose up -d --build
 ```
 
-- API : http://localhost:8000/api/v1/health
-- Interface : http://localhost:5173
+- API : http://localhost:8000/api/v1/health (contrat : `docs/openapi.yaml`)
+- Interface : http://localhost:5173 (encyclopédie `/encyclopedia`, graphe `/neural`)
+
+Commandes utiles (dans le conteneur `php`) :
+
+```bash
+php bin/console doctrine:migrations:migrate          # schéma, domaines A–AZ, méthodologies
+php bin/console riss:demo:load                       # jeu de démonstration FICTIF (DEMO-*)
+php bin/console riss:user:create adresse@exemple "Nom" -r ROLE_EDITOR   # mot de passe demandé en saisie masquée
+php bin/console riss:corpus:import /chemin/hors-depot/lots.json         # à blanc ; ajouter --apply pour écrire
+```
+
+Les contenus importés restent privés (DRAFT, PRIVATE). Sécurité : `docs/09-SECURITY.md`. Performances et accessibilité : `docs/10-PERFORMANCE-ACCESSIBILITY.md`.
 
 ## Structure
 
@@ -56,8 +67,10 @@ cp .env.example .env   # then replace APP_SECRET and POSTGRES_PASSWORD
 docker compose up -d --build
 ```
 
-- API: http://localhost:8000/api/v1/health
-- Interface: http://localhost:5173
+- API: http://localhost:8000/api/v1/health (contract: `docs/openapi.yaml`)
+- Interface: http://localhost:5173 (encyclopedia `/encyclopedia`, graph `/neural`)
+
+Console commands (in the `php` container): `doctrine:migrations:migrate`, `riss:demo:load` (FICTIONAL demo data), `riss:user:create` (password asked interactively), `riss:corpus:import <file>` (dry run; `--apply` to write; imported content stays private).
 
 ### Layout
 
