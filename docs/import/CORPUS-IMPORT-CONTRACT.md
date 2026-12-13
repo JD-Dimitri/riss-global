@@ -1,4 +1,4 @@
-# Contrat d'import du corpus — v0.2 (convertisseur 2.1)
+# Contrat d'import du corpus — v0.2 (convertisseur 2.2)
 
 Destinataire : chantier scientifique (rédaction des lots) et chantier technique (import F8).
 Références : prompt V1.3 §15, §22, §23 ; décisions Q05 et L1–L9.
@@ -35,7 +35,7 @@ Champs obligatoires : Provenance, Définition de travail, Relations candidates, 
 
 Champs facultatifs à partir du LOT 03 : `- Origine :`, `- Restitution :`, `- Validation :`, `- Statut épistémique :`. Ils sont conservés dans `declaredAxes` et contrôlés : une origine ou une restitution différente de celle déduite de « Provenance » est une erreur ; une validation autre que DRAFT et un statut FE sont refusés (aucune promotion à la conversion).
 
-Propositions : en puces (`- …`) ou en tableau `| PL-… | proposition | rattachements | audit |`. Dans le tableau, l'identifiant de travail est conservé, les rattachements sont répartis entre `relatedEntries` et `relatedDomains`, et la restitution indiquée dans la phrase d'introduction de la section (« restitution REC ») est appliquée.
+Propositions : en puces (`- …`), en puces identifiées (`- PL-LOT04-01 : texte. Liens L005,L026.` ; un identifiant `INV-…` crée une piste d'investigation, statut INV) ou en tableau `| PL-… | proposition | rattachements | audit |`. Dans le tableau, l'identifiant de travail est conservé, les rattachements sont répartis entre `relatedEntries` et `relatedDomains`, et la restitution indiquée dans la phrase d'introduction de la section (« restitution REC ») est appliquée.
 
 ## 3. Les quatre axes (indépendants)
 

@@ -19,7 +19,7 @@ import uuid
 from pathlib import Path
 
 SCHEMA_VERSION = "0.2.0"
-CONVERTER_VERSION = "2.1.0"
+CONVERTER_VERSION = "2.2.0"
 UUID_NAMESPACE = uuid.UUID("6f1c3a52-6a0b-5d55-9c0e-52495353474c")  # fixe : UUID déterministes
 RECONCILIATION_FILE = Path(__file__).resolve().parents[2] / "data" / "schemas" / "corpus-reconciliation.v1.json"
 
@@ -76,6 +76,9 @@ VALIDATION_VALUES = {"DRAFT", "PROPOSED", "UNDER_REVIEW", "VALIDATED", "REJECTED
 EPISTEMIC_VALUES = {"FE", "FR", "HYP", "CTR", "INV", "PL", "INC", "REF"}
 RE_PROPOSAL_ROW = re.compile(r"^\|\s*(PL-[A-Z0-9-]+)\s*\|(.+)\|$")
 RE_SECTION_RESTITUTION = re.compile(r"restitution (HIST|REC|NEW)")
+# Puce avec identifiant (format LOT 04) : « - PL-LOT04-01 : texte. Liens L005,L026. … »
+RE_PROPOSAL_BULLET = re.compile(r"^- ((?:PL|INV)-[A-Z0-9-]+) : (.+)$")
+RE_BULLET_LINKS = re.compile(r"[Ll]iens ([A-Z]{1,2}\d{3}(?:\s*,\s*[A-Z]{1,2}\d{3})*)")
 REQUIRED_FIELDS = ("provenance", "workingDefinition", "candidateRelations", "status")
 
 
@@ -107,6 +110,10 @@ def parse_lot(text, lot_id, source_name, issues):
             cur_dom, cur, in_proposals = None, None, True
         elif line.startswith("## ") or line.startswith("# "):
             cur_dom, cur, in_proposals = None, None, False
+        elif in_proposals and (m := RE_PROPOSAL_BULLET.match(line)):
+            links = RE_BULLET_LINKS.search(m.group(2))
+            proposals.append({"workingId": m.group(1), "text": m.group(2).strip(), "line": n, "raw": raw.rstrip(),
+                              "candidates": [c.strip() for c in links.group(1).split(",")] if links else []})
         elif in_proposals and line.startswith("- "):
             proposals.append({"text": line[2:].strip(), "line": n, "raw": raw.rstrip()})
         elif in_proposals and (m := RE_PROPOSAL_ROW.match(line)):
@@ -319,12 +326,15 @@ def build(lots):
                 related_domains.append(c)
             else:
                 issues.append({"level": "error", "msg": f"{pid} → {c} : rattachement non reconnu"})
+        # INV-… : piste d'investigation du fondateur (statut INV), PL-… ou sans identifiant : proposition (PL).
+        is_investigation = pid.startswith("INV-")
         prop = {
-            "id": pid, "uuid": stable_uuid(f"proposal:{lot_id}:{pid}"), "nodeType": "proposition", "lotId": lot_id,
+            "id": pid, "uuid": stable_uuid(f"proposal:{lot_id}:{pid}"),
+            "nodeType": "investigation" if is_investigation else "proposition", "lotId": lot_id,
             "text": p["text"], "formulation": "PARAPHRASE",
             "provenance": {"raw": "section « Propositions fondatrices »", "rawCodes": [], "origin": "ORI",
                            "originAliasesApplied": [], "restitution": p["restitution"], "decisionTrace": []},
-            "epistemicStatus": "PL", "validationStatus": "DRAFT", "visibility": "PRIVATE",
+            "epistemicStatus": "INV" if is_investigation else "PL", "validationStatus": "DRAFT", "visibility": "PRIVATE",
             "publicLinkAllowed": False, "qrAllowed": False,
             "requiredReviews": ["SCIENTIFIC", "ETHICAL", "LEGAL"],
             "relatedEntries": related, "relatedDomains": related_domains,

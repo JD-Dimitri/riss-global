@@ -58,7 +58,7 @@ class ConverterV2Test(unittest.TestCase):
     def test_exit_code_and_counts(self):
         self.assertEqual(self.code, 0)
         self.assertEqual(self.doc["stats"]["entries"], 4)
-        self.assertEqual(self.doc["stats"]["proposals"], 2)
+        self.assertEqual(self.doc["stats"]["proposals"], 4)
         self.assertEqual(self.doc["stats"]["relations"], 11)
 
     def test_schema_validation(self):
@@ -127,6 +127,8 @@ class ConverterV2Test(unittest.TestCase):
 
     def test_proposals_are_distinct_nodes(self):
         for p in self.doc["proposals"]:
+            if p["id"].startswith("INV-"):
+                continue  # pistes d'investigation : test dédié
             self.assertEqual(p["nodeType"], "proposition")
             self.assertEqual(p["provenance"]["origin"], "ORI")
             self.assertEqual(p["epistemicStatus"], "PL")
@@ -217,6 +219,17 @@ class ExplicitAxesAndTableProposalsTest(unittest.TestCase):
         self.assertIn("| PL-LOT93-01 |", p["raw"]["text"])
         msgs = [i["msg"] for i in self.doc["issues"]]
         self.assertTrue(any("PL-LOT93-02 → I999" in m for m in msgs))
+
+    def test_bullets_with_working_ids_and_links(self):
+        pl = self.props["PL-LOT92-01"]
+        self.assertEqual(pl["nodeType"], "proposition")
+        self.assertEqual(pl["epistemicStatus"], "PL")
+        self.assertEqual(pl["relatedEntries"], ["RISS-E001", "RISS-B001"])
+        self.assertEqual(pl["provenance"]["restitution"], "REC")
+        inv = self.props["INV-LOT92-01"]
+        self.assertEqual((inv["nodeType"], inv["epistemicStatus"], inv["validationStatus"]),
+                         ("investigation", "INV", "DRAFT"))
+        self.assertEqual(inv["relatedEntries"], ["RISS-E001"])
 
     def test_bullet_proposals_unchanged(self):
         self.assertIn("RISS-PROP-LOT-91-001", self.props)
