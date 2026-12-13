@@ -83,6 +83,10 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm run build:standalone
+      - name: Navigateur des tests de bout en bout
+        run: npx playwright install --with-deps chromium
+      - name: Tests de bout en bout (version autonome, PC et mobile, hors ligne)
+        run: npm run e2e
       - name: Audit de sécurité des dépendances
         run: npm audit --audit-level=high
 
