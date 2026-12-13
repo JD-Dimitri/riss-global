@@ -161,6 +161,10 @@ paths:
     post:
       summary: "Déconnexion (jeton CSRF requis)"
       responses: { '204': { description: "Déconnecté" }, '403': { description: "Jeton CSRF absent ou invalide" } }
+  /editor/export:
+    get:
+      summary: "Export JSON du graphe public (ROLE_EDITOR, CA29) : nœuds publics, relations actives entre éléments publics, axes séparés ; aucun corpus privé (L9). Schéma riss.corpus.export 0.1.0"
+      responses: { '200': { description: OK }, '401': { description: Non authentifié }, '403': { description: Rôle manquant } }
   /editor/articles:
     post:
       summary: "Créer l'article d'un nœud (ROLE_EDITOR) ; révision 1, visibilité inchangée (PRIVATE)"

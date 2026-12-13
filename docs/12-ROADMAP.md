@@ -44,7 +44,7 @@ Principes transversaux, valables pour tous les MVP :
 | CA17–22 | Graphe → article, article → graphe, recentrage, recherche, filtres, relations indirectes | Vérifié | NeuralPage.test, Encyclopedia.test |
 | CA23–25 | Sources, faits et hypothèses distingués, statuts scientifiques | Vérifié | KnowledgeApiTest, NodePanel |
 | CA26–28 | Import, refus d'un import invalide, idempotence | Vérifié | CorpusImporterTest |
-| CA29 | Export | **Manquant** | — |
+| CA29 | Export | Vérifié : export JSON `riss.corpus.export` 0.1.0, public par l'API éditeur, privé par la commande hors dépôt | CorpusExporterTest, EditorApiTest |
 | CA30–33 | Lien permanent, QR, accès au graphe, stabilité après renommage | Vérifié | KnowledgeApiTest (alias), App.test, QR |
 | CA34 | Document éditorial pilote | **Manquant** | — |
 | CA35–37 | Historique, autorisations côté serveur, confidentialité | Vérifié | EditorApiTest, test anti-fuite L9 |
@@ -53,7 +53,7 @@ Principes transversaux, valables pour tous les MVP :
 | CA40 | Performances documentées | **Partiel** : pas de benchmark 1 000 à 10 000 nœuds | `10-PERFORMANCE-ACCESSIBILITY.md` |
 | CA41–45 | Limites, passation, formulations originales, fixtures identifiées, aucun secret | Vérifié | Bilan, convertisseur (texte brut conservé), DEMO-* |
 
-**Avancement MVP01 sur critères** : 41 critères vérifiés sur 45, soit 91 %. Restent CA09, CA29, CA34 et CA40.
+**Avancement MVP01 sur critères** : 42 critères vérifiés sur 45, soit 93 %. Restent CA09, CA34 et CA40.
 
 ## 3. MVP01 — registre des fonctionnalités
 
@@ -72,10 +72,10 @@ Principes transversaux, valables pour tous les MVP :
 | F10 | Performance, accessibilité | F5 | Partiel | CA38, CA40 | axe-core local | 411021f | M1-06 |
 | F11 | Passation, documentation | — | Fait, maintenu | CA41–42 | — | 9a59a90 | — |
 | PROD | Configuration de production préparée | F1 | Fait, non déployée | — | Job CI « Production » | 4d7678f | Hébergement à choisir |
-| M1-01 | Convertisseur v2.4 : formats des lots V0.2–V0.4 | F8 | Fait | Lots actifs convertis sans erreur de format | test_parse_lot_md | — | — |
-| M1-02 | Schéma JSON V0.3 : `extensions`, `lotVersion` | M1-01 | Fait | Validation du schéma | test_parse_lot_md | — | — |
-| M1-03 | Import par version de lot : une version active, remplacement transactionnel avec aperçu | M1-02 | Fait | Pas d'import cumulatif | CorpusImporterTest | — | — |
-| M1-04 | Export JSON du corpus et du graphe | F8 | À faire | CA29 | Test d'intégration | — | — |
+| M1-01 | Convertisseur v2.4 : formats des lots V0.2–V0.4 | F8 | Fait | Lots actifs convertis sans erreur de format | test_parse_lot_md | 6e36f2c | — |
+| M1-02 | Schéma JSON V0.3 : `extensions`, `lotVersion` | M1-01 | Fait | Validation du schéma | test_parse_lot_md | 6e36f2c | — |
+| M1-03 | Import par version de lot : une version active, remplacement transactionnel avec aperçu | M1-02 | Fait | Pas d'import cumulatif | CorpusImporterTest | 6e36f2c | — |
+| M1-04 | Export JSON du corpus et du graphe | F8 | Fait | CA29 | Test d'intégration | — | — |
 | M1-05 | Création de relation (API éditeur et interface) | F4 | À faire | CA09 | EditorApiTest | — | — |
 | M1-06 | Benchmarks synthétiques 100 à 10 000 nœuds | F5 | À faire | CA40 | Script de mesure | — | — |
 | M1-07 | Document éditorial pilote (chapitre « pollution maritime », démo) | F4, F7 | À faire | CA34 | Export vérifié | — | Format à choisir : Markdown/HTML imprimable au MVP01 |

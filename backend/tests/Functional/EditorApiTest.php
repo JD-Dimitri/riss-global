@@ -173,6 +173,38 @@ final class EditorApiTest extends WebTestCase
         $this->json('POST', '/api/v1/editor/articles', $this->articleInput(), 403, ['X-CSRF-Token' => $csrf]);
     }
 
+    public function testPublicExportIsEditorOnlyAndContainsNoPrivateData(): void
+    {
+        $this->json('GET', '/api/v1/editor/export', null, 401);
+        $this->login('relecteur@example.invalid');
+        $this->json('GET', '/api/v1/editor/export', null, 403);
+
+        $this->login();
+        $export = $this->json('GET', '/api/v1/editor/export');
+        self::assertSame('riss.corpus.export', $export['schema']);
+        self::assertSame('public', $export['scope']);
+        self::assertArrayNotHasKey('confidentiality', $export);
+        self::assertStringContainsString('attachment', (string) $this->client->getResponse()->headers->get('Content-Disposition'));
+        self::assertIsArray($export['nodes']);
+        self::assertNotEmpty($export['nodes']);
+        $ids = [];
+        foreach ($export['nodes'] as $node) {
+            \assert(\is_array($node));
+            self::assertSame('PUBLIC', $node['visibility']);
+            self::assertArrayNotHasKey('provenanceRaw', $node);
+            self::assertArrayNotHasKey('lotId', $node);
+            $ids[] = $node['id'];
+        }
+        self::assertIsArray($export['relations']);
+        foreach ($export['relations'] as $relation) {
+            \assert(\is_array($relation));
+            self::assertContains($relation['source'], $ids);
+            if ('entry' === $relation['targetKind']) {
+                self::assertContains($relation['target'], $ids);
+            }
+        }
+    }
+
     public function testCreateReviseAndConflict(): void
     {
         $csrf = $this->login();

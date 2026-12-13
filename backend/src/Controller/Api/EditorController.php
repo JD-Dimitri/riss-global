@@ -9,6 +9,7 @@ use App\Editor\ArticleContentValidator;
 use App\Entity\AuditLog;
 use App\Entity\EncyclopediaArticle;
 use App\Entity\User;
+use App\Export\CorpusExporter;
 use App\Repository\EncyclopediaArticleRepository;
 use App\Repository\KnowledgeNodeRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -35,7 +36,19 @@ final class EditorController
         private readonly EncyclopediaArticleRepository $articles,
         private readonly KnowledgeNodeRepository $nodes,
         private readonly ArticleContentValidator $validator,
+        private readonly CorpusExporter $exporter,
     ) {
+    }
+
+    /** Export JSON du graphe public (CA29). Le corpus privé ne passe jamais par le réseau : commande riss:corpus:export. */
+    #[Route('/export', name: 'api_v1_editor_export', methods: ['GET'])]
+    public function export(): JsonResponse
+    {
+        $response = new JsonResponse($this->exporter->export(CorpusExporter::SCOPE_PUBLIC));
+        $response->headers->set('Content-Disposition', 'attachment; filename="riss-global-export-public.json"');
+        $response->headers->set('Cache-Control', 'no-store');
+
+        return $response;
     }
 
     #[Route('/articles/{id}', name: 'api_v1_editor_article', methods: ['GET'], requirements: ['id' => '[A-Za-z0-9-]{1,200}'])]

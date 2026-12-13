@@ -107,6 +107,13 @@ Fichier : `data/schemas/corpus-lot.v0.3.schema.json`. Rétrocompatible avec les 
 - Un même `lotId` présent deux fois dans un même lot de fichiers est une erreur : une seule version active par lot.
 - Fixture fictive : `tests/corpus/fixtures/LOT_FICTIF_04_V0.4.md` (LOT 94).
 
-## 11. Évolutions prévues
+## 11. Export (CA29)
+
+Schéma `riss.corpus.export` 0.1.0 : `domains`, `nodes` (axes séparés, alias), `relations`, `stats`.
+
+- Portée publique (par défaut) : `GET /api/v1/editor/export` (ROLE_EDITOR) ou `php bin/console riss:corpus:export <fichier>`. Seuls les nœuds `PUBLIC` et les relations actives entre éléments publics ; ni provenance brute, ni lot source, ni pistes.
+- Portée privée : uniquement en console, `--include-private`. Ajoute les DRAFT, `lotId`, `investigations`, `provenanceRaw`, les relations suspendues avec leur décision, et le marqueur `confidentiality`. La commande refuse d'écrire dans le dépôt Git (L9), n'écrase rien sans `--force` et crée le fichier en mode 0600. Le corpus privé ne passe jamais par le réseau.
+
+## 12. Évolutions prévues
 
 Le format v0.2 couvre `nodes`, `proposals` et `relations`. En F2 et F8, il sera étendu aux autres clés du prompt §15 (articles, claims, sources, evidence, principles, methodologies) sans casser la compatibilité.
