@@ -44,7 +44,7 @@ Tests : `EditorApiTest` (8 cas : session anonyme, 401, message générique, cook
 ## Points ouverts
 
 1. **Circuit de publication (Q18)** : une nouvelle révision d'un article déjà public est visible immédiatement. Décision du fondateur attendue.
-2. **CSP du frontend** : en développement, le frontend est servi par Vite. La politique CSP du site public sera posée avec la configuration de production (F10), qui n'existe pas encore.
+2. **CSP du frontend** : en développement, le frontend est servi par Vite. La configuration de production préparée (`infrastructure/docker/production/nginx.conf`, non déployée) pose `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; frame-ancestors 'none'`. `style-src 'unsafe-inline'` reste nécessaire pour les attributs `style` de React (couleurs de légende). Le job CI « Configuration de production » vérifie ces en-têtes ; HSTS n'est envoyé que derrière HTTPS (`X-Forwarded-Proto`).
 3. **HTTPS, HSTS, sauvegardes, journalisation centralisée** : relèvent du déploiement, non autorisé à ce stade.
 4. **Création de comptes** : uniquement en console ; pas de réinitialisation de mot de passe en libre-service.
 5. **Revue de sécurité externe** : non réalisée.

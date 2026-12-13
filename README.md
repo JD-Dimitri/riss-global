@@ -52,6 +52,16 @@ Le corpus scientifique n'est pas publié dans ce dépôt. Règles de contributio
 
 ---
 
+## Production (préparée, non déployée)
+
+`docker-compose.prod.yml` construit une image php-fpm sans outils de développement et une image nginx qui sert le frontend compilé avec une CSP stricte. Aucun hébergement n'est choisi et rien n'est déployé. Pour l'essayer en local, avec des secrets générés et jamais commités :
+
+```bash
+printf 'APP_SECRET=%s\nPOSTGRES_PASSWORD=%s\nPUBLIC_BASE_URL=http://127.0.0.1:8080\n' "$(openssl rand -hex 32)" "$(openssl rand -hex 16)" > /tmp/riss-prod.env
+docker compose -f docker-compose.prod.yml --env-file /tmp/riss-prod.env up -d --build --wait
+docker compose -f docker-compose.prod.yml --env-file /tmp/riss-prod.env exec php php bin/console doctrine:migrations:migrate -n
+```
+
 ## English
 
 Complete redesign of the societal system: a systemic, scientific and critical encyclopedia of human society (RISS ENCYCLOPEDIA), linked to an interactive 3D visualization of its interdependencies (RISS NEURAL), and preparing a printed edition (RISS EDITIONS).
