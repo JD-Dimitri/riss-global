@@ -6,9 +6,10 @@ Statut : adopté (13/12/2026), aligné sur le PROMPT GLOBAL V2.0 (Q01–Q08, L1�
 
 1. GitHub `JD-Dimitri/riss-global` pour le code synchronisé.
 2. `RISS_GLOBAL_PROMPT_V2.0.md` (13/12/2026, document privé hors dépôt) pour les exigences et la planification ; il remplace V1.1 à V1.9. L'atlas visuel sert pour la direction graphique uniquement (Q02).
-5. `docs/30-AUDIT-IMPACT-V2.0.md` pour les écarts entre V2.0 et l'existant.
 3. `BILAN_BASCULE_HORS_LIMITE.md` pour l'état de reprise.
 4. `docs/13-DECISIONS.md` pour les décisions validées.
+5. `docs/30-AUDIT-IMPACT-V2.0.md` pour les écarts entre V2.0 et l'existant.
+6. `docs/12-ROADMAP.md` pour la feuille de route et le registre d'avancement.
 
 ## Avant chaque intervention
 
