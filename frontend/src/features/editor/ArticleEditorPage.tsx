@@ -318,7 +318,10 @@ function EditorForm({
             {save.isPending ? 'Enregistrement…' : 'Enregistrer'}
           </button>
         </form>
-        <section aria-labelledby="preview-title" className="flex flex-col gap-4 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:self-start lg:overflow-y-auto">
+        <section
+          aria-labelledby="preview-title"
+          className="flex flex-col gap-4 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:self-start lg:overflow-y-auto"
+        >
           <h2 id="preview-title" className="text-xl font-semibold">
             Aperçu
           </h2>
