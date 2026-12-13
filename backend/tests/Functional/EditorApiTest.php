@@ -171,13 +171,13 @@ final class EditorApiTest extends WebTestCase
         $csrf = $this->login('relecteur@example.invalid');
         $this->json('GET', '/api/v1/editor/articles/ART-DEMO-G001', null, 403);
         $this->json('POST', '/api/v1/editor/articles', $this->articleInput(), 403, ['X-CSRF-Token' => $csrf]);
+        $this->json('POST', '/api/v1/editor/relations', ['source' => 'DEMO-H001', 'target' => 'DEMO-B002', 'type' => 'RELATED_TO'], 403, ['X-CSRF-Token' => $csrf]);
+        $this->json('GET', '/api/v1/editor/export', null, 403);
     }
 
     public function testPublicExportIsEditorOnlyAndContainsNoPrivateData(): void
     {
         $this->json('GET', '/api/v1/editor/export', null, 401);
-        $this->login('relecteur@example.invalid');
-        $this->json('GET', '/api/v1/editor/export', null, 403);
 
         $this->login();
         $export = $this->json('GET', '/api/v1/editor/export');
@@ -203,6 +203,35 @@ final class EditorApiTest extends WebTestCase
                 self::assertContains($relation['target'], $ids);
             }
         }
+    }
+
+    public function testEditorCreatesDraftRelationWithGuards(): void
+    {
+        $relation = ['source' => 'DEMO-H001', 'target' => 'DEMO-B002', 'type' => 'RELATED_TO', 'description' => 'Piste fictive de test.'];
+        // Écriture anonyme : refusée dès le contrôle CSRF.
+        $this->json('POST', '/api/v1/editor/relations', $relation, 403);
+
+        $csrf = $this->login();
+        $this->json('POST', '/api/v1/editor/relations', $relation, 403);
+        $created = $this->json('POST', '/api/v1/editor/relations', $relation, 201, ['X-CSRF-Token' => $csrf]);
+        self::assertSame('DEMO-H001', $created['source']);
+        self::assertSame('DEMO-B002', $created['target']);
+        self::assertSame('HYP', $created['epistemicStatus']);
+        self::assertSame('DRAFT', $created['validationStatus']);
+        self::assertSame('COLLABORATIVE', $created['origin']);
+
+        // Doublon, boucle, FE, causalité sans justification, cible inconnue.
+        $this->json('POST', '/api/v1/editor/relations', $relation, 409, ['X-CSRF-Token' => $csrf]);
+        $this->json('POST', '/api/v1/editor/relations', ['target' => 'DEMO-H001'] + $relation, 422, ['X-CSRF-Token' => $csrf]);
+        $this->json('POST', '/api/v1/editor/relations', ['epistemicStatus' => 'FE'] + $relation, 422, ['X-CSRF-Token' => $csrf]);
+        $problem = $this->json('POST', '/api/v1/editor/relations', ['type' => 'CAUSES'] + $relation, 422, ['X-CSRF-Token' => $csrf]);
+        self::assertStringContainsString('justification', (string) $problem['detail']);
+        $this->json('POST', '/api/v1/editor/relations', ['target' => 'DEMO-ZZZZ'] + $relation, 422, ['X-CSRF-Token' => $csrf]);
+
+        $toDomain = $this->json('POST', '/api/v1/editor/relations', ['targetKind' => 'domain', 'target' => 'AM', 'type' => 'BELONGS_TO', 'source' => 'DEMO-H001'], 201, ['X-CSRF-Token' => $csrf]);
+        self::assertSame('domain', $toDomain['targetKind']);
+        $causal = $this->json('POST', '/api/v1/editor/relations', ['type' => 'IMPACTS', 'justification' => 'Justification fictive.', 'epistemicStatus' => 'INV'] + $relation, 201, ['X-CSRF-Token' => $csrf]);
+        self::assertTrue($causal['causalClaim']);
     }
 
     public function testCreateReviseAndConflict(): void

@@ -161,6 +161,11 @@ paths:
     post:
       summary: "Déconnexion (jeton CSRF requis)"
       responses: { '204': { description: "Déconnecté" }, '403': { description: "Jeton CSRF absent ou invalide" } }
+  /editor/relations:
+    post:
+      summary: "Créer une relation (ROLE_EDITOR, jeton CSRF, CA09) : toujours DRAFT, origine COLLABORATIVE ; statut FR, HYP (défaut), CTR, INV ou INC, jamais FE ; justification obligatoire pour une relation causale ; pas de doublon (source, cible, type)"
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [source, target, type], properties: { source: { type: string }, target: { type: string }, targetKind: { type: string, enum: [entry, domain] }, type: { type: string }, direction: { type: string, enum: [DIRECTED, SYMMETRIC, UNSPECIFIED] }, epistemicStatus: { type: string, enum: [FR, HYP, CTR, INV, INC] }, description: { type: string }, justification: { type: string } } } } } }
+      responses: { '201': { description: Créée }, '401': { description: Non authentifié }, '403': { description: "Rôle ou jeton CSRF manquant" }, '409': { description: "Relation déjà existante" }, '422': { description: "Données invalides" } }
   /editor/export:
     get:
       summary: "Export JSON du graphe public (ROLE_EDITOR, CA29) : nœuds publics, relations actives entre éléments publics, axes séparés ; aucun corpus privé (L9). Schéma riss.corpus.export 0.1.0"

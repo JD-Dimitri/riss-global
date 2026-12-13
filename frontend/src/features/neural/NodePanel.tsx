@@ -3,6 +3,9 @@ import { Link } from 'react-router'
 import { api, ApiError, type Graph, type GraphLink, type GraphNode, type Relation } from '../../api/knowledge'
 import { nodeInfo } from './graphFocus'
 import { PermalinkQr } from '../permalink/PermalinkQr'
+import { isEditor } from '../../api/auth'
+import { useSession } from '../auth/useSession'
+import { RelationForm } from '../editor/RelationForm'
 import { epistemicColor, epistemicLabel } from './legend'
 
 function Badge({ status }: { status: string }) {
@@ -87,6 +90,7 @@ export function NodePanel({
   /** Graphe affiché : sert à lister les sphères rattachées avec leurs informations. */
   graph?: Graph
 }) {
+  const session = useSession()
   const node = useQuery({ queryKey: ['node', id], queryFn: ({ signal }) => api.node(id, signal) })
   const relations = useQuery({
     queryKey: ['node-relations', id],
@@ -167,6 +171,7 @@ export function NodePanel({
           ))}
         </ul>
       </section>
+      {isEditor(session.data) ? <RelationForm source={n.id} csrf={session.data?.csrfToken ?? null} /> : null}
       <PermalinkQr path={`/n/${encodeURIComponent(n.id)}`} label={n.id} restitution={n.restitution} />
       <p className="text-xs text-riss-muted">
         Sources et preuves : affichées par relation. Aucune relation n’est présentée comme causale sans statut

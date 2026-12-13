@@ -7,8 +7,14 @@ namespace App\Controller\Api;
 use App\Api\Presenter;
 use App\Editor\ArticleContentValidator;
 use App\Entity\AuditLog;
+use App\Entity\Domain;
 use App\Entity\EncyclopediaArticle;
+use App\Entity\KnowledgeRelation;
 use App\Entity\User;
+use App\Enum\EpistemicStatus;
+use App\Enum\Origin;
+use App\Enum\RelationDirection;
+use App\Enum\RelationType;
 use App\Export\CorpusExporter;
 use App\Repository\EncyclopediaArticleRepository;
 use App\Repository\KnowledgeNodeRepository;
@@ -22,6 +28,7 @@ use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\Validator\Validator\ValidatorInterface;
 
 /**
  * Espace de rédaction (F4). Réservé à ROLE_EDITOR ; toute écriture exige le jeton CSRF.
@@ -37,6 +44,7 @@ final class EditorController
         private readonly KnowledgeNodeRepository $nodes,
         private readonly ArticleContentValidator $validator,
         private readonly CorpusExporter $exporter,
+        private readonly ValidatorInterface $constraints,
     ) {
     }
 
@@ -49,6 +57,59 @@ final class EditorController
         $response->headers->set('Cache-Control', 'no-store');
 
         return $response;
+    }
+
+    /** Statuts admis à la création : aucune relation n'entre comme fait établi (FE), qui relève de la relecture. */
+    private const RELATION_STATUSES = [EpistemicStatus::FR, EpistemicStatus::HYP, EpistemicStatus::CTR, EpistemicStatus::INV, EpistemicStatus::INC];
+
+    /**
+     * Création d'une relation (CA09). Toujours DRAFT et d'origine collaborative ; une relation causale exige une
+     * justification ; pas de doublon (source, cible, type) ; jamais FE à la création.
+     */
+    #[Route('/relations', name: 'api_v1_editor_relation_create', methods: ['POST'])]
+    public function createRelation(Request $request, #[CurrentUser] User $user): JsonResponse
+    {
+        $body = $this->body($request);
+        $source = $this->nodes->findOneByBusinessIdOrAlias($this->string($body, 'source', 64)) ?? throw new UnprocessableEntityHttpException('Nœud source inconnu.');
+        $type = RelationType::tryFrom($this->string($body, 'type', 32)) ?? throw new UnprocessableEntityHttpException('Type de relation inconnu.');
+        $epistemic = EpistemicStatus::tryFrom($this->optional($body, 'epistemicStatus', 8) ?? 'HYP');
+        if (null === $epistemic || !\in_array($epistemic, self::RELATION_STATUSES, true)) {
+            throw new UnprocessableEntityHttpException('Statut épistémique refusé à la création : FR, HYP, CTR, INV ou INC (FE relève de la relecture).');
+        }
+        $justification = $this->optional($body, 'justification', 4000);
+        if ($type->isCausal() && null === $justification) {
+            throw new UnprocessableEntityHttpException('Une relation causale exige une justification.');
+        }
+        $targetKind = $this->optional($body, 'targetKind', 16) ?? 'entry';
+        $target = $this->string($body, 'target', 64);
+        if ('domain' === $targetKind) {
+            $domain = $this->em->getRepository(Domain::class)->findOneBy(['code' => $target]) ?? throw new UnprocessableEntityHttpException('Domaine cible inconnu.');
+            $criteria = ['source' => $source, 'type' => $type, 'targetNode' => null, 'targetDomain' => $domain];
+            $relation = KnowledgeRelation::toDomain($source, $domain, $type, Origin::COLLABORATIVE, $epistemic);
+        } elseif ('entry' === $targetKind) {
+            $node = $this->nodes->findOneByBusinessIdOrAlias($target) ?? throw new UnprocessableEntityHttpException('Nœud cible inconnu.');
+            $direction = RelationDirection::tryFrom($this->optional($body, 'direction', 16) ?? 'DIRECTED') ?? throw new UnprocessableEntityHttpException('Direction inconnue.');
+            $criteria = ['source' => $source, 'type' => $type, 'targetNode' => $node, 'targetDomain' => null];
+            $relation = KnowledgeRelation::toNode($source, $node, $type, $direction, Origin::COLLABORATIVE, $epistemic);
+        } else {
+            throw new UnprocessableEntityHttpException('targetKind : entry ou domain.');
+        }
+        if (null !== $this->em->getRepository(KnowledgeRelation::class)->findOneBy($criteria)) {
+            throw new ConflictHttpException('Cette relation existe déjà (même source, cible et type).');
+        }
+        $relation->setDescription($this->optional($body, 'description', 2000));
+        $relation->setJustification($justification);
+        $violations = $this->constraints->validate($relation);
+        if (\count($violations) > 0) {
+            throw new UnprocessableEntityHttpException((string) $violations->get(0)->getMessage());
+        }
+        $this->em->persist($relation);
+        $this->em->persist(new AuditLog('relation.create', 'KnowledgeRelation', $relation->getId()->toRfc4122(), $user->getEmail(), [
+            'source' => $source->getBusinessId(), 'target' => $target, 'type' => $type->value, 'epistemicStatus' => $epistemic->value,
+        ]));
+        $this->em->flush();
+
+        return new JsonResponse(Presenter::relation($relation), 201);
     }
 
     #[Route('/articles/{id}', name: 'api_v1_editor_article', methods: ['GET'], requirements: ['id' => '[A-Za-z0-9-]{1,200}'])]

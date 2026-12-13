@@ -1,5 +1,5 @@
 import { sendJson } from './auth'
-import type { Article, ArticleContent } from './knowledge'
+import type { Article, ArticleContent, Relation } from './knowledge'
 import { enc } from './knowledge'
 
 export type EditorArticle = Article & { visibility: 'PUBLIC' | 'PRIVATE' | string; nodeTitle: string }
@@ -19,4 +19,20 @@ export const editor = {
     sendJson<EditorArticle>('POST', '/api/v1/editor/articles', input, csrf),
   update: (id: string, input: ArticleInput, csrf: string | null) =>
     sendJson<EditorArticle>('PUT', `/api/v1/editor/articles/${enc(id)}`, input, csrf),
+}
+
+export type RelationInput = {
+  source: string
+  target: string
+  targetKind: 'entry' | 'domain'
+  type: string
+  direction?: string
+  epistemicStatus: string
+  description: string | null
+  justification: string | null
+}
+
+export const editorRelations = {
+  create: (input: RelationInput, csrf: string | null) =>
+    sendJson<Relation>('POST', '/api/v1/editor/relations', input, csrf),
 }

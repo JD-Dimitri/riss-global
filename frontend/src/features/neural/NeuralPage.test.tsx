@@ -98,7 +98,7 @@ function json(body: unknown, status = 200) {
 }
 
 function stubApi() {
-  const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+  const fetchMock = vi.fn(async (input: RequestInfo | URL, _init?: RequestInit) => {
     const url = String(input)
     if (url.startsWith('/api/v1/domains'))
       return json({ items: [{ code: 'ZZ', label: 'Domaine fictif', status: 'VALIDATED' }] })
@@ -149,6 +149,50 @@ describe('RISS NEURAL', () => {
       await screen.findByText('Reconstruction : pas de lien public ni de QR code (L6).'),
     ).toBeInTheDocument()
     expect(screen.queryByRole('img', { name: /QR code/ })).not.toBeInTheDocument()
+  })
+
+  it('n’offre pas la création de relation sans session de rédaction', async () => {
+    stubApi()
+    renderAt('/neural/DEMO-B')
+    expect(await screen.findByRole('heading', { name: 'Nœud fictif B' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Ajouter une relation' })).not.toBeInTheDocument()
+  })
+
+  it('crée une relation depuis la fiche quand on est rédacteur', async () => {
+    const fetchMock = stubApi()
+    const base = fetchMock.getMockImplementation()
+    fetchMock.mockImplementation(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input)
+      if (url === '/api/v1/auth/session')
+        return json({
+          authenticated: true,
+          user: { email: 'editeur@example.invalid', displayName: 'Rédaction test', roles: ['ROLE_EDITOR'] },
+          csrfToken: 'jeton-fictif',
+        })
+      if (url === '/api/v1/editor/relations' && init?.method === 'POST') return json({ id: 'r-new' }, 201)
+      return base!(input)
+    })
+    renderAt('/neural/DEMO-B')
+    await userEvent.click(await screen.findByRole('button', { name: 'Ajouter une relation' }))
+    const form = screen.getByRole('form', { name: 'Nouvelle relation' })
+    expect(within(form).queryByRole('option', { name: /^FE/ })).not.toBeInTheDocument()
+    await userEvent.type(within(form).getByLabelText('Identifiant de l’entrée cible'), 'DEMO-A')
+    await userEvent.selectOptions(within(form).getByLabelText('Type de relation'), 'IMPACTS')
+    expect(within(form).getByLabelText(/Justification \(obligatoire/)).toBeRequired()
+    await userEvent.type(within(form).getByLabelText(/Justification/), 'Justification fictive.')
+    await userEvent.click(within(form).getByRole('button', { name: 'Créer la relation' }))
+    expect(await within(form).findByText('Relation créée en brouillon.')).toBeInTheDocument()
+    const call = fetchMock.mock.calls.find(([u]) => String(u) === '/api/v1/editor/relations')
+    expect(call).toBeDefined()
+    const init = call![1] as RequestInit
+    expect((init.headers as Record<string, string>)['X-CSRF-Token']).toBe('jeton-fictif')
+    expect(JSON.parse(String(init.body))).toMatchObject({
+      source: 'DEMO-B',
+      target: 'DEMO-A',
+      type: 'IMPACTS',
+      epistemicStatus: 'HYP',
+      justification: 'Justification fictive.',
+    })
   })
 
   it('bascule sur la vue texte sans WebGL et liste les nœuds par degré', async () => {
