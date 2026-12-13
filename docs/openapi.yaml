@@ -1,0 +1,120 @@
+openapi: 3.1.0
+info:
+  title: RISS GLOBAL API
+  version: 0.3.0
+  description: >
+    API publique en lecture (F3). Seuls les contenus de visibilité PUBLIC sont exposés ;
+    un contenu privé répond 404. Erreurs au format application/problem+json (RFC 9457).
+    Le jeu de démonstration (identifiants DEMO-*) est fictif.
+servers:
+  - url: /api/v1
+components:
+  parameters:
+    page: { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+    limit: { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+    nodeId: { name: id, in: path, required: true, description: "Identifiant métier ou alias (ancien slug, identifiant historique)", schema: { type: string } }
+    articleId: { name: id, in: path, required: true, schema: { type: string } }
+  schemas:
+    Problem:
+      type: object
+      properties: { type: { type: string }, title: { type: string }, status: { type: integer }, detail: { type: string } }
+    NodeSummary:
+      type: object
+      properties:
+        id: { type: string }
+        type: { type: string }
+        title: { type: string }
+        slug: { type: string }
+        primaryDomain: { type: [string, 'null'] }
+        epistemicStatus: { enum: [FE, FR, HYP, CTR, INV, PL, INC, REF] }
+        validationStatus: { enum: [DRAFT, PROPOSED, UNDER_REVIEW, VALIDATED, REJECTED, ARCHIVED] }
+    Relation:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        source: { type: string }
+        target: { type: string }
+        targetKind: { enum: [entry, domain] }
+        type: { type: string }
+        direction: { enum: [DIRECTED, SYMMETRIC, UNSPECIFIED] }
+        justification: { type: [string, 'null'] }
+        epistemicStatus: { type: string }
+        causalClaim: { type: boolean }
+        sources: { type: array, items: { type: object } }
+    Graph:
+      type: object
+      properties:
+        nodes: { type: array, items: { $ref: '#/components/schemas/NodeSummary' } }
+        links: { type: array, items: { type: object } }
+        metric: { type: object, description: "Taille des nœuds = degré (connectivité), pas une importance morale" }
+  responses:
+    NotFound: { description: "Introuvable ou non public", content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } } }
+    BadRequest: { description: "Paramètre invalide", content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } } }
+paths:
+  /health:
+    get: { summary: "État de l'API et de la base", responses: { '200': { description: OK }, '503': { description: "Base indisponible" } } }
+  /domains:
+    get: { summary: "Domaines A–AN (validés) et AO–AZ (proposés)", responses: { '200': { description: OK } } }
+  /methodologies:
+    get: { summary: "Registre des méthodologies (non validées scientifiquement)", responses: { '200': { description: OK } } }
+  /nodes:
+    get:
+      summary: Liste paginée des nœuds publics
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/limit'
+        - { name: domain, in: query, schema: { type: string } }
+        - { name: type, in: query, schema: { type: string } }
+      responses: { '200': { description: OK }, '400': { $ref: '#/components/responses/BadRequest' } }
+  /nodes/{id}:
+    get:
+      summary: Fiche d'un nœud (quatre axes, dates, géographie, article associé)
+      parameters: [ { $ref: '#/components/parameters/nodeId' } ]
+      responses: { '200': { description: OK }, '404': { $ref: '#/components/responses/NotFound' } }
+  /nodes/{id}/relations:
+    get:
+      summary: Relations actives et publiques d'un nœud
+      parameters: [ { $ref: '#/components/parameters/nodeId' } ]
+      responses: { '200': { description: OK }, '404': { $ref: '#/components/responses/NotFound' } }
+  /relations/{uuid}:
+    get:
+      summary: Détail d'une relation (nature, direction, justification, preuves)
+      parameters: [ { name: uuid, in: path, required: true, schema: { type: string, format: uuid } } ]
+      responses: { '200': { description: OK }, '404': { $ref: '#/components/responses/NotFound' } }
+  /graph:
+    get:
+      summary: Graphe global public (limité à 2000 nœuds)
+      parameters:
+        - { name: domain, in: query, schema: { type: string } }
+        - { name: limit, in: query, schema: { type: integer, maximum: 2000 } }
+      responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Graph' } } } } }
+  /graph/neighborhood:
+    get:
+      summary: Voisinage d'un nœud (profondeur 0 à 4, cycles gérés)
+      parameters:
+        - { name: node, in: query, required: true, schema: { type: string } }
+        - { name: depth, in: query, schema: { type: integer, minimum: 0, maximum: 4, default: 1 } }
+        - { name: limit, in: query, schema: { type: integer, maximum: 1000, default: 300 } }
+      responses: { '200': { description: OK }, '400': { $ref: '#/components/responses/BadRequest' }, '404': { $ref: '#/components/responses/NotFound' } }
+  /graph/statistics:
+    get: { summary: "Comptes publics", responses: { '200': { description: OK } } }
+  /articles/{id}:
+    get:
+      summary: Article public et contenu de sa dernière révision
+      parameters: [ { $ref: '#/components/parameters/articleId' } ]
+      responses: { '200': { description: OK }, '404': { $ref: '#/components/responses/NotFound' } }
+  /articles/{id}/revisions:
+    get:
+      summary: Historique des révisions (ajout seul)
+      parameters: [ { $ref: '#/components/parameters/articleId' } ]
+      responses: { '200': { description: OK }, '404': { $ref: '#/components/responses/NotFound' } }
+  /articles/{id}/revisions/{number}:
+    get:
+      summary: Contenu d'une révision
+      parameters: [ { $ref: '#/components/parameters/articleId' }, { name: number, in: path, required: true, schema: { type: integer } } ]
+      responses: { '200': { description: OK }, '404': { $ref: '#/components/responses/NotFound' } }
+  /search:
+    get:
+      summary: Recherche plein texte (français) et par identifiant
+      parameters: [ { name: q, in: query, required: true, schema: { type: string, minLength: 2, maxLength: 200 } }, { $ref: '#/components/parameters/page' }, { $ref: '#/components/parameters/limit' } ]
+      responses: { '200': { description: OK }, '400': { $ref: '#/components/responses/BadRequest' } }
