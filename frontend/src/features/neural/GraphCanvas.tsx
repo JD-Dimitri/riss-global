@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ForceGraph3DInstance, NodeObject } from '3d-force-graph'
 import type { Graph, GraphLink, GraphNode } from '../../api/knowledge'
+import type { PerspectiveCamera, Sprite } from 'three'
 import type { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { directNeighbors, LABEL_ALL_MAX, LABEL_INFO_MAX, nodeInfo } from './graphFocus'
 import { domainColor, epistemicColor, epistemicLabel, nodeSize } from './legend'
@@ -95,6 +96,7 @@ export function GraphCanvas({
   const groupRef = useRef(groupByDomain)
   const fitPending = useRef(true)
   const neighborsRef = useRef(directNeighbors(graph, selected))
+  const labelsRef = useRef(new Map<string, { sprite: Sprite; degree: number }>())
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
@@ -107,9 +109,20 @@ export function GraphCanvas({
     let disposed = false
     let observer: ResizeObserver | null = null
     Promise.all([import('3d-force-graph'), import('./nodeLabel')])
-      .then(([{ default: ForceGraph3D }, { makeNodeLabel, emptyLabel }]) => {
+      .then(([{ default: ForceGraph3D }, { makeNodeLabel, emptyLabel, declutterLabels }]) => {
         if (disposed) return
         const fg = new ForceGraph3D(el, { controlType: 'orbit' })
+        // Masquage des étiquettes qui se chevauchent, recalculé au plus une fois par image.
+        let declutterFrame = 0
+        const scheduleDeclutter = () => {
+          if (declutterFrame) return
+          declutterFrame = requestAnimationFrame(() => {
+            declutterFrame = 0
+            if (disposed) return
+            const live = [...labelsRef.current.values()].filter((l) => l.sprite.parent)
+            declutterLabels(live, fg.camera() as PerspectiveCamera, el.clientWidth, el.clientHeight)
+          })
+        }
         const styleOf = (node: SimNode): LabelStyle | null => {
           const sel = selectedRef.current
           if (node.id === sel) return 'selected'
@@ -144,7 +157,10 @@ export function GraphCanvas({
               style === 'selected' ||
               (style === 'normal' &&
                 (selectedRef.current !== null || latestGraph.current.nodes.length <= LABEL_INFO_MAX))
-            return makeNodeLabel(node.title, withInfo ? nodeInfo(node) : null, style)
+            const sprite = makeNodeLabel(node.title, withInfo ? nodeInfo(node) : null, style)
+            labelsRef.current.set(node.id, { sprite, degree: node.degree })
+            scheduleDeclutter()
+            return sprite
           })
           .nodeLabel((n) => {
             const node = n as SimNode
@@ -170,6 +186,7 @@ export function GraphCanvas({
             const link = l as SimLink
             handlers.current.onSelectLink({ ...link, source: endId(link.source), target: endId(link.target) })
           })
+          .onEngineTick(scheduleDeclutter)
           .onEngineStop(() => {
             // Cadrage automatique une fois la simulation stabilisée, à chaque nouveau jeu de données.
             if (fitPending.current) {
@@ -189,10 +206,14 @@ export function GraphCanvas({
         controls.dampingFactor = 0.12
         controls.minDistance = 15
         controls.maxDistance = 2500
+        controls.addEventListener('change', scheduleDeclutter)
         fg.d3Force('domainGroup', groupRef.current ? domainGroupForce(0.08) : null)
         fg.graphData(copy(latestGraph.current))
         instance.current = fg
-        observer = new ResizeObserver(() => fg.width(el.clientWidth).height(el.clientHeight))
+        observer = new ResizeObserver(() => {
+          fg.width(el.clientWidth).height(el.clientHeight)
+          scheduleDeclutter()
+        })
         observer.observe(el)
       })
       .catch(() => setError('Le moteur 3D n’a pas pu être chargé. Utilisez la vue texte.'))
@@ -207,6 +228,7 @@ export function GraphCanvas({
   useEffect(() => {
     latestGraph.current = graph
     neighborsRef.current = directNeighbors(graph, selectedRef.current)
+    labelsRef.current.clear()
     fitPending.current = true
     instance.current?.graphData(copy(graph))
   }, [graph])
@@ -234,6 +256,7 @@ export function GraphCanvas({
     if (fg) {
       fg.nodeColor(fg.nodeColor())
       fg.linkColor(fg.linkColor())
+      labelsRef.current.clear()
       fg.nodeThreeObject(fg.nodeThreeObject())
     }
   }, [selected])

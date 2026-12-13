@@ -157,7 +157,13 @@ export function NodePanel({
         {relations.isError ? <p className="text-sm text-riss-muted">Relations indisponibles.</p> : null}
         <ul className="mt-2 flex flex-col gap-2">
           {relations.data?.items.map((r) => (
-            <RelationItem key={r.id} relation={r} current={n.id} onSelectNode={onSelectNode} />
+            <RelationItem
+              key={r.id}
+              relation={r}
+              current={n.id}
+              onSelectNode={onSelectNode}
+              titleOf={(other) => graph?.nodes.find((m) => m.id === other)?.title}
+            />
           ))}
         </ul>
       </section>
@@ -174,10 +180,12 @@ function RelationItem({
   relation: r,
   current,
   onSelectNode,
+  titleOf,
 }: {
   relation: Relation
   current: string
   onSelectNode: (id: string) => void
+  titleOf?: (id: string) => string | undefined
 }) {
   const other = r.source === current ? r.target : r.source
   const outgoing = r.source === current
@@ -190,7 +198,7 @@ function RelationItem({
           <span>domaine {other}</span>
         ) : (
           <button type="button" className="text-riss-cyan underline" onClick={() => onSelectNode(other)}>
-            {other}
+            {titleOf?.(other) ?? other}
           </button>
         )}
       </p>

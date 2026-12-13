@@ -471,6 +471,9 @@ function Legend({
       <p className="text-riss-muted">
         Filament clair : relation à prétention causale ; filament sombre : association.
       </p>
+      <p className="text-riss-muted">
+        Vue 3D : les noms qui se chevaucheraient sont masqués ; zoomez ou touchez une sphère pour les voir.
+      </p>
       {graph ? (
         <p className="text-riss-muted">
           {graph.nodes.length} nœud(s), {graph.links.length} lien(s) affichés.
