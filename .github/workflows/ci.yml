@@ -50,6 +50,12 @@ jobs:
       - run: composer install --no-interaction --prefer-dist --no-progress
       - name: Base de test
         run: php bin/console doctrine:database:create --env=test --if-not-exists
+      - name: Migrations (montée, descente, remontée) et cohérence du schéma
+        run: |
+          php bin/console doctrine:migrations:migrate --env=test -n
+          php bin/console doctrine:migrations:migrate first --env=test -n
+          php bin/console doctrine:migrations:migrate --env=test -n
+          php bin/console doctrine:schema:validate --env=test
       - name: PHPStan (niveau 8)
         run: vendor/bin/phpstan analyse --no-progress
       - name: PHPUnit
