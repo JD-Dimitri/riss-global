@@ -203,4 +203,49 @@ describe('RISS NEURAL', () => {
     const results = await screen.findByRole('list', { name: 'Résultats de recherche' })
     expect(within(results).getByRole('button', { name: 'Nœud fictif C' })).toBeInTheDocument()
   })
+
+  it('masque un type de nœud et recalcule la taille sur les relations visibles', async () => {
+    stubApi()
+    renderAt('/neural')
+    await screen.findByRole('list', { name: 'Nœuds du graphe' })
+    await userEvent.click(screen.getByRole('tab', { name: 'Types' }))
+    await userEvent.click(screen.getByRole('checkbox', { name: /phenomenon/ }))
+    const list = screen.getByRole('list', { name: 'Nœuds du graphe' })
+    expect(within(list).queryByText('Nœud fictif A')).not.toBeInTheDocument()
+    expect(within(list).getAllByRole('listitem')[0]).toHaveTextContent('0 relation(s)')
+    await userEvent.click(screen.getByRole('tab', { name: 'Filtres' }))
+    expect(screen.getByText('2 nœud(s), 0 lien(s) affichés.')).toBeInTheDocument()
+  })
+
+  it('liste les domaines du graphe et filtre la vue globale sur l’un d’eux', async () => {
+    const fetchMock = stubApi()
+    renderAt('/neural')
+    await screen.findByRole('list', { name: 'Nœuds du graphe' })
+    await userEvent.click(screen.getByRole('tab', { name: 'Domaines' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'ZZ · Domaine fictif' }))
+    expect(fetchMock).toHaveBeenCalledWith('/api/v1/graph?domain=ZZ', expect.anything())
+  })
+
+  it('colore et regroupe par domaine', async () => {
+    stubApi()
+    renderAt('/neural')
+    await screen.findByRole('list', { name: 'Nœuds du graphe' })
+    await userEvent.click(screen.getByRole('radio', { name: 'Domaine principal' }))
+    expect(screen.getByText('ZZ · Domaine fictif', { selector: 'li' })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Regrouper par domaine' }))
+    expect(screen.getByRole('list', { name: 'Nœuds du domaine ZZ' })).toBeInTheDocument()
+  })
+
+  it('replie et déplie les panneaux sur mobile', async () => {
+    stubApi()
+    renderAt('/neural')
+    const toggle = await screen.findByRole('button', { name: 'Recherche et filtres' })
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    await userEvent.click(toggle)
+    expect(screen.getByRole('button', { name: 'Masquer la recherche et les filtres' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    )
+    expect(screen.getByRole('button', { name: 'Replier la fiche' })).toHaveAttribute('aria-expanded', 'true')
+  })
 })

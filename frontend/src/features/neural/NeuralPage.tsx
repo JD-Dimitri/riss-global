@@ -1,18 +1,48 @@
 import { useQuery } from '@tanstack/react-query'
-import { useCallback, useState, type FormEvent } from 'react'
+import { useCallback, useMemo, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { api, ApiError, type Graph, type GraphLink } from '../../api/knowledge'
 import { GraphCanvas } from './GraphCanvas'
-import { EPISTEMIC, epistemicLabel } from './legend'
+import { domainColor, EPISTEMIC, epistemicLabel, NODE_TYPE_LABELS } from './legend'
 import { LinkPanel, NodePanel } from './NodePanel'
 import { hasWebGL } from './webgl'
 
 type View = '3d' | 'text'
+type Tab = 'filters' | 'domains' | 'types'
+export type ColorMode = 'epistemic' | 'domain'
+
+const TABS: { id: Tab; label: string }[] = [
+  { id: 'filters', label: 'Filtres' },
+  { id: 'domains', label: 'Domaines' },
+  { id: 'types', label: 'Types' },
+]
+
+/** Masque les types de nœuds décochés ; un lien n'est gardé que si ses deux extrémités restent visibles. */
+function filterByType(graph: Graph, hidden: ReadonlySet<string>): Graph {
+  if (hidden.size === 0) return graph
+  const kept = graph.nodes.filter((n) => !hidden.has(n.type))
+  const keep = new Set(kept.map((n) => n.id))
+  const links = graph.links.filter((l) => keep.has(l.source) && keep.has(l.target))
+  // Taille = degré parmi les relations visibles : recalculé après filtrage.
+  const degree = new Map<string, number>()
+  for (const l of links) {
+    degree.set(l.source, (degree.get(l.source) ?? 0) + 1)
+    degree.set(l.target, (degree.get(l.target) ?? 0) + 1)
+  }
+  return { ...graph, nodes: kept.map((n) => ({ ...n, degree: degree.get(n.id) ?? 0 })), links }
+}
+
+function countBy<T>(items: T[], key: (item: T) => string): [string, number][] {
+  const map = new Map<string, number>()
+  for (const item of items) map.set(key(item), (map.get(key(item)) ?? 0) + 1)
+  return [...map.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+}
 
 /**
  * RISS NEURAL, espace de travail (atlas, planche 03) :
- * panneau gauche (recherche, filtres, légende), graphe central, fiche du nœud à droite.
+ * panneau gauche à onglets (filtres, domaines, types), graphe central, fiche du nœud à droite.
  * Une vue texte équivalente est toujours disponible (accessibilité, absence de WebGL).
+ * Sur mobile, les deux panneaux sont repliables.
  */
 export function NeuralPage() {
   const { nodeId } = useParams()
@@ -22,6 +52,12 @@ export function NeuralPage() {
   const [domain, setDomain] = useState<string>('')
   const [depth, setDepth] = useState(2)
   const [selectedLink, setSelectedLink] = useState<GraphLink | null>(null)
+  const [tab, setTab] = useState<Tab>('filters')
+  const [colorMode, setColorMode] = useState<ColorMode>('epistemic')
+  const [groupByDomain, setGroupByDomain] = useState(false)
+  const [hiddenTypes, setHiddenTypes] = useState<ReadonlySet<string>>(new Set())
+  const [filtersOpen, setFiltersOpen] = useState(false)
+  const [sheetOpen, setSheetOpen] = useState(true)
 
   const domains = useQuery({ queryKey: ['domains'], queryFn: ({ signal }) => api.domains(signal) })
   const graph = useQuery({
@@ -29,14 +65,35 @@ export function NeuralPage() {
     queryFn: ({ signal }) =>
       nodeId ? api.neighborhood(nodeId, depth, signal) : api.graph(domain || null, signal),
   })
+  const visible = useMemo(
+    () => (graph.data ? filterByType(graph.data, hiddenTypes) : undefined),
+    [graph.data, hiddenTypes],
+  )
+  const labels = useMemo(
+    () => new Map(domains.data?.items.map((d) => [d.code, d.label]) ?? []),
+    [domains.data],
+  )
 
   const selectNode = useCallback(
     (id: string) => {
       setSelectedLink(null)
+      setSheetOpen(true)
       void navigate(`/neural/${encodeURIComponent(id)}`)
     },
     [navigate],
   )
+  const toggleType = (type: string) =>
+    setHiddenTypes((current) => {
+      const next = new Set(current)
+      if (next.has(type)) next.delete(type)
+      else next.add(type)
+      return next
+    })
+  const chooseDomain = (code: string) => {
+    setDomain(code)
+    setTab('filters')
+    if (nodeId) void navigate('/neural')
+  }
 
   return (
     <div className="flex min-h-screen flex-col bg-riss-bg lg:h-screen">
@@ -73,48 +130,164 @@ export function NeuralPage() {
       <div className="grid flex-1 grid-cols-1 lg:min-h-0 lg:grid-cols-[17rem_1fr_22rem]">
         <aside
           aria-label="Recherche et filtres"
-          className="flex flex-col gap-5 border-riss-line p-4 lg:order-first lg:overflow-y-auto lg:border-r"
+          className="flex flex-col gap-4 border-b border-riss-line p-4 lg:order-first lg:overflow-y-auto lg:border-r lg:border-b-0"
         >
-          <SearchBox onSelect={selectNode} />
-          {nodeId ? (
-            <div className="flex flex-col gap-2 text-sm">
-              <label htmlFor="depth">Profondeur du voisinage</label>
-              <select
-                id="depth"
-                value={depth}
-                onChange={(e) => setDepth(Number(e.target.value))}
-                className="rounded border border-riss-line bg-riss-panel px-2 py-1"
-              >
-                {[1, 2, 3, 4].map((d) => (
-                  <option key={d} value={d}>
-                    {d}
-                  </option>
-                ))}
-              </select>
-              <Link to="/neural" className="text-riss-cyan underline">
-                Revenir à la vue globale
-              </Link>
+          <button
+            type="button"
+            aria-expanded={filtersOpen}
+            aria-controls="neural-tools"
+            onClick={() => setFiltersOpen((o) => !o)}
+            className="self-start rounded border border-riss-line px-3 py-1 text-sm lg:hidden"
+          >
+            {filtersOpen ? 'Masquer la recherche et les filtres' : 'Recherche et filtres'}
+          </button>
+          <div id="neural-tools" className={`${filtersOpen ? 'flex' : 'hidden'} flex-col gap-5 lg:flex`}>
+            <SearchBox onSelect={selectNode} />
+            <div role="tablist" aria-label="Outils du graphe" className="flex gap-1 text-sm">
+              {TABS.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  role="tab"
+                  id={`tab-${t.id}`}
+                  aria-selected={tab === t.id}
+                  aria-controls={`panel-${t.id}`}
+                  onClick={() => setTab(t.id)}
+                  className="rounded border border-riss-line px-2 py-1 aria-selected:border-riss-cyan aria-selected:text-riss-cyan"
+                >
+                  {t.label}
+                </button>
+              ))}
             </div>
-          ) : (
-            <div className="flex flex-col gap-2 text-sm">
-              <label htmlFor="domain">Domaine</label>
-              <select
-                id="domain"
-                value={domain}
-                onChange={(e) => setDomain(e.target.value)}
-                className="rounded border border-riss-line bg-riss-panel px-2 py-1"
-              >
-                <option value="">Tous les domaines</option>
-                {domains.data?.items.map((d) => (
-                  <option key={d.code} value={d.code}>
-                    {d.code} · {d.label}
-                    {d.status === 'PROPOSED' ? ' (proposé)' : ''}
-                  </option>
-                ))}
-              </select>
+            <div
+              role="tabpanel"
+              id={`panel-${tab}`}
+              aria-labelledby={`tab-${tab}`}
+              className="flex flex-col gap-5"
+            >
+              {tab === 'filters' ? (
+                <>
+                  {nodeId ? (
+                    <div className="flex flex-col gap-2 text-sm">
+                      <label htmlFor="depth">Profondeur du voisinage</label>
+                      <select
+                        id="depth"
+                        value={depth}
+                        onChange={(e) => setDepth(Number(e.target.value))}
+                        className="rounded border border-riss-line bg-riss-panel px-2 py-1"
+                      >
+                        {[1, 2, 3, 4].map((d) => (
+                          <option key={d} value={d}>
+                            {d}
+                          </option>
+                        ))}
+                      </select>
+                      <Link to="/neural" className="text-riss-cyan underline">
+                        Revenir à la vue globale
+                      </Link>
+                    </div>
+                  ) : (
+                    <div className="flex flex-col gap-2 text-sm">
+                      <label htmlFor="domain">Domaine</label>
+                      <select
+                        id="domain"
+                        value={domain}
+                        onChange={(e) => setDomain(e.target.value)}
+                        className="rounded border border-riss-line bg-riss-panel px-2 py-1"
+                      >
+                        <option value="">Tous les domaines</option>
+                        {domains.data?.items.map((d) => (
+                          <option key={d.code} value={d.code}>
+                            {d.code} · {d.label}
+                            {d.status === 'PROPOSED' ? ' (proposé)' : ''}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+                  <fieldset className="flex flex-col gap-2 text-sm">
+                    <legend className="mb-1">Couleur des nœuds</legend>
+                    <label className="flex items-center gap-2">
+                      <input
+                        type="radio"
+                        name="color-mode"
+                        checked={colorMode === 'epistemic'}
+                        onChange={() => setColorMode('epistemic')}
+                      />
+                      Statut épistémique
+                    </label>
+                    <label className="flex items-center gap-2">
+                      <input
+                        type="radio"
+                        name="color-mode"
+                        checked={colorMode === 'domain'}
+                        onChange={() => setColorMode('domain')}
+                      />
+                      Domaine principal
+                    </label>
+                  </fieldset>
+                  <label className="flex items-center gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      checked={groupByDomain}
+                      onChange={(e) => setGroupByDomain(e.target.checked)}
+                    />
+                    Regrouper par domaine
+                  </label>
+                  <Legend graph={visible} colorMode={colorMode} labels={labels} />
+                </>
+              ) : null}
+              {tab === 'domains' ? (
+                <section aria-label="Domaines du graphe" className="flex flex-col gap-2 text-sm">
+                  <p className="text-xs text-riss-muted">
+                    Domaines principaux des nœuds affichés ; choisir un domaine filtre la vue globale.
+                  </p>
+                  <ul className="flex flex-col gap-1">
+                    {countBy(graph.data?.nodes ?? [], (n) => n.primaryDomain ?? '—').map(([code, count]) => (
+                      <li key={code}>
+                        <button
+                          type="button"
+                          disabled={code === '—'}
+                          onClick={() => chooseDomain(code)}
+                          className="text-left underline disabled:no-underline"
+                        >
+                          {code} · {labels.get(code) ?? 'sans domaine'}
+                        </button>{' '}
+                        <span className="text-xs text-riss-muted">{count} nœud(s)</span>
+                      </li>
+                    ))}
+                  </ul>
+                  {domain ? (
+                    <button
+                      type="button"
+                      onClick={() => setDomain('')}
+                      className="self-start text-riss-cyan underline"
+                    >
+                      Afficher tous les domaines
+                    </button>
+                  ) : null}
+                </section>
+              ) : null}
+              {tab === 'types' ? (
+                <fieldset className="flex flex-col gap-1 text-sm">
+                  <legend className="mb-1 text-xs text-riss-muted">
+                    Types de nœuds affichés (événements, investigations, principes, propositions…)
+                  </legend>
+                  {countBy(graph.data?.nodes ?? [], (n) => n.type).map(([type, count]) => (
+                    <label key={type} className="flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        checked={!hiddenTypes.has(type)}
+                        onChange={() => toggleType(type)}
+                      />
+                      {NODE_TYPE_LABELS[type] ?? type}
+                      <span className="text-xs text-riss-muted">({count})</span>
+                    </label>
+                  ))}
+                </fieldset>
+              ) : null}
             </div>
-          )}
-          <Legend graph={graph.data} />
+          </div>
         </aside>
 
         <main
@@ -129,38 +302,56 @@ export function NeuralPage() {
                 : 'Le graphe n’a pas pu être chargé.'}
             </p>
           ) : null}
-          {graph.data && graph.data.nodes.length === 0 ? (
+          {visible && visible.nodes.length === 0 ? (
             <p className="p-6 text-sm text-riss-muted">Aucun nœud public pour ce filtre.</p>
           ) : null}
-          {graph.data && graph.data.nodes.length > 0 ? (
+          {visible && visible.nodes.length > 0 ? (
             view === '3d' && webgl ? (
               <GraphCanvas
-                graph={graph.data}
+                graph={visible}
                 selected={nodeId ?? null}
                 onSelectNode={selectNode}
                 onSelectLink={setSelectedLink}
+                colorMode={colorMode}
+                groupByDomain={groupByDomain}
               />
             ) : (
               <TextGraph
-                graph={graph.data}
+                graph={visible}
                 selected={nodeId ?? null}
                 onSelectNode={selectNode}
                 onSelectLink={setSelectedLink}
+                groupByDomain={groupByDomain}
+                labels={labels}
               />
             )
           ) : null}
         </main>
 
-        <aside aria-label="Fiche" className="border-riss-line p-4 lg:overflow-y-auto lg:border-l">
-          {selectedLink ? (
-            <LinkPanel link={selectedLink} onClose={() => setSelectedLink(null)} />
-          ) : nodeId ? (
-            <NodePanel id={nodeId} onSelectNode={selectNode} />
-          ) : (
-            <p className="text-sm text-riss-muted">
-              Sélectionnez un nœud pour afficher sa fiche, ses relations et leurs sources.
-            </p>
-          )}
+        <aside
+          aria-label="Fiche"
+          className="flex flex-col gap-3 border-riss-line p-4 lg:overflow-y-auto lg:border-l"
+        >
+          <button
+            type="button"
+            aria-expanded={sheetOpen}
+            aria-controls="neural-sheet"
+            onClick={() => setSheetOpen((o) => !o)}
+            className="self-start rounded border border-riss-line px-3 py-1 text-sm lg:hidden"
+          >
+            {sheetOpen ? 'Replier la fiche' : 'Déplier la fiche'}
+          </button>
+          <div id="neural-sheet" className={`${sheetOpen ? 'block' : 'hidden'} lg:block`}>
+            {selectedLink ? (
+              <LinkPanel link={selectedLink} onClose={() => setSelectedLink(null)} />
+            ) : nodeId ? (
+              <NodePanel id={nodeId} onSelectNode={selectNode} />
+            ) : (
+              <p className="text-sm text-riss-muted">
+                Sélectionnez un nœud pour afficher sa fiche, ses relations et leurs sources.
+              </p>
+            )}
+          </div>
         </aside>
       </div>
     </div>
@@ -220,20 +411,45 @@ function SearchBox({ onSelect }: { onSelect: (id: string) => void }) {
   )
 }
 
-function Legend({ graph }: { graph: Graph | undefined }) {
+function Legend({
+  graph,
+  colorMode,
+  labels,
+}: {
+  graph: Graph | undefined
+  colorMode: ColorMode
+  labels: Map<string, string>
+}) {
+  const domainsShown =
+    colorMode === 'domain' ? countBy(graph?.nodes ?? [], (n) => n.primaryDomain ?? '—') : []
   return (
     <section aria-labelledby="legend-title" className="flex flex-col gap-2 text-xs">
       <h2 id="legend-title" className="text-sm font-medium text-riss-cyan">
         Légende
       </h2>
-      <ul className="grid grid-cols-2 gap-1">
-        {Object.entries(EPISTEMIC).map(([code, { label, color }]) => (
-          <li key={code} className="flex items-center gap-1.5">
-            <span aria-hidden="true" className="h-2 w-2 rounded-full" style={{ background: color }} />
-            {label}
-          </li>
-        ))}
-      </ul>
+      {colorMode === 'epistemic' ? (
+        <ul className="grid grid-cols-2 gap-1">
+          {Object.entries(EPISTEMIC).map(([code, { label, color }]) => (
+            <li key={code} className="flex items-center gap-1.5">
+              <span aria-hidden="true" className="h-2 w-2 rounded-full" style={{ background: color }} />
+              {label}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <ul className="flex flex-col gap-1">
+          {domainsShown.map(([code]) => (
+            <li key={code} className="flex items-center gap-1.5">
+              <span
+                aria-hidden="true"
+                className="h-2 w-2 shrink-0 rounded-full"
+                style={{ background: domainColor(code === '—' ? null : code) }}
+              />
+              {code} · {labels.get(code) ?? 'sans domaine'}
+            </li>
+          ))}
+        </ul>
+      )}
       <p className="text-riss-muted">
         {graph?.metric.explanation ??
           'Taille = nombre de relations visibles ; aucune importance morale ni causale.'}
@@ -255,35 +471,58 @@ function TextGraph({
   selected,
   onSelectNode,
   onSelectLink,
+  groupByDomain,
+  labels,
 }: {
   graph: Graph
   selected: string | null
   onSelectNode: (id: string) => void
   onSelectLink: (link: GraphLink) => void
+  groupByDomain: boolean
+  labels: Map<string, string>
 }) {
   const sorted = [...graph.nodes].sort((a, b) => b.degree - a.degree || a.id.localeCompare(b.id))
   const titles = new Map(graph.nodes.map((n) => [n.id, n.title]))
+  const groups: [string, typeof sorted][] = groupByDomain
+    ? countBy(sorted, (n) => n.primaryDomain ?? '—')
+        .map(([code]) => code)
+        .sort()
+        .map((code) => [code, sorted.filter((n) => (n.primaryDomain ?? '—') === code)])
+    : [['', sorted]]
   return (
     <div className="h-full overflow-y-auto p-4">
       <h2 className="text-sm font-medium text-riss-cyan">Nœuds ({graph.nodes.length})</h2>
-      <ul aria-label="Nœuds du graphe" className="mt-2 flex flex-col gap-1 text-sm">
-        {sorted.map((n) => (
-          <li key={n.id}>
-            <button
-              type="button"
-              aria-current={n.id === selected ? 'true' : undefined}
-              onClick={() => onSelectNode(n.id)}
-              className="text-left underline aria-[current=true]:text-riss-cyan"
-            >
-              {n.title}
-            </button>{' '}
-            <span className="text-xs text-riss-muted">
-              {n.id} · {epistemicLabel(n.epistemicStatus)} · {n.degree} relation(s)
-              {n.depth !== undefined && n.depth !== null ? ` · distance ${n.depth}` : ''}
-            </span>
-          </li>
-        ))}
-      </ul>
+      {groups.map(([code, nodes]) => (
+        <section key={code || 'all'} aria-label={code ? `Domaine ${code}` : undefined} className="mt-2">
+          {code ? (
+            <h3 className="mt-3 text-xs tracking-wide text-riss-muted uppercase">
+              {code} · {labels.get(code) ?? 'sans domaine'} ({nodes.length})
+            </h3>
+          ) : null}
+          <ul
+            aria-label={code ? `Nœuds du domaine ${code}` : 'Nœuds du graphe'}
+            className="mt-1 flex flex-col gap-1 text-sm"
+          >
+            {nodes.map((n) => (
+              <li key={n.id}>
+                <button
+                  type="button"
+                  aria-current={n.id === selected ? 'true' : undefined}
+                  onClick={() => onSelectNode(n.id)}
+                  className="text-left underline aria-[current=true]:text-riss-cyan"
+                >
+                  {n.title}
+                </button>{' '}
+                <span className="text-xs text-riss-muted">
+                  {n.id} · {NODE_TYPE_LABELS[n.type] ?? n.type} · {epistemicLabel(n.epistemicStatus)} ·{' '}
+                  {n.degree} relation(s)
+                  {n.depth !== undefined && n.depth !== null ? ` · distance ${n.depth}` : ''}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
       <h2 className="mt-6 text-sm font-medium text-riss-cyan">Liens ({graph.links.length})</h2>
       <ul aria-label="Liens du graphe" className="mt-2 flex flex-col gap-1 text-sm">
         {graph.links.map((l) => (
