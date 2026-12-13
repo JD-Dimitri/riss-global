@@ -22,7 +22,9 @@ Vérifier remote, branche, `git status`, `git fetch`, divergences, ce fichier, l
 
 - Autorisation permanente : **ACCORDÉE le 13/12/2026** par le fondateur, pour `develop/riss-neural-mvp-01` uniquement.
 - Commits incrémentaux après tests, sur cette branche uniquement ; vérifier ensuite le commit distant et la CI.
-- Auteur des commits : `RISS GLOBAL Dev <dev@riss-global.invalid>` (D011, configuration locale du dépôt). Ne jamais signer avec l'identité personnelle du fondateur ; aucune mention attribuant le travail à une IA dans les fichiers ou l'historique.
+- Auteur des commits locaux : `RISS GLOBAL Dev <dev@riss-global.invalid>` (D011, configuration locale du dépôt).
+- D011-BIS (validé le 13/12/2026) : autorisation permanente de commits et push via le connecteur GitHub avec son identité technique attribuée, exclusivement sur `develop/riss-neural-mvp-01`. Toutes les autres règles restent applicables.
+- Ne jamais usurper l'identité personnelle du fondateur ; aucune mention attribuant le travail à une IA dans les fichiers ou l'historique.
 
 ## Interdits sans accord explicite
 
