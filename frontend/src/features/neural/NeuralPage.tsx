@@ -3,6 +3,7 @@ import { useCallback, useMemo, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { api, ApiError, type Graph, type GraphLink } from '../../api/knowledge'
 import { GraphCanvas } from './GraphCanvas'
+import { matchDomains } from './graphFocus'
 import { domainColor, EPISTEMIC, epistemicLabel, NODE_TYPE_LABELS } from './legend'
 import { LinkPanel, NodePanel, SphereList } from './NodePanel'
 import { hasWebGL } from './webgl'
@@ -58,6 +59,7 @@ export function NeuralPage() {
   const [hiddenTypes, setHiddenTypes] = useState<ReadonlySet<string>>(new Set())
   const [filtersOpen, setFiltersOpen] = useState(false)
   const [sheetOpen, setSheetOpen] = useState(true)
+  const [spread, setSpread] = useState(false)
 
   const domains = useQuery({ queryKey: ['domains'], queryFn: ({ signal }) => api.domains(signal) })
   const graph = useQuery({
@@ -124,6 +126,16 @@ export function NeuralPage() {
           >
             Vue texte
           </button>
+          <button
+            type="button"
+            aria-pressed={spread}
+            disabled={view !== '3d' || !webgl}
+            title="Range chaque sphère dans la boîte de son domaine"
+            onClick={() => setSpread((v) => !v)}
+            className="rounded border border-riss-line px-3 py-1 aria-pressed:border-riss-cyan disabled:opacity-40"
+          >
+            {spread ? 'Regrouper' : 'Étaler'}
+          </button>
         </div>
       </header>
 
@@ -142,7 +154,7 @@ export function NeuralPage() {
             {filtersOpen ? 'Masquer la recherche et les filtres' : 'Recherche et filtres'}
           </button>
           <div id="neural-tools" className={`${filtersOpen ? 'flex' : 'hidden'} flex-col gap-5 lg:flex`}>
-            <SearchBox onSelect={selectNode} />
+            <SearchBox onSelect={selectNode} labels={labels} onSelectDomain={chooseDomain} />
             <div role="tablist" aria-label="Outils du graphe" className="flex gap-1 text-sm">
               {TABS.map((t) => (
                 <button
@@ -314,6 +326,8 @@ export function NeuralPage() {
                 onSelectLink={setSelectedLink}
                 colorMode={colorMode}
                 groupByDomain={groupByDomain}
+                spread={spread}
+                domainLabels={labels}
               />
             ) : (
               <TextGraph
@@ -372,7 +386,15 @@ export function NeuralPage() {
   )
 }
 
-function SearchBox({ onSelect }: { onSelect: (id: string) => void }) {
+function SearchBox({
+  onSelect,
+  labels,
+  onSelectDomain,
+}: {
+  onSelect: (id: string) => void
+  labels: Map<string, string>
+  onSelectDomain: (code: string) => void
+}) {
   const [input, setInput] = useState('')
   const [query, setQuery] = useState('')
   const results = useQuery({
@@ -380,6 +402,7 @@ function SearchBox({ onSelect }: { onSelect: (id: string) => void }) {
     queryFn: ({ signal }) => api.search(query, signal),
     enabled: query.length >= 2,
   })
+  const themes = useMemo(() => matchDomains(labels, query), [labels, query])
   const submit = (e: FormEvent) => {
     e.preventDefault()
     setQuery(input.trim())
@@ -388,7 +411,7 @@ function SearchBox({ onSelect }: { onSelect: (id: string) => void }) {
     <div className="flex flex-col gap-2">
       <form role="search" onSubmit={submit} className="flex gap-2">
         <label htmlFor="neural-search" className="sr-only">
-          Rechercher un nœud
+          Rechercher un nœud ou un thème
         </label>
         <input
           id="neural-search"
@@ -404,6 +427,21 @@ function SearchBox({ onSelect }: { onSelect: (id: string) => void }) {
           OK
         </button>
       </form>
+      {query.length >= 2 && themes.length > 0 ? (
+        <ul aria-label="Thèmes trouvés" className="flex flex-col gap-1 text-sm">
+          {themes.map(([code, label]) => (
+            <li key={code}>
+              <button
+                type="button"
+                className="text-left text-riss-cyan underline"
+                onClick={() => onSelectDomain(code)}
+              >
+                Thème {code} : {label}
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
       {results.data ? (
         <ul aria-label="Résultats de recherche" className="flex flex-col gap-1 text-sm">
           {results.data.items.length === 0 ? <li className="text-riss-muted">Aucun résultat.</li> : null}

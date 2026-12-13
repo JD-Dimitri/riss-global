@@ -14,7 +14,7 @@ Mise à jour : 13/12/2026 (Europe/Paris). Référence : PROMPT GLOBAL V2.0 (priv
 | Environnement de l'assistant | Conteneur cloud : PHP 8.6 (conda-forge) et PostgreSQL 16 temporaires pour les tests locaux ; la CI fait foi (PHP 8.4, PostgreSQL 17, Docker) |
 | Déploiement | aucun ; aucune migration de production |
 | Blocages | aucun |
-| Décisions attendues | Q12 à Q24 (`docs/14-OPEN-QUESTIONS.md`), dont Q17/Q17-bis (libellés), Q18 (publication et rôles, y compris relations créées par la rédaction), Q20 (dates), Q23 (17 fichiers non reçus) ; Q19 traitée par le convertisseur 2.4 rétrocompatible (à confirmer) |
+| Décisions attendues | Q12 à Q24 (`docs/14-OPEN-QUESTIONS.md`), dont Q17/Q17-bis (libellés), Q18 (publication et rôles, y compris relations créées par la rédaction), Q20 (dates), Q23 (18 fichiers non reçus) ; Q19 traitée par le convertisseur 2.4 rétrocompatible (à confirmer) |
 | Prochaine action concrète | Documentation V2.0 manquante (M1-09), route `/r/` (M1-10), registre des méthodologies (M1-11) ; mesure du rendu 3D ; décisions Q17, Q18, Q20, Q23 du fondateur. Hébergement à choisir avant tout déploiement |
 
 ## Fonctionnalités réalisées (implémentées, testées, synchronisées ; non déployées)

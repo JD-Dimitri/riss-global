@@ -26,5 +26,5 @@
 | Q20 | Ajouter dès le MVP01 des champs de date bruts, de précision et d'intervalle (migration additive) ? | TIME/HISTORY au MVP03 | Oui, en ajout seul |
 | Q21 | Importer les 1 050 entrées en base locale privée (DRAFT, PRIVATE) pour mesurer le graphe réel ? | Benchmarks §14 | Oui en local seulement |
 | Q22 | Un seul catalogue de relations (§8 et ONTOLOGY §30.2) ou deux espaces de noms ? | Relations ontologiques | Un seul catalogue, nouveaux types au statut candidat |
-| Q23 | Transmission des 17 fichiers du manifeste non reçus (registre maître, décisions ONTOLOGY, audits, B05–B07, RESR, V1.4–V1.9) | Travail ONTOLOGY | À transmettre |
+| Q23 | Transmission des 18 fichiers du manifeste non reçus, 9 actifs et 9 archives (registre maître, décisions ONTOLOGY, audits, B05–B07, RESR, V1.4–V1.9) | Travail ONTOLOGY | À transmettre |
 | Q24 | En-têtes de version des lots différents du nom de fichier | Traçabilité des imports | Harmonisation par le chantier scientifique |

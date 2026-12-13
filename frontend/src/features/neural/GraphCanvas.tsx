@@ -1,9 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ForceGraph3DInstance, NodeObject } from '3d-force-graph'
 import type { Graph, GraphLink, GraphNode } from '../../api/knowledge'
-import type { PerspectiveCamera, Sprite } from 'three'
+import type { Object3D, PerspectiveCamera, Sprite, SpriteMaterial } from 'three'
 import type { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
-import { directNeighbors, LABEL_ALL_MAX, LABEL_INFO_MAX, nodeInfo } from './graphFocus'
+import {
+  directNeighbors,
+  LABEL_ALL_MAX,
+  LABEL_INFO_MAX,
+  nodeInfo,
+  SPREAD_LABEL_MAX,
+  SPREAD_STEP,
+  spreadLayout,
+} from './graphFocus'
 import { domainColor, epistemicColor, epistemicLabel, nodeSize } from './legend'
 import type { LabelStyle } from './nodeLabel'
 import { prefersReducedMotion } from './webgl'
@@ -17,6 +25,10 @@ type Props = {
   colorMode?: 'epistemic' | 'domain'
   /** Attire les nœuds d'un même domaine vers un centre commun. */
   groupByDomain?: boolean
+  /** Vue « étalée » : sphères rangées dans une boîte par domaine, sans superposition. */
+  spread?: boolean
+  /** Libellés des domaines, pour le titre des boîtes. */
+  domainLabels?: Map<string, string>
 }
 
 const NODE_REL_SIZE = 2.5
@@ -63,7 +75,7 @@ function domainGroupForce(strength: number): GroupForce {
   return force
 }
 
-type SimNode = GraphNode & { x?: number; y?: number; z?: number }
+type SimNode = GraphNode & { x?: number; y?: number; z?: number; fx?: number; fy?: number; fz?: number }
 type SimLink = Omit<GraphLink, 'source' | 'target'> & { source: string | SimNode; target: string | SimNode }
 
 function copy(graph: Graph) {
@@ -86,6 +98,8 @@ export function GraphCanvas({
   onSelectLink,
   colorMode = 'epistemic',
   groupByDomain = false,
+  spread = false,
+  domainLabels,
 }: Props) {
   const container = useRef<HTMLDivElement>(null)
   const instance = useRef<ForceGraph3DInstance | null>(null)
@@ -97,6 +111,9 @@ export function GraphCanvas({
   const fitPending = useRef(true)
   const neighborsRef = useRef(directNeighbors(graph, selected))
   const labelsRef = useRef(new Map<string, { sprite: Sprite; degree: number }>())
+  const spreadRef = useRef(spread)
+  const domainLabelsRef = useRef(domainLabels)
+  const applySpread = useRef<() => void>(() => {})
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
@@ -108,8 +125,8 @@ export function GraphCanvas({
     if (!el) return
     let disposed = false
     let observer: ResizeObserver | null = null
-    Promise.all([import('3d-force-graph'), import('./nodeLabel')])
-      .then(([{ default: ForceGraph3D }, { makeNodeLabel, emptyLabel, declutterLabels }]) => {
+    Promise.all([import('3d-force-graph'), import('./nodeLabel'), import('three')])
+      .then(([{ default: ForceGraph3D }, { makeNodeLabel, emptyLabel, declutterLabels }, THREE]) => {
         if (disposed) return
         const fg = new ForceGraph3D(el, { controlType: 'orbit' })
         // Masquage des étiquettes qui se chevauchent, recalculé au plus une fois par image.
@@ -127,7 +144,8 @@ export function GraphCanvas({
           const sel = selectedRef.current
           if (node.id === sel) return 'selected'
           if (neighborsRef.current.has(node.id)) return 'normal'
-          if (latestGraph.current.nodes.length > LABEL_ALL_MAX) return null
+          const max = spreadRef.current ? SPREAD_LABEL_MAX : LABEL_ALL_MAX
+          if (latestGraph.current.nodes.length > max) return null
           return sel ? 'dimmed' : 'normal'
         }
         fg.backgroundColor('#02060a')
@@ -208,7 +226,67 @@ export function GraphCanvas({
         controls.maxDistance = 2500
         controls.addEventListener('change', scheduleDeclutter)
         fg.d3Force('domainGroup', groupRef.current ? domainGroupForce(0.08) : null)
+        // Vue étalée : positions fixées par domaine et boîtes dessinées dans la scène ; sinon simulation libre.
+        let boxes: Object3D | null = null
+        applySpread.current = () => {
+          if (boxes) {
+            fg.scene().remove(boxes)
+            boxes.traverse((o) => {
+              const m = o as Object3D & { geometry?: { dispose(): void }; material?: { dispose(): void } }
+              m.geometry?.dispose()
+              m.material?.dispose()
+            })
+            boxes = null
+          }
+          const nodes = fg.graphData().nodes as SimNode[]
+          if (spreadRef.current) {
+            const layout = spreadLayout(nodes)
+            for (const n of nodes) {
+              const p = layout.positions.get(n.id)
+              if (!p) continue
+              n.fx = n.x = p.x
+              n.fy = n.y = p.y
+              n.fz = n.z = p.z
+            }
+            const group = new THREE.Group()
+            for (const box of layout.boxes) {
+              const frame = new THREE.LineSegments(
+                new THREE.EdgesGeometry(new THREE.BoxGeometry(box.width - 6, box.height - 6, 8)),
+                new THREE.LineBasicMaterial({ color: '#1f6f7d', transparent: true, opacity: 0.85 }),
+              )
+              frame.position.set(box.x, box.y, 0)
+              group.add(frame)
+              const label = domainLabelsRef.current?.get(box.code)
+              const title = makeNodeLabel(
+                box.code ? `${box.code}${label ? ` · ${label}` : ''}` : 'Sans domaine',
+                `${box.count} sphère(s)`,
+                'selected',
+              )
+              // Titre à l'échelle de la scène, dans la bande d'en-tête de sa boîte (largeur et hauteur bornées),
+              // donc deux titres de boîtes voisines ne se chevauchent jamais, quel que soit le zoom.
+              const aspect = title.scale.y / title.scale.x
+              const titleWidth = Math.min(box.width - 8, (SPREAD_STEP - 6) / aspect)
+              ;(title.material as SpriteMaterial).sizeAttenuation = true
+              title.scale.set(titleWidth, titleWidth * aspect, 1)
+              title.center.set(0.5, 0.5)
+              title.position.set(box.x, box.y + box.height / 2 - SPREAD_STEP / 2 - 2, 0)
+              group.add(title)
+            }
+            boxes = group
+            fg.scene().add(group)
+          } else {
+            for (const n of nodes) {
+              delete n.fx
+              delete n.fy
+              delete n.fz
+            }
+          }
+          fitPending.current = true
+          fg.d3ReheatSimulation()
+          if (spreadRef.current) fg.zoomToFit(prefersReducedMotion() ? 0 : 500, 40)
+        }
         fg.graphData(copy(latestGraph.current))
+        if (spreadRef.current) applySpread.current()
         instance.current = fg
         observer = new ResizeObserver(() => {
           fg.width(el.clientWidth).height(el.clientHeight)
@@ -231,7 +309,22 @@ export function GraphCanvas({
     labelsRef.current.clear()
     fitPending.current = true
     instance.current?.graphData(copy(graph))
+    if (instance.current && spreadRef.current) applySpread.current()
   }, [graph])
+
+  useEffect(() => {
+    domainLabelsRef.current = domainLabels
+  }, [domainLabels])
+
+  useEffect(() => {
+    if (spreadRef.current === spread) return
+    spreadRef.current = spread
+    const fg = instance.current
+    if (!fg) return
+    labelsRef.current.clear()
+    fg.nodeThreeObject(fg.nodeThreeObject())
+    applySpread.current()
+  }, [spread])
 
   useEffect(() => {
     colorModeRef.current = colorMode

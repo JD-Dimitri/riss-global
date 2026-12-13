@@ -125,7 +125,7 @@ Les instruments (RBH, OIP, ISBHF, PRM, AVE, TCC, TCS, PUAL, FUIE…) sont déjà
 | Q20 | Ajouter des champs de date bruts, de précision et d'intervalle (migration additive) dès le MVP01 ? | Oui, en ajout seul, pour éviter une migration lourde au MVP03 |
 | Q21 | Importer les 1 050 entrées en base locale privée (DRAFT, PRIVATE), pour mesurer la performance du graphe réel ? | Oui en local seulement, jamais publié ni déployé |
 | Q22 | Les catalogues de relations V2.0 §8 et ONTOLOGY §30.2 se recoupent (PART_OF, RELATED_TO, PREVENTS, CAUSES, DERIVED_FROM, CONTRADICTS, DOCUMENTED_BY). Faut-il un seul catalogue ou un espace de noms ontologique distinct ? | Un seul catalogue, avec les 5 types nouveaux ajoutés plus tard, au statut candidat |
-| Q23 | Recevoir les 17 fichiers manquants (registre maître, décisions ONTOLOGY, audits, B05–B07, RESR, V1.4–V1.9) | Nécessaire avant tout travail ONTOLOGY |
+| Q23 | Recevoir les 18 fichiers manquants, 9 actifs et 9 archives, recompte du 13/12 (registre maître, décisions ONTOLOGY, audits, B05–B07, RESR, V1.4–V1.9) | Nécessaire avant tout travail ONTOLOGY |
 | Q24 | Harmoniser les en-têtes de version des lots avec le nom des fichiers | À faire par le chantier scientifique |
 
 ## 4. Incompatibilités signalées avant toute modification structurelle

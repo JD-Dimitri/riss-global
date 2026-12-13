@@ -86,6 +86,9 @@ Principes transversaux, valables pour tous les MVP :
 | M1-12 | Rôles V2.0 (READER à ADMIN) | F9 | Décision attendue | — | — | — | Q18 |
 | M1-13 | Libellés de domaines divergents | F8 | Décision attendue | — | — | — | Q17, Q17-bis |
 | M1-14 | Points d'extension temporels (date brute, précision, intervalle) | F2 | Décision attendue | — | — | — | Q20, migration additive |
+| M1-15 | Bouton « Étaler » : vue 3D rangée en boîtes, une par domaine principal (demande du 13/12) | F5 | Fait | Aucune superposition de sphères ni de titres de boîtes | graphFocus.test, NeuralPage.test, capture WebGL PC et mobile | ce commit | — |
+| M1-16 | Recherche par thème (code ou libellé de domaine, sans accents) | F5 | Fait | Le thème trouvé filtre le graphe | graphFocus.test, NeuralPage.test | ce commit | — |
+| M1-17 | Formulaire « Ajouter un item » vers INBOX et les autres références (brouillon privé, rédaction seulement) | F4 | En cours | Origine, date, cible et statut tracés ; jamais public | — | — | Accord de Dimitri du 13/12 (INBOX minimale privée) ; circuit de publication toujours Q18 |
 
 ## 4. MVP02 à MVP09 — esquisse des fonctionnalités (périmètres à valider)
 

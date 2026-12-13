@@ -242,10 +242,27 @@ describe('RISS NEURAL', () => {
   it('recherche un nœud et y navigue', async () => {
     stubApi()
     renderAt('/neural')
-    await userEvent.type(await screen.findByLabelText('Rechercher un nœud'), 'fictif')
+    await userEvent.type(await screen.findByLabelText('Rechercher un nœud ou un thème'), 'fictif')
     await userEvent.click(screen.getByRole('button', { name: 'OK' }))
     const results = await screen.findByRole('list', { name: 'Résultats de recherche' })
     expect(within(results).getByRole('button', { name: 'Nœud fictif C' })).toBeInTheDocument()
+  })
+
+  it('recherche un thème et filtre le graphe sur ce domaine', async () => {
+    const fetchMock = stubApi()
+    renderAt('/neural')
+    await userEvent.type(await screen.findByLabelText('Rechercher un nœud ou un thème'), 'fictif')
+    await userEvent.click(screen.getByRole('button', { name: 'OK' }))
+    const themes = await screen.findByRole('list', { name: 'Thèmes trouvés' })
+    await userEvent.click(within(themes).getByRole('button', { name: 'Thème ZZ : Domaine fictif' }))
+    expect(fetchMock).toHaveBeenCalledWith('/api/v1/graph?domain=ZZ', expect.anything())
+  })
+
+  it('n’active « Étaler » qu’en vue 3D', async () => {
+    stubApi()
+    renderAt('/neural')
+    await screen.findByRole('list', { name: 'Nœuds du graphe' })
+    expect(screen.getByRole('button', { name: 'Étaler' })).toBeDisabled()
   })
 
   it('masque un type de nœud et recalcule la taille sur les relations visibles', async () => {
