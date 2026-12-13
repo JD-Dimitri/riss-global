@@ -50,10 +50,10 @@ Principes transversaux, valables pour tous les MVP :
 | CA35–37 | Historique, autorisations côté serveur, confidentialité | Vérifié | EditorApiTest, test anti-fuite L9 |
 | CA38 | Mobile | Vérifié (simulation Pixel 7, pas de vrai téléphone) | Captures |
 | CA39 | Tests exécutés | Vérifié | CI 5 jobs |
-| CA40 | Performances documentées | **Partiel** : pas de benchmark 1 000 à 10 000 nœuds | `10-PERFORMANCE-ACCESSIBILITY.md` |
+| CA40 | Performances documentées | Vérifié côté API : mesure synthétique 100 à 10 000 nœuds (rendu 3D non mesuré) | `10-PERFORMANCE-ACCESSIBILITY.md`, BenchGraphCommandTest |
 | CA41–45 | Limites, passation, formulations originales, fixtures identifiées, aucun secret | Vérifié | Bilan, convertisseur (texte brut conservé), DEMO-* |
 
-**Avancement MVP01 sur critères** : 43 critères vérifiés sur 45, soit 95 %. Restent CA34 (document pilote) et CA40 (mesures de performance).
+**Avancement MVP01 sur critères** : 44 critères vérifiés sur 45, soit 97 %. Reste CA34 (document éditorial pilote).
 
 ## 3. MVP01 — registre des fonctionnalités
 
@@ -77,9 +77,9 @@ Principes transversaux, valables pour tous les MVP :
 | M1-03 | Import par version de lot : une version active, remplacement transactionnel avec aperçu | M1-02 | Fait | Pas d'import cumulatif | CorpusImporterTest | 6e36f2c | — |
 | M1-04 | Export JSON du corpus et du graphe | F8 | Fait | CA29 | Test d'intégration | 16845e9 | — |
 | M1-05 | Création de relation (API éditeur et interface) | F4 | Fait | CA09 | EditorApiTest, NeuralPage.test | 0f7d0d5 | — |
-| M1-06 | Benchmarks synthétiques 100 à 10 000 nœuds | F5 | À faire | CA40 | Script de mesure | — | — |
+| M1-06 | Benchmarks synthétiques 100 à 10 000 nœuds | F5 | Fait (API ; rendu 3D à mesurer) | CA40 | Script de mesure | — | — |
 | M1-07 | Document éditorial pilote (chapitre « pollution maritime », démo) | F4, F7 | À faire | CA34 | Export vérifié | — | Format à choisir : Markdown/HTML imprimable au MVP01 |
-| M1-08 | Tests de bout en bout Playwright en CI | F5 | Fait (version autonome, PC 1440 et Pixel 7, hors ligne) | CA39 renforcé | e2e/standalone.spec.ts, job Frontend | — | — |
+| M1-08 | Tests de bout en bout Playwright en CI | F5 | Fait (version autonome, PC 1440 et Pixel 7, hors ligne) | CA39 renforcé | e2e/standalone.spec.ts, job Frontend | 9b19e4b | — |
 | M1-09 | Documentation V2.0 : 04, 07, 08, 11, 15, 16, 26, SECURITY.md, CHANGELOG.md | — | À faire | — | — | — | — |
 | M1-10 | Route `/r/{permanentId}` (V2.0 §10) | F7 | À faire | CA30 | App.test | — | — |
 | M1-11 | Méthodologies V2.0 au registre (instruments, statut non validé) | F2 | À faire | — | KnowledgeApiTest | — | Libellés publics seulement, sans corpus |
