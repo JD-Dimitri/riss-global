@@ -1,0 +1,8 @@
+.git
+**/node_modules
+**/vendor
+backend/var
+frontend/dist
+data/imports
+data/exports
+.env
