@@ -6,3 +6,4 @@ frontend/dist
 data/imports
 data/exports
 .env
+frontend/dist-standalone
