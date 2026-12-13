@@ -58,7 +58,7 @@ class ConverterV2Test(unittest.TestCase):
     def test_exit_code_and_counts(self):
         self.assertEqual(self.code, 0)
         self.assertEqual(self.doc["stats"]["entries"], 4)
-        self.assertEqual(self.doc["stats"]["proposals"], 4)
+        self.assertEqual(self.doc["stats"]["proposals"], 5)
         self.assertEqual(self.doc["stats"]["relations"], 11)
 
     def test_schema_validation(self):
@@ -230,6 +230,14 @@ class ExplicitAxesAndTableProposalsTest(unittest.TestCase):
         self.assertEqual((inv["nodeType"], inv["epistemicStatus"], inv["validationStatus"]),
                          ("investigation", "INV", "DRAFT"))
         self.assertEqual(inv["relatedEntries"], ["RISS-E001"])
+
+    def test_em_dash_bullets_and_notes(self):
+        p = self.props["PL-LOT92-02"]
+        self.assertEqual(p["relatedEntries"], ["RISS-E001"])
+        self.assertEqual(p["provenance"]["restitution"], "HIST")  # restitution propre à la puce
+        self.assertEqual(self.props["PL-LOT92-01"]["provenance"]["restitution"], "REC")
+        self.assertFalse(any("Note fictive" in x["text"] for x in self.doc["proposals"]))
+        self.assertTrue(any("Note fictive" in n["text"] for n in self.doc["sectionNotes"]))
 
     def test_bullet_proposals_unchanged(self):
         self.assertIn("RISS-PROP-LOT-91-001", self.props)

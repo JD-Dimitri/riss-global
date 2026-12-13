@@ -54,6 +54,10 @@
         }
       }
     },
+    "sectionNotes": {
+      "type": "array",
+      "items": { "type": "object", "required": ["lotId", "source", "text"] }
+    },
     "stats": { "type": "object" },
     "issues": {
       "type": "array",

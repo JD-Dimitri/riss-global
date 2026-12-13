@@ -1,7 +1,7 @@
 {
   "schemaVersion": "0.2.0",
   "kind": "riss.corpus.lot",
-  "converterVersion": "2.2.0",
+  "converterVersion": "2.3.0",
   "confidentiality": "PRIVATE_NOT_FOR_PUBLIC_REPOSITORY",
   "scientificValidation": "NONE",
   "lots": [
@@ -15,7 +15,7 @@
       "lotId": "LOT-92",
       "sourceFile": "LOT_FICTIF_02.md",
       "lotVersion": "V0.0",
-      "sourceSha256": "8db7cb7b6c68510ffcc8a27aeca951652cc35e4b9caef7c2552e9247fc4da996"
+      "sourceSha256": "6bb8228f6b2581c0f3a72111d87f006dee4bb2653cda53c0a3addfa0f7445ca3"
     }
   ],
   "domains": [
@@ -343,6 +343,44 @@
         },
         "text": "- INV-LOT92-01 : piste d'investigation fictive. Liens E001."
       }
+    },
+    {
+      "id": "PL-LOT92-02",
+      "uuid": "8716ab0f-474f-5708-8047-e1996b17739f",
+      "nodeType": "proposition",
+      "lotId": "LOT-92",
+      "text": "proposition fictive au tiret long. Origine ORI ; restitution HIST ; Liens E001.",
+      "formulation": "PARAPHRASE",
+      "provenance": {
+        "raw": "section « Propositions fondatrices »",
+        "rawCodes": [],
+        "origin": "ORI",
+        "originAliasesApplied": [],
+        "restitution": "HIST",
+        "decisionTrace": []
+      },
+      "epistemicStatus": "PL",
+      "validationStatus": "DRAFT",
+      "visibility": "PRIVATE",
+      "publicLinkAllowed": false,
+      "qrAllowed": false,
+      "requiredReviews": [
+        "SCIENTIFIC",
+        "ETHICAL",
+        "LEGAL"
+      ],
+      "relatedEntries": [
+        "RISS-E001"
+      ],
+      "relatedDomains": [],
+      "relatedEntriesStatus": "CANDIDATE",
+      "raw": {
+        "source": {
+          "file": "LOT_FICTIF_02.md",
+          "line": 23
+        },
+        "text": "- PL-LOT92-02 — proposition fictive au tiret long. Origine ORI ; restitution HIST ; Liens E001."
+      }
     }
   ],
   "relations": [
@@ -531,6 +569,16 @@
       "status": "CANDIDATE_NOT_MERGED"
     }
   ],
+  "sectionNotes": [
+    {
+      "lotId": "LOT-92",
+      "source": {
+        "file": "LOT_FICTIF_02.md",
+        "line": 25
+      },
+      "text": "- Note fictive sans identifiant, à ne pas convertir en nœud."
+    }
+  ],
   "stats": {
     "lots": 2,
     "entries": 4,
@@ -555,11 +603,17 @@
     "relations": 11,
     "relationsSuspended": 1,
     "relationsPending": 0,
-    "proposals": 4,
+    "proposals": 5,
     "errors": 0,
     "warnings": 0
   },
   "issues": [
+    {
+      "level": "info",
+      "lotId": "LOT-92",
+      "line": 25,
+      "msg": "puce sans identifiant dans la section des propositions : conservée comme note, pas comme nœud"
+    },
     {
       "level": "info",
       "msg": "RISS-B001 → AP : domaine complémentaire non validé"
@@ -574,8 +628,8 @@
     },
     {
       "level": "info",
-      "msg": "4 proposition(s) fondatrice(s), dont 2 sans rattachement : liens à établir manuellement"
+      "msg": "5 proposition(s) fondatrice(s), dont 2 sans rattachement : liens à établir manuellement"
     }
   ],
-  "contentHash": "ff6c97e646d3060f"
+  "contentHash": "bee9217ae868b63b"
 }

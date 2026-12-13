@@ -19,4 +19,4 @@
 | Q14 | V1.0, addendum D001 et listes originales (1 095 références, 120 principes) ; 45 références à réconcilier (AUD-0001) | Audit du corpus | Ne rien inventer |
 | Q15 | Oxlint au lieu d'ESLint (D008) | Outillage | Accepter tant que typescript-eslint ne prend pas en charge TypeScript 7 |
 | Q16 | Rattachement des 11 propositions fondatrices des lots 01–02 aux connaissances concernées | Import F8 | Liens manuels par le chantier scientifique |
-| Q17 | Libellé du domaine I : « Système financier et transactions » (lot 03) ou « Transactions financières » (prompt V1.3) ? | Import du lot 03 | Décision du fondateur, comme L1 et L2 |
+| Q17 | Libellés de domaine des lots qui diffèrent du prompt V1.3 : I « Système financier et transactions », N « Aviation », O « Activités spatiales » ? | Import des lots 03 et 05 | Décision du fondateur, comme L1 et L2 |

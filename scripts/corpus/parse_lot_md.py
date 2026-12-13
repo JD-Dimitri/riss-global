@@ -19,7 +19,7 @@ import uuid
 from pathlib import Path
 
 SCHEMA_VERSION = "0.2.0"
-CONVERTER_VERSION = "2.2.0"
+CONVERTER_VERSION = "2.3.0"
 UUID_NAMESPACE = uuid.UUID("6f1c3a52-6a0b-5d55-9c0e-52495353474c")  # fixe : UUID déterministes
 RECONCILIATION_FILE = Path(__file__).resolve().parents[2] / "data" / "schemas" / "corpus-reconciliation.v1.json"
 
@@ -77,7 +77,7 @@ EPISTEMIC_VALUES = {"FE", "FR", "HYP", "CTR", "INV", "PL", "INC", "REF"}
 RE_PROPOSAL_ROW = re.compile(r"^\|\s*(PL-[A-Z0-9-]+)\s*\|(.+)\|$")
 RE_SECTION_RESTITUTION = re.compile(r"restitution (HIST|REC|NEW)")
 # Puce avec identifiant (format LOT 04) : « - PL-LOT04-01 : texte. Liens L005,L026. … »
-RE_PROPOSAL_BULLET = re.compile(r"^- ((?:PL|INV)-[A-Z0-9-]+) : (.+)$")
+RE_PROPOSAL_BULLET = re.compile(r"^- ((?:PL|INV)-[A-Z0-9-]+) (?::|—) (.+)$")
 RE_BULLET_LINKS = re.compile(r"[Ll]iens ([A-Z]{1,2}\d{3}(?:\s*,\s*[A-Z]{1,2}\d{3})*)")
 REQUIRED_FIELDS = ("provenance", "workingDefinition", "candidateRelations", "status")
 
@@ -142,9 +142,18 @@ def parse_lot(text, lot_id, source_name, issues):
                                    "msg": f"{cur['id']} : champ inconnu « {label} » (conservé dans le brut)"})
                     continue
                 cur["fields"][key] = m.group(2).strip()
+    # Si la section contient des puces identifiées, une puce sans identifiant est une note, pas un nœud.
+    notes = []
+    if any(p.get("workingId") for p in proposals):
+        notes = [p for p in proposals if not p.get("workingId")]
+        proposals = [p for p in proposals if p.get("workingId")]
+        for nt in notes:
+            issues.append({"level": "info", "lotId": lot_id, "line": nt["line"],
+                           "msg": "puce sans identifiant dans la section des propositions : conservée comme note, pas comme nœud"})
     for p in proposals:
-        p["restitution"] = proposals_restitution[0]
-    return domains, entries, proposals
+        own = RE_SECTION_RESTITUTION.search(p["text"])
+        p["restitution"] = own.group(1) if own else proposals_restitution[0]
+    return domains, entries, proposals, notes
 
 
 def check_declared_axes(node, fields, issues):
@@ -204,9 +213,11 @@ def normalize_provenance(entry_id, raw, issues):
 
 def build(lots):
     """lots : liste de (lot_id, source_name, text). Retourne le document JSON (dict)."""
-    issues, domains, entries, proposals_raw, lot_meta = [], [], [], [], []
+    issues, domains, entries, proposals_raw, lot_meta, section_notes = [], [], [], [], [], []
     for lot_id, source_name, text in lots:
-        d, e, p = parse_lot(text, lot_id, source_name, issues)
+        d, e, p, notes = parse_lot(text, lot_id, source_name, issues)
+        section_notes += [{"lotId": lot_id, "source": {"file": source_name, "line": x["line"]}, "text": x["raw"]}
+                          for x in notes]
         version = RE_VERSION.search(text)
         lot_meta.append({"lotId": lot_id, "sourceFile": source_name,
                          "lotVersion": version.group(1) if version else None,
@@ -377,6 +388,7 @@ def build(lots):
         "proposals": proposals,
         "relations": relations,
         "reconciliation": reconciliation,
+        "sectionNotes": section_notes,
         "stats": stats,
         "issues": issues,
     }
