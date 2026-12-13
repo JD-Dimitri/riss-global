@@ -68,13 +68,13 @@ describe('App', () => {
     expect(await screen.findByText('API injoignable')).toBeInTheDocument()
   })
 
-  it('indique que le module NEURAL n’est pas encore implémenté', () => {
+  it('indique que l’encyclopédie n’est pas encore implémentée', () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(() => new Promise(() => {})),
     )
-    renderAt('/neural')
-    expect(screen.getByRole('heading', { name: 'RISS NEURAL' })).toBeInTheDocument()
+    renderAt('/encyclopedia')
+    expect(screen.getByRole('heading', { name: 'Encyclopédie' })).toBeInTheDocument()
     expect(screen.getByText(/pas encore implémenté/)).toBeInTheDocument()
   })
 })
