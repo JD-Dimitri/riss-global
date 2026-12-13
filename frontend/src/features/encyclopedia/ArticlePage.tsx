@@ -1,7 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router'
 import { api, ApiError, type ArticleContent } from '../../api/knowledge'
+import { isEditor } from '../../api/auth'
 import { SiteHeader } from '../../components/SiteHeader'
+import { useSession } from '../auth/useSession'
 
 const dateFormat = new Intl.DateTimeFormat('fr-FR', {
   dateStyle: 'long',
@@ -52,6 +54,7 @@ export function ArticleBody({ content }: { content: ArticleContent | null | unde
 export function ArticlePage() {
   const { articleId = '', revision } = useParams()
   const revisionNumber = revision ? Number(revision) : null
+  const session = useSession()
   const article = useQuery({
     queryKey: ['article', articleId],
     queryFn: ({ signal }) => api.article(articleId, signal),
@@ -132,6 +135,14 @@ export function ArticlePage() {
           >
             Voir dans RISS NEURAL
           </Link>
+          {isEditor(session.data) ? (
+            <Link
+              to={`/encyclopedia/${encodeURIComponent(a.id)}/edit`}
+              className="rounded border border-riss-line px-3 py-2 text-center"
+            >
+              Modifier l’article
+            </Link>
+          ) : null}
           <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
             <dt className="text-riss-muted">Nœud</dt>
             <dd>{a.node}</dd>

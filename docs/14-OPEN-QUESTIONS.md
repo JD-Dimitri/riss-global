@@ -20,3 +20,4 @@
 | Q15 | Oxlint au lieu d'ESLint (D008) | Outillage | Accepter tant que typescript-eslint ne prend pas en charge TypeScript 7 |
 | Q16 | Rattachement des 11 propositions fondatrices des lots 01–02 aux connaissances concernées | Import F8 | Liens manuels par le chantier scientifique |
 | Q17 | Libellés de domaine des lots qui diffèrent du prompt V1.3 : I « Système financier et transactions », N « Aviation », O « Activités spatiales » ? | Import des lots 03 et 05 | Décision du fondateur, comme L1 et L2 |
+| Q18 | Circuit de publication : aujourd'hui, une nouvelle révision d'un article déjà PUBLIC est visible immédiatement ; aucun article n'est rendu public depuis l'éditeur. Faut-il une relecture obligatoire (brouillon de révision, validation par ROLE_REVIEWER) avant mise en ligne, et qui peut publier ? | Mise en ligne de contenus réels (F4, F9) | Révision publiée seulement après relecture ; publication réservée à ROLE_ADMIN |

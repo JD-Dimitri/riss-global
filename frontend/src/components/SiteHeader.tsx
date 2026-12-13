@@ -1,4 +1,5 @@
 import { Link, NavLink } from 'react-router'
+import { SessionMenu } from './SessionMenu'
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
   isActive ? 'text-riss-cyan underline' : 'hover:text-riss-cyan'
@@ -17,6 +18,7 @@ export function SiteHeader({ title }: { title: string }) {
         <NavLink to="/neural" className={navClass}>
           RISS NEURAL
         </NavLink>
+        <SessionMenu />
       </nav>
     </header>
   )

@@ -120,7 +120,7 @@ async function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {
   return (await response.json()) as T
 }
 
-const enc = encodeURIComponent
+export const enc = encodeURIComponent
 
 export const api = {
   domains: (signal?: AbortSignal) => getJson<{ items: Domain[] }>('/api/v1/domains', signal),
