@@ -174,6 +174,17 @@ final class KnowledgeApiTest extends WebTestCase
         $this->getJson('/api/v1/articles/ART-DEMO-G001/revisions/99', 404);
     }
 
+    public function testArticleListIsPublicAndWithoutContent(): void
+    {
+        $data = $this->getJson('/api/v1/articles?limit=100');
+        $ids = array_column($data['items'], 'id');
+        self::assertContains('ART-DEMO-G001', $ids);
+        foreach ($data['items'] as $item) {
+            self::assertArrayNotHasKey('content', $item);
+        }
+        self::assertGreaterThanOrEqual(1, $data['total']);
+    }
+
     public function testDemoLoadIsIdempotent(): void
     {
         $before = $this->getJson('/api/v1/graph/statistics');

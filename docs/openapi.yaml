@@ -98,6 +98,11 @@ paths:
       responses: { '200': { description: OK }, '400': { $ref: '#/components/responses/BadRequest' }, '404': { $ref: '#/components/responses/NotFound' } }
   /graph/statistics:
     get: { summary: "Comptes publics", responses: { '200': { description: OK } } }
+  /articles:
+    get:
+      summary: Articles publics (sans contenu), triés par titre
+      parameters: [ { $ref: '#/components/parameters/page' }, { $ref: '#/components/parameters/limit' } ]
+      responses: { '200': { description: OK } }
   /articles/{id}:
     get:
       summary: Article public et contenu de sa dernière révision

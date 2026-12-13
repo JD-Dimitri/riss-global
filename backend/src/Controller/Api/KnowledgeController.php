@@ -154,6 +154,25 @@ final class KnowledgeController
         return new JsonResponse($this->graph->statistics());
     }
 
+    #[Route('/articles', name: 'api_v1_articles')]
+    public function articleList(Request $request): JsonResponse
+    {
+        $p = Pagination::fromRequest($request);
+        $qb = $this->articles->createQueryBuilder('a')
+            ->innerJoin('a.node', 'n')
+            ->andWhere('a.visibility = :pub')->andWhere('n.visibility = :pub')
+            ->setParameter('pub', Visibility::PUBLIC)
+            ->orderBy('a.title', 'ASC')->addOrderBy('a.businessId', 'ASC')
+            ->setFirstResult($p->offset())->setMaxResults($p->limit);
+        $paginator = new Paginator($qb);
+        $items = [];
+        foreach ($paginator as $a) {
+            $items[] = Presenter::article($a, false);
+        }
+
+        return new JsonResponse($p->envelope($items, \count($paginator)));
+    }
+
     #[Route('/articles/{id}', name: 'api_v1_article', requirements: ['id' => '[A-Za-z0-9-]{1,200}'])]
     public function article(string $id): JsonResponse
     {

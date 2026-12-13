@@ -38,7 +38,7 @@ export function HomePage() {
         ))}
       </nav>
       <footer className="text-xs text-riss-muted">
-        Version de développement MVP01 : socle technique, aucun contenu publié.
+        Version de développement MVP01 : seul un jeu de démonstration fictif est publié.
       </footer>
     </main>
   )

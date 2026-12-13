@@ -68,13 +68,12 @@ describe('App', () => {
     expect(await screen.findByText('API injoignable')).toBeInTheDocument()
   })
 
-  it('indique que l’encyclopédie n’est pas encore implémentée', () => {
+  it('affiche une page introuvable pour une adresse inconnue', () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(() => new Promise(() => {})),
     )
-    renderAt('/encyclopedia')
-    expect(screen.getByRole('heading', { name: 'Encyclopédie' })).toBeInTheDocument()
-    expect(screen.getByText(/pas encore implémenté/)).toBeInTheDocument()
+    renderAt('/adresse-inconnue')
+    expect(screen.getByRole('heading', { name: 'Page introuvable' })).toBeInTheDocument()
   })
 })

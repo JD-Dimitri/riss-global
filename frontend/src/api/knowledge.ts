@@ -55,6 +55,43 @@ export type NodeDetail = NodeSummary & {
   article: { id: string; title: string } | null
 }
 
+export type ArticleSection = {
+  type: string
+  title?: string
+  text?: string
+  items?: string[]
+}
+
+export type ArticleContent = { sections?: ArticleSection[] }
+
+export type ArticleSummary = {
+  id: string
+  node: string
+  title: string
+  subtitle: string | null
+  slug: string
+  language: string
+  format: string
+  editorialStatus: string
+  scientificStatus: string
+  revision: number
+  updatedAt: string
+  links: { self: string; revisions: string; neural: string }
+}
+
+export type Article = ArticleSummary & { content: ArticleContent | null }
+
+export type Revision = {
+  number: number
+  title: string
+  author: string
+  comment: string | null
+  createdAt: string
+  content?: ArticleContent
+}
+
+export type Page<T> = { items: T[]; page: number; limit: number; total: number; pages: number }
+
 export class ApiError extends Error {
   readonly status: number
 
@@ -95,6 +132,13 @@ export const api = {
   nodeRelations: (id: string, signal?: AbortSignal) =>
     getJson<{ node: string; items: Relation[] }>(`/api/v1/nodes/${enc(id)}/relations`, signal),
   relation: (id: string, signal?: AbortSignal) => getJson<Relation>(`/api/v1/relations/${enc(id)}`, signal),
+  articles: (page: number, signal?: AbortSignal) =>
+    getJson<Page<ArticleSummary>>(`/api/v1/articles?page=${page}&limit=50`, signal),
+  article: (id: string, signal?: AbortSignal) => getJson<Article>(`/api/v1/articles/${enc(id)}`, signal),
+  revisions: (id: string, signal?: AbortSignal) =>
+    getJson<{ article: string; items: Revision[] }>(`/api/v1/articles/${enc(id)}/revisions`, signal),
+  revision: (id: string, n: number, signal?: AbortSignal) =>
+    getJson<Revision>(`/api/v1/articles/${enc(id)}/revisions/${n}`, signal),
   search: (q: string, signal?: AbortSignal) =>
     getJson<{ query: string; items: NodeSummary[]; total: number }>(
       `/api/v1/search?q=${enc(q)}&limit=10`,

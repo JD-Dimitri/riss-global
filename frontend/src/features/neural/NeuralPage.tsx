@@ -45,6 +45,9 @@ export function NeuralPage() {
           RISS GLOBAL
         </Link>
         <h1 className="text-lg font-semibold">RISS NEURAL</h1>
+        <Link to="/encyclopedia" className="text-sm hover:text-riss-cyan">
+          Encyclopédie
+        </Link>
         <div role="group" aria-label="Mode d’affichage" className="ml-auto flex gap-1 text-sm">
           <button
             type="button"
