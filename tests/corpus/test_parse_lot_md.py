@@ -1,4 +1,4 @@
-"""Tests du convertisseur de lots (fixture synthétique, données fictives)."""
+"""Tests du convertisseur de lots (fixtures FICTIVES uniquement, décision L9)."""
 import json
 import subprocess
 import sys
@@ -6,9 +6,14 @@ import tempfile
 import unittest
 from pathlib import Path
 
-SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "corpus" / "parse_lot_md.py"
+ROOT = Path(__file__).resolve().parents[2]
+SCRIPT = ROOT / "scripts" / "corpus" / "parse_lot_md.py"
+SCHEMA = ROOT / "data" / "schemas" / "corpus-lot.v0.2.schema.json"
+EXAMPLE = ROOT / "data" / "schemas" / "examples" / "corpus-lot.example.json"
+FIX = Path(__file__).resolve().parent / "fixtures"
+LOT1, LOT2 = FIX / "LOT_FICTIF_01.md", FIX / "LOT_FICTIF_02.md"
 
-FIXTURE = """# LOT FICTIF
+LEGACY = """# LOT FICTIF
 Version V0.0 — fixture de test, données fictives.
 
 ## Domaine A — Santé et addictions
@@ -17,19 +22,10 @@ Version V0.0 — fixture de test, données fictives.
 - Provenance : HIST,FOND.
 - Définition de travail : Texte fictif.
 - Investigations : Aucune.
-- Relations candidates : A002,AB,AP.
-- Statut : fictif.
+- Relations candidates : A002,AB.
+- Statut : inventorié, à documenter et à relire.
 
 ### RISS-A002 — Entrée fictive deux
-- Provenance : REC,IA.
-- Définition de travail : Texte fictif.
-- Investigations : Aucune.
-- Relations candidates : A001,B009.
-- Statut : fictif.
-
-## Domaine B — Libellé divergent
-
-### RISS-B001 — Entrée fictive trois
 - Provenance : XYZ.
 - Définition de travail : Texte fictif.
 - Relations candidates : QQQ.
@@ -37,50 +33,156 @@ Version V0.0 — fixture de test, données fictives.
 """
 
 
-def run(md):
+def run(*args):
     with tempfile.TemporaryDirectory() as d:
-        src, out = Path(d, "lot.md"), Path(d, "lot.json")
-        src.write_text(md, encoding="utf-8")
-        p = subprocess.run([sys.executable, "-I", str(SCRIPT), str(src), str(out), "--lot-id", "T"],
+        out = Path(d, "out.json")
+        p = subprocess.run([sys.executable, "-I", str(SCRIPT), *map(str, args[:-1]), str(out)]
+                           if args[-1] == "LEGACY_OUT" else
+                           [sys.executable, "-I", str(SCRIPT), "--out", str(out), *map(str, args)],
                            capture_output=True, text=True)
-        return p.returncode, json.loads(out.read_text(encoding="utf-8"))
+        return p.returncode, out.read_bytes() if out.exists() else b""
 
 
-class ParseLotTest(unittest.TestCase):
-    def setUp(self):
-        self.code, self.doc = run(FIXTURE)
-        self.msgs = [i["msg"] for i in self.doc["issues"]]
+def convert(*lots):
+    code, raw = run(*lots)
+    return code, json.loads(raw)
 
-    def test_counts(self):
-        self.assertEqual(self.doc["stats"]["entries"], 3)
-        self.assertEqual(self.doc["stats"]["byDomain"], {"A": 2, "B": 1})
-        self.assertEqual(self.doc["stats"]["recoveredHistorical"], 1)
-        self.assertEqual(self.doc["stats"]["reconstructed"], 1)
 
-    def test_errors_fail_exit_code(self):
-        self.assertEqual(self.code, 1)
-        self.assertTrue(any("provenance inconnue XYZ" in m for m in self.msgs))
-        self.assertTrue(any("QQQ : cible non reconnue" in m for m in self.msgs))
+class ConverterV2Test(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.code, cls.doc = convert(LOT1, LOT2)
+        cls.nodes = {n["id"]: n for n in cls.doc["nodes"]}
+        cls.rels = {(r["source"], r["rawTarget"]): r for r in cls.doc["relations"]}
 
-    def test_relation_kinds(self):
-        rels = {(r["source"], r["target"]): r for r in self.doc["relations"]}
-        self.assertEqual(rels[("RISS-A001", "RISS-A002")]["targetKind"], "entry")
-        self.assertEqual(rels[("RISS-A001", "AB")]["targetKind"], "domain")
-        self.assertEqual(rels[("RISS-A001", "AP")]["targetDomainStatus"], "PROPOSED_NOT_VALIDATED")
-        self.assertTrue(rels[("RISS-A002", "RISS-B009")]["unresolved"])
-        for r in rels.values():
-            self.assertEqual(r["type"], "RELATED_TO")
-            self.assertEqual(r["epistemicStatus"], "HYP")
+    def test_exit_code_and_counts(self):
+        self.assertEqual(self.code, 0)
+        self.assertEqual(self.doc["stats"]["entries"], 4)
+        self.assertEqual(self.doc["stats"]["proposals"], 2)
+        self.assertEqual(self.doc["stats"]["relations"], 11)
 
-    def test_label_mismatch_and_ids_not_publishable(self):
-        self.assertTrue(any("domaine B : libellé du lot" in m for m in self.msgs))
-        self.assertTrue(all(e["publishableId"] is False for e in self.doc["entries"]))
-        self.assertEqual(self.doc["scientificValidation"], "NONE")
+    def test_schema_validation(self):
+        try:
+            import jsonschema
+        except ImportError:  # pragma: no cover
+            self.skipTest("jsonschema non installé")
+        schema = json.loads(SCHEMA.read_text(encoding="utf-8"))
+        jsonschema.Draft202012Validator.check_schema(schema)
+        jsonschema.validate(self.doc, schema, cls=jsonschema.Draft202012Validator)
+        jsonschema.validate(json.loads(EXAMPLE.read_text(encoding="utf-8")), schema,
+                            cls=jsonschema.Draft202012Validator)
 
-    def test_clean_lot_exits_zero(self):
-        ok = FIXTURE.split("## Domaine B")[0].replace("B009", "A001")
-        code, doc = run(ok)
-        self.assertEqual(code, 0)
+    def test_four_independent_axes(self):
+        for n in self.doc["nodes"]:
+            self.assertIn(n["provenance"]["origin"], {"ORI", "IA", "COLLABORATIVE", "SOURCE", "UNKNOWN"})
+            self.assertIn(n["provenance"]["restitution"], {"HIST", "REC", "NEW", "UNKNOWN"})
+            self.assertIn("validationStatus", n)
+            self.assertIn("epistemicStatus", n)
+
+    def test_fond_is_alias_of_ori_and_raw_kept(self):
+        b1 = self.nodes["RISS-B001"]["provenance"]
+        self.assertEqual(b1["origin"], "ORI")
+        self.assertEqual(b1["originAliasesApplied"], ["FOND"])
+        self.assertEqual(b1["raw"], "HIST,FOND.")
+        self.assertEqual(b1["rawCodes"], ["HIST", "FOND"])
+
+    def test_mixed_origin_and_val_trace(self):
+        c8 = self.nodes["RISS-C008"]["provenance"]
+        self.assertEqual(c8["origin"], "COLLABORATIVE")
+        self.assertEqual(c8["decisionTrace"], ["VAL"])
+
+    def test_no_inference_of_fe_or_validated(self):
+        for n in self.doc["nodes"]:
+            self.assertNotEqual(n["validationStatus"], "VALIDATED")
+            self.assertNotEqual(n["epistemicStatus"], "FE")
+        self.assertEqual(self.nodes["RISS-B001"]["validationStatus"], "DRAFT")  # HIST + ORI ≠ validé
+
+    def test_rec_entries_are_private_drafts(self):
+        for n in self.doc["nodes"]:
+            if n["provenance"]["restitution"] == "REC":
+                self.assertEqual(n["validationStatus"], "DRAFT")
+            self.assertEqual(n["visibility"], "PRIVATE")
+            self.assertFalse(n["publicLinkAllowed"])
+            self.assertFalse(n["qrAllowed"])
+
+    def test_raw_text_preserved(self):
+        raw = self.nodes["RISS-B008"]["raw"]
+        self.assertIn("### RISS-B008 — Entrée fictive B huit", raw["text"])
+        self.assertIn("- Relations candidates : B001,W,AA.", raw["text"])
+        self.assertEqual(raw["source"]["file"], "LOT_FICTIF_01.md")
+
+    def test_b008_w_suspended_with_trace(self):
+        r = self.rels[("RISS-B008", "W")]
+        self.assertFalse(r["active"])
+        self.assertEqual(r["suspension"]["decision"], "L7")
+        self.assertTrue(self.rels[("RISS-B008", "AA")]["active"])
+        self.assertEqual(self.doc["stats"]["relationsSuspended"], 1)
+
+    def test_c008_x008_reconciliation_not_destructive(self):
+        self.assertIn("RISS-C008", self.nodes)
+        self.assertEqual(self.nodes["RISS-C008"]["aliases"],
+                         [{"id": "RISS-X008", "kind": "COLLISION_CANDIDATE", "decision": "L5"}])
+        rec = self.doc["reconciliation"][0]
+        self.assertEqual(rec["status"], "CANDIDATE_NOT_MERGED")
+
+    def test_proposals_are_distinct_nodes(self):
+        for p in self.doc["proposals"]:
+            self.assertEqual(p["nodeType"], "proposition")
+            self.assertEqual(p["provenance"]["origin"], "ORI")
+            self.assertEqual(p["epistemicStatus"], "PL")
+            self.assertEqual(p["validationStatus"], "DRAFT")
+            self.assertEqual(p["formulation"], "PARAPHRASE")
+            self.assertEqual(sorted(p["requiredReviews"]), ["ETHICAL", "LEGAL", "SCIENTIFIC"])
+        self.assertNotIn("RISS-PROP-LOT-91-001", self.nodes)
+
+    def test_target_kinds_and_candidate_mapping(self):
+        self.assertEqual(self.rels[("RISS-B001", "B008")]["targetKind"], "entry")
+        self.assertEqual(self.rels[("RISS-B001", "AB")]["targetKind"], "domain")
+        self.assertEqual(self.rels[("RISS-B001", "AP")]["targetDomainStatus"], "PROPOSED_NOT_VALIDATED")
+        for r in self.doc["relations"]:
+            self.assertEqual((r["converterStatus"], r["validationStatus"], r["epistemicStatus"]),
+                             ("CANDIDATE", "DRAFT", "HYP"))
+
+    def test_cross_lot_references(self):
+        self.assertEqual(self.rels[("RISS-B001", "E001")]["resolution"], "RESOLVED")
+        _, alone = convert(LOT1)
+        rel = next(r for r in alone["relations"] if r["rawTarget"] == "E001")
+        self.assertEqual(rel["resolution"], "PENDING_OTHER_LOT")  # conservé, jamais supprimé
+
+    def test_idempotent_output(self):
+        _, a = run(LOT1, LOT2)
+        _, b = run(LOT1, LOT2)
+        self.assertEqual(a, b)
+        self.assertEqual(json.loads(a)["contentHash"], self.doc["contentHash"])
+
+    def test_legacy_cli_and_errors(self):
+        with tempfile.TemporaryDirectory() as d:
+            src = Path(d, "lot.md")
+            src.write_text(LEGACY, encoding="utf-8")
+            code, raw = run(src, "LEGACY_OUT")
+        doc = json.loads(raw)
+        self.assertEqual(code, 1)
+        msgs = [i["msg"] for i in doc["issues"]]
+        self.assertTrue(any("code de provenance inconnu XYZ" in m for m in msgs))
+        self.assertTrue(any("QQQ : cible non reconnue" in m for m in msgs))
+        self.assertTrue(any("statut brut « fictif »" in m for m in msgs))
+
+
+class NoPrivateCorpusLeakTest(unittest.TestCase):
+    """L9 : aucun lot réel, JSON réel ni export dans les fichiers suivis par Git."""
+
+    def test_tracked_files_contain_no_private_corpus(self):
+        p = subprocess.run(["git", "-C", str(ROOT), "ls-files"], capture_output=True, text=True)
+        if p.returncode != 0:
+            self.skipTest("dépôt Git indisponible")
+        tracked = p.stdout.splitlines()
+        for f in tracked:
+            name = Path(f).name
+            self.assertFalse(name.startswith("RISS_CORPUS_LOT"), f)
+            self.assertFalse(f.startswith("data/imports/") and name != ".gitkeep", f)
+            self.assertFalse(f.startswith("data/exports/") and name != ".gitkeep", f)
+            if f.endswith(".md") and f.startswith("tests/corpus/fixtures/"):
+                self.assertIn("FICTIVES", (ROOT / f).read_text(encoding="utf-8"), f)
 
 
 if __name__ == "__main__":

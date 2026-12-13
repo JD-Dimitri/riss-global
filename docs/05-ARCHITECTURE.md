@@ -1,6 +1,6 @@
 # 05 — Architecture (préparation F0)
 
-Statut : proposition, rien n'est implémenté.
+Statut : F1 implémenté (socle) ; le reste est une proposition à vérifier en F2.
 
 ## Principe
 
@@ -44,3 +44,14 @@ tests/  e2e Playwright
 3. Vite React TS minimal + Vitest + ESLint/Prettier.
 4. Workflow GitHub Actions : lint + tests backend/frontend + build.
 5. En-têtes de sécurité et CORS restrictive dès le départ.
+
+## Navigation (Q03)
+
+Trois classifications distinctes, reliées par des correspondances multiples :
+1. domaines historiques A–AN (+ AO–AZ proposés) ;
+2. macro-domaines de navigation (nomenclature à valider, Q12) ;
+3. volumes éditoriaux (I–XII proposés).
+
+## Planification des vues (Q02)
+
+NEURAL en MVP01 ; EARTH, SOLAR, GALAXY et TIME en MVP03 ; COGNITION en MVP05. L'atlas reste la référence graphique, pas la référence de planification.

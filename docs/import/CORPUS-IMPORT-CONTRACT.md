@@ -1,0 +1,79 @@
+# Contrat d'import du corpus — v0.2
+
+Destinataire : chantier scientifique (rédaction des lots) et chantier technique (import F8).
+Références : prompt V1.3 §15, §22, §23 ; décisions Q05 et L1–L9.
+
+## 1. Chaîne
+
+```
+LOT Markdown privé ──► scripts/corpus/parse_lot_md.py ──► JSON v0.2 privé ──► (F8) import dry-run ──► base
+```
+
+- Schéma : `data/schemas/corpus-lot.v0.2.schema.json` (JSON Schema 2020-12).
+- Exemple minimal valide, entièrement fictif : `data/schemas/examples/corpus-lot.example.json`.
+- Décisions de réconciliation et suspensions : `data/schemas/corpus-reconciliation.v1.json` (identifiants seulement).
+- Commande : `python3 -I scripts/corpus/parse_lot_md.py --out SORTIE.json LOT01.md LOT02.md …`
+  Charger plusieurs lots ensemble résout les renvois inter-lots. Code retour 1 si erreur bloquante.
+
+## 2. Format Markdown attendu (rétrocompatible LOT 01 / LOT 02)
+
+```
+# RISS CORPUS … — LOT NN
+Version VX.Y — …
+## Domaine B — Logement et conditions d’existence
+### RISS-B001 — Intitulé
+- Provenance : HIST,FOND.
+- Définition de travail : …
+- Investigations : …
+- Relations candidates : B002,AB,AP.
+- Statut : inventorié, à documenter et à relire.
+## Propositions fondatrices à préserver séparément
+- …
+```
+
+Champs obligatoires : Provenance, Définition de travail, Relations candidates, Statut. Un champ inconnu est conservé dans le brut et signalé.
+
+## 3. Les quatre axes (indépendants)
+
+| Axe | Champ | Valeurs | Règle de conversion |
+|---|---|---|---|
+| Origine intellectuelle | `provenance.origin` | ORI, IA, COLLABORATIVE, SOURCE, UNKNOWN | FOND → ORI (alias, consigné dans `originAliasesApplied`). FOND + IA → COLLABORATIVE. Aucun code → UNKNOWN. |
+| Restitution historique | `provenance.restitution` | HIST, REC, NEW, UNKNOWN | HIST = intitulé retrouvé, pas vérité scientifique. REC = reconstruction, pas erreur démontrée. |
+| Validation | `validationStatus` | DRAFT, PROPOSED, UNDER_REVIEW, VALIDATED, REJECTED, ARCHIVED | Toujours DRAFT à la conversion. REC → DRAFT obligatoire (L6, contrôlé par le schéma). Jamais VALIDATED déduit de HIST ou ORI. |
+| Statut épistémique | `epistemicStatus` | FE, FR, HYP, CTR, INV, PL, INC, REF | Statut brut « inventorié, à documenter et à relire » → INV. Statut inconnu → INC + avertissement. Jamais FE déduit. |
+
+`VAL` est une trace de décision : conservé dans `provenance.decisionTrace`, il ne renseigne aucun axe. La valeur brute (`provenance.raw`, `rawCodes`) est toujours conservée.
+
+## 4. Identifiants
+
+- Identifiant de travail stable : `RISS-<domaine><numéro>` (L4). Jamais réattribué.
+- UUID technique déterministe (UUID v5 sur l'identifiant de travail) : la même entrée donne toujours le même UUID, ce qui rend l'import idempotent.
+- Les entrées REC ne reçoivent ni lien public ni QR (`publicLinkAllowed=false`, `qrAllowed=false`). En v0.2, aucune entrée n'en reçoit.
+- Collisions (ex. C008/X008, L5) : signalées dans `reconciliation` avec `CANDIDATE_NOT_MERGED` et des `aliases` ; aucune fusion automatique, aucune suppression de trace. Distinguer ensuite doublon, spécialisation et simple relation thématique.
+- Identifiant dupliqué dans les lots chargés : erreur bloquante.
+
+## 5. Relations
+
+- Toutes les relations candidates sont `RELATED_TO`, direction `UNSPECIFIED`, `epistemicStatus=HYP`, sans causalité.
+- Correspondance explicite : `converterStatus=CANDIDATE` → `validationStatus=DRAFT` (aucune promotion automatique).
+- `targetKind` : `entry` (ex. `RISS-A002`) ou `domain` (ex. `AB`). Domaines AO–AZ : `targetDomainStatus=PROPOSED_NOT_VALIDATED`.
+- `resolution` : RESOLVED, PENDING_OTHER_LOT (renvoi vers un lot non chargé, conservé en attente), UNRESOLVED (erreur).
+- Suspension (L7, B008 → W) : `active=false` + `suspension.decision` et `suspension.reason`. La relation reste dans le fichier.
+
+## 6. Propositions fondatrices (L8)
+
+Chaque puce de la section « Propositions fondatrices » devient un nœud `proposition` distinct : origine ORI, `epistemicStatus=PL`, `validationStatus=DRAFT`, `formulation=PARAPHRASE` (les lots ne sont pas des citations verbatim), revues obligatoires SCIENTIFIC, ETHICAL, LEGAL. Les liens vers les connaissances concernées sont établis manuellement (`relatedEntriesStatus=TO_LINK_MANUALLY`) : le convertisseur ne les devine pas.
+
+## 7. Confidentialité (L9)
+
+- Les lots Markdown, les JSON réels, les exports et sauvegardes restent hors du dépôt public : `data/imports/` et `data/exports/` sont ignorés par Git, et un test vérifie qu'aucun fichier de corpus n'est suivi.
+- Seuls le code, le schéma, cette documentation et des fixtures fictives sont synchronisés.
+- Le JSON porte `confidentiality=PRIVATE_NOT_FOR_PUBLIC_REPOSITORY`.
+
+## 8. Rapport de validation
+
+`stats` (comptes par domaine, restitution, origine, relations suspendues ou en attente, propositions) et `issues` (error, warning, info). `contentHash` change si et seulement si le contenu converti change.
+
+## 9. Évolutions prévues
+
+Le format v0.2 couvre `nodes`, `proposals` et `relations`. En F2 et F8, il sera étendu aux autres clés du prompt §15 (articles, claims, sources, evidence, principles, methodologies) sans casser la compatibilité.

@@ -1,0 +1,502 @@
+{
+  "schemaVersion": "0.2.0",
+  "kind": "riss.corpus.lot",
+  "converterVersion": "2.0.0",
+  "confidentiality": "PRIVATE_NOT_FOR_PUBLIC_REPOSITORY",
+  "scientificValidation": "NONE",
+  "lots": [
+    {
+      "lotId": "LOT-91",
+      "sourceFile": "LOT_FICTIF_01.md",
+      "lotVersion": "V0.0",
+      "sourceSha256": "d5c42ff9561324691191f1d9e9001e486987113f5e07fb104dec53ffec17338f"
+    },
+    {
+      "lotId": "LOT-92",
+      "sourceFile": "LOT_FICTIF_02.md",
+      "lotVersion": "V0.0",
+      "sourceSha256": "c1ae5c21e9d50ccf7c01300dccf7039b199373b56bed2f2ef3d509c6e257c9c9"
+    }
+  ],
+  "domains": [
+    {
+      "code": "B",
+      "labelInLot": "Logement et conditions d’existence",
+      "lotId": "LOT-91",
+      "labelValidated": "Logement et conditions d’existence"
+    },
+    {
+      "code": "C",
+      "labelInLot": "Sécurité et coexistence sociale",
+      "lotId": "LOT-91",
+      "labelValidated": "Sécurité et coexistence sociale"
+    },
+    {
+      "code": "E",
+      "labelInLot": "Croyances et pratiques spirituelles",
+      "lotId": "LOT-92",
+      "labelValidated": "Croyances et pratiques spirituelles"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "RISS-B001",
+      "uuid": "4461eebc-7ced-5d14-a209-0dd1cb7d0262",
+      "nodeType": "knowledge",
+      "lotId": "LOT-91",
+      "domain": "B",
+      "title": "Entrée fictive B un",
+      "workingDefinition": "Texte fictif",
+      "investigations": "Aucune",
+      "provenance": {
+        "raw": "HIST,FOND.",
+        "rawCodes": [
+          "HIST",
+          "FOND"
+        ],
+        "origin": "ORI",
+        "originAliasesApplied": [
+          "FOND"
+        ],
+        "restitution": "HIST",
+        "decisionTrace": []
+      },
+      "validationStatus": "DRAFT",
+      "epistemicStatus": "INV",
+      "statusRaw": "inventorié, à documenter et à relire",
+      "visibility": "PRIVATE",
+      "publicLinkAllowed": false,
+      "qrAllowed": false,
+      "aliases": [],
+      "raw": {
+        "source": {
+          "file": "LOT_FICTIF_01.md",
+          "line": 7
+        },
+        "text": "### RISS-B001 — Entrée fictive B un\n- Provenance : HIST,FOND.\n- Définition de travail : Texte fictif.\n- Investigations : Aucune.\n- Relations candidates : B008,AB,AP,E001.\n- Statut : inventorié, à documenter et à relire."
+      }
+    },
+    {
+      "id": "RISS-B008",
+      "uuid": "04d0e940-3d18-5924-adf7-08b91a464403",
+      "nodeType": "knowledge",
+      "lotId": "LOT-91",
+      "domain": "B",
+      "title": "Entrée fictive B huit",
+      "workingDefinition": "Texte fictif",
+      "investigations": "Aucune",
+      "provenance": {
+        "raw": "REC,IA.",
+        "rawCodes": [
+          "REC",
+          "IA"
+        ],
+        "origin": "IA",
+        "originAliasesApplied": [],
+        "restitution": "REC",
+        "decisionTrace": []
+      },
+      "validationStatus": "DRAFT",
+      "epistemicStatus": "INV",
+      "statusRaw": "inventorié, à documenter et à relire",
+      "visibility": "PRIVATE",
+      "publicLinkAllowed": false,
+      "qrAllowed": false,
+      "aliases": [],
+      "raw": {
+        "source": {
+          "file": "LOT_FICTIF_01.md",
+          "line": 15
+        },
+        "text": "### RISS-B008 — Entrée fictive B huit\n- Provenance : REC,IA.\n- Définition de travail : Texte fictif.\n- Investigations : Aucune.\n- Relations candidates : B001,W,AA.\n- Statut : inventorié, à documenter et à relire."
+      }
+    },
+    {
+      "id": "RISS-C008",
+      "uuid": "daae9c0e-360d-524c-9ac7-530032a95486",
+      "nodeType": "knowledge",
+      "lotId": "LOT-91",
+      "domain": "C",
+      "title": "Entrée fictive C huit",
+      "workingDefinition": "Texte fictif",
+      "investigations": "Aucune",
+      "provenance": {
+        "raw": "REC,FOND,IA,VAL.",
+        "rawCodes": [
+          "REC",
+          "FOND",
+          "IA",
+          "VAL"
+        ],
+        "origin": "COLLABORATIVE",
+        "originAliasesApplied": [
+          "FOND"
+        ],
+        "restitution": "REC",
+        "decisionTrace": [
+          "VAL"
+        ]
+      },
+      "validationStatus": "DRAFT",
+      "epistemicStatus": "INV",
+      "statusRaw": "inventorié, à documenter et à relire",
+      "visibility": "PRIVATE",
+      "publicLinkAllowed": false,
+      "qrAllowed": false,
+      "aliases": [
+        {
+          "id": "RISS-X008",
+          "kind": "COLLISION_CANDIDATE",
+          "decision": "L5"
+        }
+      ],
+      "raw": {
+        "source": {
+          "file": "LOT_FICTIF_01.md",
+          "line": 25
+        },
+        "text": "### RISS-C008 — Entrée fictive C huit\n- Provenance : REC,FOND,IA,VAL.\n- Définition de travail : Texte fictif.\n- Investigations : Aucune.\n- Relations candidates : B001,X.\n- Statut : inventorié, à documenter et à relire."
+      }
+    },
+    {
+      "id": "RISS-E001",
+      "uuid": "039fc12b-c964-56be-a087-21204ae28f96",
+      "nodeType": "knowledge",
+      "lotId": "LOT-92",
+      "domain": "E",
+      "title": "Entrée fictive E un",
+      "workingDefinition": "Texte fictif",
+      "investigations": "Aucune",
+      "provenance": {
+        "raw": "HIST,IA.",
+        "rawCodes": [
+          "HIST",
+          "IA"
+        ],
+        "origin": "IA",
+        "originAliasesApplied": [],
+        "restitution": "HIST",
+        "decisionTrace": []
+      },
+      "validationStatus": "DRAFT",
+      "epistemicStatus": "INV",
+      "statusRaw": "inventorié, à documenter et à relire",
+      "visibility": "PRIVATE",
+      "publicLinkAllowed": false,
+      "qrAllowed": false,
+      "aliases": [],
+      "raw": {
+        "source": {
+          "file": "LOT_FICTIF_02.md",
+          "line": 7
+        },
+        "text": "### RISS-E001 — Entrée fictive E un\n- Provenance : HIST,IA.\n- Définition de travail : Texte fictif.\n- Investigations : Aucune.\n- Relations candidates : B001,C008.\n- Statut : inventorié, à documenter et à relire."
+      }
+    }
+  ],
+  "proposals": [
+    {
+      "id": "RISS-PROP-LOT-91-001",
+      "uuid": "a7a4ea77-8f5b-589c-bfe2-40c802a44be1",
+      "nodeType": "proposition",
+      "lotId": "LOT-91",
+      "text": "Proposition fictive numéro un, à auditer.",
+      "formulation": "PARAPHRASE",
+      "provenance": {
+        "raw": "section « Propositions fondatrices »",
+        "rawCodes": [],
+        "origin": "ORI",
+        "originAliasesApplied": [],
+        "restitution": "UNKNOWN",
+        "decisionTrace": []
+      },
+      "epistemicStatus": "PL",
+      "validationStatus": "DRAFT",
+      "visibility": "PRIVATE",
+      "publicLinkAllowed": false,
+      "qrAllowed": false,
+      "requiredReviews": [
+        "SCIENTIFIC",
+        "ETHICAL",
+        "LEGAL"
+      ],
+      "relatedEntries": [],
+      "relatedEntriesStatus": "TO_LINK_MANUALLY",
+      "raw": {
+        "source": {
+          "file": "LOT_FICTIF_01.md",
+          "line": 35
+        },
+        "text": "- Proposition fictive numéro un, à auditer."
+      }
+    },
+    {
+      "id": "RISS-PROP-LOT-91-002",
+      "uuid": "455836b9-e264-547c-9ebe-f4740b63de4c",
+      "nodeType": "proposition",
+      "lotId": "LOT-91",
+      "text": "Proposition fictive numéro deux, à auditer.",
+      "formulation": "PARAPHRASE",
+      "provenance": {
+        "raw": "section « Propositions fondatrices »",
+        "rawCodes": [],
+        "origin": "ORI",
+        "originAliasesApplied": [],
+        "restitution": "UNKNOWN",
+        "decisionTrace": []
+      },
+      "epistemicStatus": "PL",
+      "validationStatus": "DRAFT",
+      "visibility": "PRIVATE",
+      "publicLinkAllowed": false,
+      "qrAllowed": false,
+      "requiredReviews": [
+        "SCIENTIFIC",
+        "ETHICAL",
+        "LEGAL"
+      ],
+      "relatedEntries": [],
+      "relatedEntriesStatus": "TO_LINK_MANUALLY",
+      "raw": {
+        "source": {
+          "file": "LOT_FICTIF_01.md",
+          "line": 36
+        },
+        "text": "- Proposition fictive numéro deux, à auditer."
+      }
+    }
+  ],
+  "relations": [
+    {
+      "source": "RISS-B001",
+      "type": "RELATED_TO",
+      "direction": "UNSPECIFIED",
+      "validationStatus": "DRAFT",
+      "epistemicStatus": "HYP",
+      "converterStatus": "CANDIDATE",
+      "active": true,
+      "rawTarget": "B008",
+      "note": "relation thématique candidate, sans assertion causale",
+      "target": "RISS-B008",
+      "targetKind": "entry",
+      "resolution": "RESOLVED",
+      "id": "2d587d10-3c71-5917-a081-56975abd15b3"
+    },
+    {
+      "source": "RISS-B001",
+      "type": "RELATED_TO",
+      "direction": "UNSPECIFIED",
+      "validationStatus": "DRAFT",
+      "epistemicStatus": "HYP",
+      "converterStatus": "CANDIDATE",
+      "active": true,
+      "rawTarget": "AB",
+      "note": "relation thématique candidate, sans assertion causale",
+      "target": "AB",
+      "targetKind": "domain",
+      "resolution": "RESOLVED",
+      "id": "d3bcd8d9-7f7f-5eef-a364-650f680ba8f9"
+    },
+    {
+      "source": "RISS-B001",
+      "type": "RELATED_TO",
+      "direction": "UNSPECIFIED",
+      "validationStatus": "DRAFT",
+      "epistemicStatus": "HYP",
+      "converterStatus": "CANDIDATE",
+      "active": true,
+      "rawTarget": "AP",
+      "note": "relation thématique candidate, sans assertion causale",
+      "target": "AP",
+      "targetKind": "domain",
+      "resolution": "RESOLVED",
+      "targetDomainStatus": "PROPOSED_NOT_VALIDATED",
+      "id": "3746c0bf-0ab5-5f5c-b51e-6cb5f936cddd"
+    },
+    {
+      "source": "RISS-B001",
+      "type": "RELATED_TO",
+      "direction": "UNSPECIFIED",
+      "validationStatus": "DRAFT",
+      "epistemicStatus": "HYP",
+      "converterStatus": "CANDIDATE",
+      "active": true,
+      "rawTarget": "E001",
+      "note": "relation thématique candidate, sans assertion causale",
+      "target": "RISS-E001",
+      "targetKind": "entry",
+      "resolution": "RESOLVED",
+      "id": "c13e3d20-5d5c-5a52-b29d-82a7d0119042"
+    },
+    {
+      "source": "RISS-B008",
+      "type": "RELATED_TO",
+      "direction": "UNSPECIFIED",
+      "validationStatus": "DRAFT",
+      "epistemicStatus": "HYP",
+      "converterStatus": "CANDIDATE",
+      "active": true,
+      "rawTarget": "B001",
+      "note": "relation thématique candidate, sans assertion causale",
+      "target": "RISS-B001",
+      "targetKind": "entry",
+      "resolution": "RESOLVED",
+      "id": "212517da-11b2-5f5d-9bcd-9cc10124bda3"
+    },
+    {
+      "source": "RISS-B008",
+      "type": "RELATED_TO",
+      "direction": "UNSPECIFIED",
+      "validationStatus": "DRAFT",
+      "epistemicStatus": "HYP",
+      "converterStatus": "CANDIDATE",
+      "active": false,
+      "rawTarget": "W",
+      "note": "relation thématique candidate, sans assertion causale",
+      "target": "W",
+      "targetKind": "domain",
+      "resolution": "RESOLVED",
+      "suspension": {
+        "decision": "L7",
+        "reason": "Lien retiré des relations actives en attendant sa justification ; trace conservée."
+      },
+      "id": "40078681-ec99-52e6-8c4b-ec3d77cdb606"
+    },
+    {
+      "source": "RISS-B008",
+      "type": "RELATED_TO",
+      "direction": "UNSPECIFIED",
+      "validationStatus": "DRAFT",
+      "epistemicStatus": "HYP",
+      "converterStatus": "CANDIDATE",
+      "active": true,
+      "rawTarget": "AA",
+      "note": "relation thématique candidate, sans assertion causale",
+      "target": "AA",
+      "targetKind": "domain",
+      "resolution": "RESOLVED",
+      "id": "f712bc68-3995-5ac4-a905-bada25e8ffd1"
+    },
+    {
+      "source": "RISS-C008",
+      "type": "RELATED_TO",
+      "direction": "UNSPECIFIED",
+      "validationStatus": "DRAFT",
+      "epistemicStatus": "HYP",
+      "converterStatus": "CANDIDATE",
+      "active": true,
+      "rawTarget": "B001",
+      "note": "relation thématique candidate, sans assertion causale",
+      "target": "RISS-B001",
+      "targetKind": "entry",
+      "resolution": "RESOLVED",
+      "id": "e5ad12d0-b492-5926-a075-dd91594f48f9"
+    },
+    {
+      "source": "RISS-C008",
+      "type": "RELATED_TO",
+      "direction": "UNSPECIFIED",
+      "validationStatus": "DRAFT",
+      "epistemicStatus": "HYP",
+      "converterStatus": "CANDIDATE",
+      "active": true,
+      "rawTarget": "X",
+      "note": "relation thématique candidate, sans assertion causale",
+      "target": "X",
+      "targetKind": "domain",
+      "resolution": "RESOLVED",
+      "id": "962d9d5c-32d4-59c3-a5e9-69c293d1ff4e"
+    },
+    {
+      "source": "RISS-E001",
+      "type": "RELATED_TO",
+      "direction": "UNSPECIFIED",
+      "validationStatus": "DRAFT",
+      "epistemicStatus": "HYP",
+      "converterStatus": "CANDIDATE",
+      "active": true,
+      "rawTarget": "B001",
+      "note": "relation thématique candidate, sans assertion causale",
+      "target": "RISS-B001",
+      "targetKind": "entry",
+      "resolution": "RESOLVED",
+      "id": "969ab07c-0bd2-5ed9-919b-bee28a071526"
+    },
+    {
+      "source": "RISS-E001",
+      "type": "RELATED_TO",
+      "direction": "UNSPECIFIED",
+      "validationStatus": "DRAFT",
+      "epistemicStatus": "HYP",
+      "converterStatus": "CANDIDATE",
+      "active": true,
+      "rawTarget": "C008",
+      "note": "relation thématique candidate, sans assertion causale",
+      "target": "RISS-C008",
+      "targetKind": "entry",
+      "resolution": "RESOLVED",
+      "id": "cfddb7c4-b8ee-51c3-8158-ed688530b7dd"
+    }
+  ],
+  "reconciliation": [
+    {
+      "ids": [
+        "RISS-C008",
+        "RISS-X008"
+      ],
+      "decision": "L5",
+      "note": "Collision sémantique candidate : unifier seulement après contrôle des sources et du périmètre ; conserver les deux alias et rattachements.",
+      "presentInLoadedLots": [
+        "RISS-C008"
+      ],
+      "status": "CANDIDATE_NOT_MERGED"
+    }
+  ],
+  "stats": {
+    "lots": 2,
+    "entries": 4,
+    "byDomain": {
+      "B": 2,
+      "C": 1,
+      "E": 1
+    },
+    "byRestitution": {
+      "HIST": 2,
+      "REC": 2,
+      "NEW": 0,
+      "UNKNOWN": 0
+    },
+    "byOrigin": {
+      "ORI": 1,
+      "IA": 2,
+      "COLLABORATIVE": 1,
+      "SOURCE": 0,
+      "UNKNOWN": 0
+    },
+    "relations": 11,
+    "relationsSuspended": 1,
+    "relationsPending": 0,
+    "proposals": 2,
+    "errors": 0,
+    "warnings": 0
+  },
+  "issues": [
+    {
+      "level": "info",
+      "msg": "RISS-B001 → AP : domaine complémentaire non validé"
+    },
+    {
+      "level": "info",
+      "msg": "RISS-B008 → W : relation suspendue (L7)"
+    },
+    {
+      "level": "info",
+      "msg": "collision candidate RISS-C008 / RISS-X008 : aucune fusion (L5)"
+    },
+    {
+      "level": "info",
+      "msg": "2 proposition(s) fondatrice(s) : liens vers les connaissances à établir manuellement"
+    }
+  ],
+  "contentHash": "44badbcb286c611f"
+}

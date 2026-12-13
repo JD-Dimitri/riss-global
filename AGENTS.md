@@ -1,11 +1,11 @@
 # AGENTS.md — Règles pour tout assistant travaillant sur RISS GLOBAL
 
-Statut : adopté F0 (13/12/2026) ; règles de contenu à confirmer par le fondateur.
+Statut : adopté (13/12/2026), aligné sur le prompt V1.3 (Q01–Q08, L1–L9).
 
 ## Sources de vérité
 
 1. GitHub `JD-Dimitri/riss-global` pour le code synchronisé.
-2. `RISS_GLOBAL_PROMPT_V1.1.md` (13/12/2026) pour les exigences ; l'atlas visuel pour la direction graphique de RISS NEURAL.
+2. `RISS_GLOBAL_PROMPT_V1.3.md` (13/12/2026) pour les exigences et la planification ; l'atlas visuel pour la direction graphique uniquement (Q02).
 3. `BILAN_BASCULE_HORS_LIMITE.md` pour l'état de reprise.
 4. `docs/13-DECISIONS.md` pour les décisions validées.
 
@@ -22,7 +22,7 @@ Vérifier remote, branche, `git status`, `git fetch`, divergences, ce fichier, l
 
 - Autorisation permanente : **ACCORDÉE le 13/12/2026** par le fondateur, pour `develop/riss-neural-mvp-01` uniquement.
 - Commits incrémentaux après tests, sur cette branche uniquement ; vérifier ensuite le commit distant et la CI.
-- Auteur des commits : `JD-Dimitri <254750674+JD-Dimitri@users.noreply.github.com>` (configuration locale du dépôt) ; aucune mention attribuant le travail à une IA dans les fichiers ou l'historique.
+- Auteur des commits : `RISS GLOBAL Dev <dev@riss-global.invalid>` (D011, configuration locale du dépôt). Ne jamais signer avec l'identité personnelle du fondateur ; aucune mention attribuant le travail à une IA dans les fichiers ou l'historique.
 
 ## Interdits sans accord explicite
 
@@ -31,10 +31,12 @@ Fusion dans `main`, déploiement ou migration en production, suppression de donn
 ## Contenu
 
 - Ne jamais inventer sources, statistiques, citations, résultats de tests.
-- Distinguer provenance (ORI, IA, VAL) et statuts épistémiques (FE, FR, HYP, CTR, INV, PL, INC, REF).
+- Quatre axes indépendants (L3) : origine (ORI, IA, COLLABORATIVE, SOURCE, UNKNOWN ; FOND = alias de ORI), restitution (HIST, REC, NEW, UNKNOWN), validation (DRAFT…ARCHIVED), statut épistémique (FE, FR, HYP, CTR, INV, PL, INC, REF). VAL est une trace de décision, pas un axe. Ne jamais déduire FE ou VALIDATED de HIST ou ORI.
+- Reconstructions (REC) en DRAFT, privées, sans lien public ni QR (L6). Aucune fusion de doublons sans réconciliation (L5).
+- Contrat d'import : `docs/import/CORPUS-IMPORT-CONTRACT.md`.
 - Préserver les formulations originales du fondateur, y compris les propositions controversées, comme propositions à auditer.
 - Fixtures clairement étiquetées comme fictives.
-- Aucun manuscrit commercial, brouillon privé ni donnée personnelle dans ce dépôt public. Les lots de corpus restent hors dépôt tant que Q11 n'est pas tranchée.
+- Aucun manuscrit commercial, brouillon privé ni donnée personnelle dans ce dépôt public. Lots de corpus, JSON réels, exports et sauvegardes restent hors du dépôt, des logs CI et des artefacts (L9). Contrôler les fichiers suivis et le diff avant chaque commit.
 
 ## Restitution
 

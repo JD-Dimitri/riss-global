@@ -17,6 +17,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - run: pip install -r tests/corpus/requirements.txt
       - name: Tests du convertisseur de lots
         run: python -I -m unittest discover -s tests/corpus -v
 

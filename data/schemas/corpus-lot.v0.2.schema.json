@@ -1,0 +1,167 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://riss-global.org/schemas/corpus-lot.v0.2.schema.json",
+  "title": "RISS GLOBAL — lot de corpus converti (contrat d'import v0.2)",
+  "type": "object",
+  "required": ["schemaVersion", "kind", "converterVersion", "confidentiality", "scientificValidation", "lots", "domains", "nodes", "proposals", "relations", "reconciliation", "stats", "issues", "contentHash"],
+  "properties": {
+    "schemaVersion": { "const": "0.2.0" },
+    "kind": { "const": "riss.corpus.lot" },
+    "converterVersion": { "type": "string" },
+    "confidentiality": { "const": "PRIVATE_NOT_FOR_PUBLIC_REPOSITORY" },
+    "scientificValidation": { "const": "NONE" },
+    "contentHash": { "type": "string", "pattern": "^[0-9a-f]{16}$" },
+    "lots": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["lotId", "sourceFile", "lotVersion", "sourceSha256"],
+        "properties": {
+          "lotId": { "type": "string" },
+          "sourceFile": { "type": "string" },
+          "lotVersion": { "type": ["string", "null"] },
+          "sourceSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+        }
+      }
+    },
+    "domains": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["code", "labelInLot", "labelValidated", "lotId"],
+        "properties": {
+          "code": { "$ref": "#/$defs/domainCode" },
+          "labelInLot": { "type": "string" },
+          "labelValidated": { "type": ["string", "null"] },
+          "lotId": { "type": "string" }
+        }
+      }
+    },
+    "nodes": { "type": "array", "items": { "$ref": "#/$defs/knowledgeNode" } },
+    "proposals": { "type": "array", "items": { "$ref": "#/$defs/proposalNode" } },
+    "relations": { "type": "array", "items": { "$ref": "#/$defs/relation" } },
+    "reconciliation": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["ids", "decision", "presentInLoadedLots", "status"],
+        "properties": {
+          "ids": { "type": "array", "items": { "$ref": "#/$defs/workingId" }, "minItems": 2 },
+          "decision": { "type": "string" },
+          "presentInLoadedLots": { "type": "array", "items": { "$ref": "#/$defs/workingId" } },
+          "status": { "const": "CANDIDATE_NOT_MERGED" }
+        }
+      }
+    },
+    "stats": { "type": "object" },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["level", "msg"],
+        "properties": { "level": { "enum": ["error", "warning", "info"] }, "msg": { "type": "string" } }
+      }
+    }
+  },
+  "$defs": {
+    "domainCode": { "type": "string", "pattern": "^[A-Z]{1,2}$" },
+    "workingId": { "type": "string", "pattern": "^RISS-[A-Z]{1,2}\\d{3}$" },
+    "uuid": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$" },
+    "origin": { "enum": ["ORI", "IA", "COLLABORATIVE", "SOURCE", "UNKNOWN"] },
+    "restitution": { "enum": ["HIST", "REC", "NEW", "UNKNOWN"] },
+    "validationStatus": { "enum": ["DRAFT", "PROPOSED", "UNDER_REVIEW", "VALIDATED", "REJECTED", "ARCHIVED"] },
+    "epistemicStatus": { "enum": ["FE", "FR", "HYP", "CTR", "INV", "PL", "INC", "REF"] },
+    "provenance": {
+      "type": "object",
+      "required": ["raw", "rawCodes", "origin", "originAliasesApplied", "restitution", "decisionTrace"],
+      "properties": {
+        "raw": { "type": "string" },
+        "rawCodes": { "type": "array", "items": { "type": "string" } },
+        "origin": { "$ref": "#/$defs/origin" },
+        "originAliasesApplied": { "type": "array", "items": { "type": "string" } },
+        "restitution": { "$ref": "#/$defs/restitution" },
+        "decisionTrace": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "raw": {
+      "type": "object",
+      "required": ["source", "text"],
+      "properties": {
+        "source": { "type": "object", "required": ["file", "line"] },
+        "text": { "type": "string", "minLength": 1 }
+      }
+    },
+    "privateFlags": {
+      "properties": {
+        "visibility": { "const": "PRIVATE" },
+        "publicLinkAllowed": { "const": false },
+        "qrAllowed": { "const": false }
+      }
+    },
+    "knowledgeNode": {
+      "type": "object",
+      "allOf": [{ "$ref": "#/$defs/privateFlags" }],
+      "required": ["id", "uuid", "nodeType", "lotId", "domain", "title", "workingDefinition", "investigations", "provenance", "validationStatus", "epistemicStatus", "statusRaw", "visibility", "publicLinkAllowed", "qrAllowed", "aliases", "raw"],
+      "properties": {
+        "id": { "$ref": "#/$defs/workingId" },
+        "uuid": { "$ref": "#/$defs/uuid" },
+        "nodeType": { "const": "knowledge" },
+        "domain": { "$ref": "#/$defs/domainCode" },
+        "title": { "type": "string", "minLength": 1 },
+        "provenance": { "$ref": "#/$defs/provenance" },
+        "validationStatus": { "$ref": "#/$defs/validationStatus" },
+        "epistemicStatus": { "$ref": "#/$defs/epistemicStatus" },
+        "aliases": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "kind", "decision"],
+            "properties": { "id": { "$ref": "#/$defs/workingId" }, "kind": { "type": "string" }, "decision": { "type": "string" } }
+          }
+        },
+        "raw": { "$ref": "#/$defs/raw" }
+      },
+      "if": { "properties": { "provenance": { "properties": { "restitution": { "const": "REC" } } } } },
+      "then": { "properties": { "validationStatus": { "const": "DRAFT" } } }
+    },
+    "proposalNode": {
+      "type": "object",
+      "allOf": [{ "$ref": "#/$defs/privateFlags" }],
+      "required": ["id", "uuid", "nodeType", "lotId", "text", "formulation", "provenance", "epistemicStatus", "validationStatus", "requiredReviews", "relatedEntries", "raw"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^RISS-PROP-" },
+        "uuid": { "$ref": "#/$defs/uuid" },
+        "nodeType": { "const": "proposition" },
+        "formulation": { "enum": ["ORIGINAL", "PARAPHRASE"] },
+        "provenance": { "$ref": "#/$defs/provenance" },
+        "epistemicStatus": { "const": "PL" },
+        "validationStatus": { "$ref": "#/$defs/validationStatus" },
+        "requiredReviews": { "type": "array", "items": { "enum": ["SCIENTIFIC", "ETHICAL", "LEGAL"] }, "minItems": 3 },
+        "relatedEntries": { "type": "array", "items": { "$ref": "#/$defs/workingId" } },
+        "raw": { "$ref": "#/$defs/raw" }
+      }
+    },
+    "relation": {
+      "type": "object",
+      "required": ["id", "source", "target", "targetKind", "rawTarget", "type", "direction", "validationStatus", "epistemicStatus", "converterStatus", "active", "resolution"],
+      "properties": {
+        "id": { "$ref": "#/$defs/uuid" },
+        "source": { "$ref": "#/$defs/workingId" },
+        "target": { "type": "string" },
+        "targetKind": { "enum": ["entry", "domain", "unknown"] },
+        "type": { "const": "RELATED_TO" },
+        "direction": { "const": "UNSPECIFIED" },
+        "validationStatus": { "const": "DRAFT" },
+        "epistemicStatus": { "const": "HYP" },
+        "converterStatus": { "const": "CANDIDATE" },
+        "active": { "type": "boolean" },
+        "resolution": { "enum": ["RESOLVED", "PENDING_OTHER_LOT", "UNRESOLVED"] },
+        "suspension": { "type": "object", "required": ["decision", "reason"] },
+        "targetDomainStatus": { "const": "PROPOSED_NOT_VALIDATED" }
+      },
+      "if": { "properties": { "active": { "const": false } } },
+      "then": { "required": ["suspension"] }
+    }
+  }
+}

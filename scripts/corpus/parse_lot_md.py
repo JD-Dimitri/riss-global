@@ -1,152 +1,338 @@
 #!/usr/bin/env python3
-"""Convertit un lot de corpus RISS (Markdown structuré) en JSON versionné.
+"""Convertit un ou plusieurs lots de corpus RISS (Markdown structuré) en JSON versionné.
 
-Usage : python3 -I parse_lot_md.py LOT.md SORTIE.json [--lot-id LOT-01]
-Le JSON produit reste NON VALIDÉ : il sert à la prévisualisation et au dry-run.
+Contrat : docs/import/CORPUS-IMPORT-CONTRACT.md — schéma : data/schemas/corpus-lot.v0.2.schema.json
+
+Usage :
+  python3 -I parse_lot_md.py --out SORTIE.json LOT01.md [LOT02.md ...]
+  python3 -I parse_lot_md.py LOT.md SORTIE.json [--lot-id LOT-01]   (forme historique, un seul lot)
+
+Le JSON produit reste NON VALIDÉ : il sert à la prévisualisation et au dry-run. Il est privé
+(décision L9) et ne doit jamais être placé dans le dépôt public.
+Code retour : 0 sans erreur bloquante, 1 si erreur bloquante, 2 si usage incorrect.
 """
+import hashlib
 import json
 import re
 import sys
+import uuid
 from pathlib import Path
 
+SCHEMA_VERSION = "0.2.0"
+CONVERTER_VERSION = "2.0.0"
+UUID_NAMESPACE = uuid.UUID("6f1c3a52-6a0b-5d55-9c0e-52495353474c")  # fixe : UUID déterministes
+RECONCILIATION_FILE = Path(__file__).resolve().parents[2] / "data" / "schemas" / "corpus-reconciliation.v1.json"
+
+# Libellés validés (prompt V1.3 §5 ; L1 et L2 pour B et C).
 VALIDATED_DOMAINS = {
-    "A": "Santé et addictions", "B": "Logement et sans-abrisme", "C": "Sécurité et violence",
-    "D": "Famille et sexualité", "E": "Croyances et pratiques spirituelles",
-    "F": "Immigration et déséquilibres internationaux", "G": "Environnement, propreté et industrie",
-    "H": "Éducation, économie et travail", "I": "Transactions financières", "J": "Corruption",
-    "K": "Critique des lois", "L": "Biologie, procréation, sexe et genre",
-    "M": "Transports terrestres et maritimes", "N": "Aviation et aéronautique",
-    "O": "Activités spatiales et pollution spatiale", "P": "Incendies et dégradation environnementale",
-    "Q": "Guerres, génocides et conflits", "R": "Rayonnements, ondes et pollutions invisibles",
-    "S": "Nucléaire et pollution radioactive", "T": "Microbiologie, épidémies et zoonoses",
-    "U": "Phénomènes naturels et habitabilité", "V": "Exploitation et trafics animaliers",
-    "W": "Traite humaine et trafic d'organes", "X": "Disparitions, enlèvements et homicides",
-    "Y": "Consommation et gaspillage", "Z": "Crédit, intérêts et surendettement",
-    "AA": "Vieillissement, handicap et fin de vie", "AB": "Santé mentale",
-    "AC": "Justice pénale et pénitentiaire", "AD": "Discriminations",
+    "A": "Santé et addictions", "B": "Logement et conditions d’existence",
+    "C": "Sécurité et coexistence sociale", "D": "Famille et sexualité",
+    "E": "Croyances et pratiques spirituelles", "F": "Immigration et déséquilibres internationaux",
+    "G": "Environnement, propreté et industrie", "H": "Éducation, économie et travail",
+    "I": "Transactions financières", "J": "Corruption", "K": "Critique des lois",
+    "L": "Biologie, procréation, sexe et genre", "M": "Transports terrestres et maritimes",
+    "N": "Aviation et aéronautique", "O": "Activités spatiales et pollution spatiale",
+    "P": "Incendies et dégradation environnementale", "Q": "Guerres, génocides et conflits",
+    "R": "Rayonnements, ondes et pollutions invisibles", "S": "Nucléaire et pollution radioactive",
+    "T": "Microbiologie, épidémies et zoonoses", "U": "Phénomènes naturels et habitabilité",
+    "V": "Exploitation et trafics animaliers", "W": "Traite humaine et trafic d'organes",
+    "X": "Disparitions, enlèvements et homicides", "Y": "Consommation et gaspillage",
+    "Z": "Crédit, intérêts et surendettement", "AA": "Vieillissement, handicap et fin de vie",
+    "AB": "Santé mentale", "AC": "Justice pénale et pénitentiaire", "AD": "Discriminations",
     "AE": "Gouvernance et exercice du pouvoir", "AF": "Intelligence artificielle et informatique",
     "AG": "Sciences, intégrité historique et savoir", "AH": "Activités politiques et réseaux d'influence",
     "AI": "Armées, mercenariat et opérations secrètes", "AJ": "Violences d'État et abus institutionnels",
     "AK": "Production et concentration des richesses", "AL": "Détournement et captation des richesses",
     "AM": "Misère, pauvreté et famines", "AN": "Volonté politique et éradication de la misère",
 }
-PROPOSED_DOMAINS = {c: None for c in "AO AP AQ AR AS AT AU AV AW AX AY AZ".split()}
-PROVENANCE = {"HIST", "REC", "FOND", "IA", "VAL", "ORI"}
+PROPOSED_DOMAINS = set("AO AP AQ AR AS AT AU AV AW AX AY AZ".split())
+
+# Axe 1 — origine intellectuelle. FOND est un alias historique de ORI (V1.3 §23).
+ORIGIN_CODES = {"FOND": "ORI", "ORI": "ORI", "IA": "IA", "SOURCE": "SOURCE"}
+# Axe 2 — restitution historique.
+RESTITUTION_CODES = {"HIST": "HIST", "REC": "REC", "NEW": "NEW"}
+# VAL relève du registre de décisions : conservé brut, ne renseigne aucun axe.
+DECISION_TRACE_CODES = {"VAL"}
+
+# Correspondances explicites des statuts bruts (aucune promotion automatique).
+ENTRY_STATUS_MAP = {"inventorié, à documenter et à relire": ("INV", "DRAFT")}
+RELATION_CANDIDATE_MAPPING = {"converterStatus": "CANDIDATE", "validationStatus": "DRAFT", "epistemicStatus": "HYP"}
 
 RE_DOMAIN = re.compile(r"^## Domaine ([A-Z]{1,2}) — (.+)$")
 RE_ENTRY = re.compile(r"^### RISS-([A-Z]{1,2})(\d{3}) — (.+)$")
 RE_FIELD = re.compile(r"^- ([^:]+) : (.*)$")
+RE_LOT_TITLE = re.compile(r"^# .*LOT (\d+)", re.M)
+RE_VERSION = re.compile(r"^Version (\S+)", re.M)
+PROPOSALS_HEADING = "## Propositions fondatrices à préserver séparément"
 FIELDS = {
     "Provenance": "provenance", "Définition de travail": "workingDefinition",
     "Investigations": "investigations", "Relations candidates": "candidateRelations",
     "Statut": "status",
 }
+REQUIRED_FIELDS = ("provenance", "workingDefinition", "candidateRelations", "status")
 
 
-def parse(text):
-    domains, entries, issues = [], [], []
+def stable_uuid(key):
+    return str(uuid.uuid5(UUID_NAMESPACE, key))
+
+
+def digest(obj):
+    return hashlib.sha256(json.dumps(obj, ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:16]
+
+
+def load_reconciliation(path=RECONCILIATION_FILE):
+    if not path.exists():
+        return {"suspendedRelations": [], "collisionCandidates": []}
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def parse_lot(text, lot_id, source_name, issues):
+    domains, entries, proposals = [], [], []
     cur_dom = cur = None
+    in_proposals = False
     for n, raw in enumerate(text.splitlines(), 1):
         line = raw.strip()
         if m := RE_DOMAIN.match(line):
-            cur_dom = m.group(1)
-            domains.append({"code": cur_dom, "labelInLot": m.group(2)})
-            cur = None
-        elif line.startswith("## "):
-            cur_dom = cur = None
+            cur_dom, cur, in_proposals = m.group(1), None, False
+            domains.append({"code": cur_dom, "labelInLot": m.group(2), "lotId": lot_id})
+        elif line == PROPOSALS_HEADING:
+            cur_dom, cur, in_proposals = None, None, True
+        elif line.startswith("## ") or line.startswith("# "):
+            cur_dom, cur, in_proposals = None, None, False
+        elif in_proposals and line.startswith("- "):
+            proposals.append({"text": line[2:].strip(), "line": n})
         elif m := RE_ENTRY.match(line):
             code, num, title = m.groups()
             if code != cur_dom:
-                issues.append({"level": "error", "line": n, "msg": f"RISS-{code}{num} hors de sa section de domaine"})
-            cur = {"id": f"RISS-{code}{num}", "domain": code, "title": title.strip(), "line": n}
+                issues.append({"level": "error", "lotId": lot_id, "line": n,
+                               "msg": f"RISS-{code}{num} hors de sa section de domaine"})
+            cur = {"id": f"RISS-{code}{num}", "domain": code, "title": title.strip(), "lotId": lot_id,
+                   "rawSource": {"file": source_name, "line": n}, "rawLines": [raw.rstrip()], "fields": {}}
             entries.append(cur)
-        elif cur and (m := RE_FIELD.match(line)):
-            key = FIELDS.get(m.group(1).strip())
-            if key is None:
-                issues.append({"level": "warning", "line": n, "msg": f"champ inconnu « {m.group(1)} »"})
-                continue
-            val = m.group(2).strip().rstrip(".")
-            if key in ("provenance", "candidateRelations"):
-                val = [v.strip() for v in val.split(",") if v.strip()]
-            cur[key] = val
-    return domains, entries, issues
+        elif cur is not None:
+            if line:
+                cur["rawLines"].append(raw.rstrip())
+            if m := RE_FIELD.match(line):
+                label = m.group(1).strip()
+                key = FIELDS.get(label)
+                if key is None:
+                    issues.append({"level": "warning", "lotId": lot_id, "line": n,
+                                   "msg": f"{cur['id']} : champ inconnu « {label} » (conservé dans le brut)"})
+                    continue
+                cur["fields"][key] = m.group(2).strip()
+    return domains, entries, proposals
 
 
-def audit(domains, entries, issues):
+def normalize_provenance(entry_id, raw, issues):
+    codes = [c.strip() for c in raw.rstrip(".").split(",") if c.strip()]
+    origins = sorted({ORIGIN_CODES[c] for c in codes if c in ORIGIN_CODES})
+    restitutions = sorted({RESTITUTION_CODES[c] for c in codes if c in RESTITUTION_CODES})
+    unknown = [c for c in codes if c not in ORIGIN_CODES and c not in RESTITUTION_CODES
+               and c not in DECISION_TRACE_CODES]
+    for c in unknown:
+        issues.append({"level": "error", "msg": f"{entry_id} : code de provenance inconnu {c}"})
+    if len(restitutions) > 1:
+        issues.append({"level": "error", "msg": f"{entry_id} : restitutions contradictoires {restitutions}"})
+    origin = "UNKNOWN" if not origins else origins[0] if len(origins) == 1 else "COLLABORATIVE"
+    restitution = restitutions[0] if len(restitutions) == 1 else "UNKNOWN"
+    return {
+        "raw": raw,
+        "rawCodes": codes,
+        "origin": origin,
+        "originAliasesApplied": [c for c in codes if c in ORIGIN_CODES and ORIGIN_CODES[c] != c],
+        "restitution": restitution,
+        "decisionTrace": [c for c in codes if c in DECISION_TRACE_CODES],
+    }
+
+
+def build(lots):
+    """lots : liste de (lot_id, source_name, text). Retourne le document JSON (dict)."""
+    issues, domains, entries, proposals_raw, lot_meta = [], [], [], [], []
+    for lot_id, source_name, text in lots:
+        d, e, p = parse_lot(text, lot_id, source_name, issues)
+        version = RE_VERSION.search(text)
+        lot_meta.append({"lotId": lot_id, "sourceFile": source_name,
+                         "lotVersion": version.group(1) if version else None,
+                         "sourceSha256": hashlib.sha256(text.encode()).hexdigest()})
+        domains += d
+        entries += e
+        proposals_raw += [(lot_id, source_name, x) for x in p]
+
+    recon = load_reconciliation()
+    suspended = {(s["source"], s["target"]): s for s in recon.get("suspendedRelations", [])}
+    collisions = recon.get("collisionCandidates", [])
+
     ids = [e["id"] for e in entries]
     known = set(ids)
     for dup in sorted({i for i in ids if ids.count(i) > 1}):
-        issues.append({"level": "error", "msg": f"identifiant dupliqué {dup}"})
+        issues.append({"level": "error", "msg": f"identifiant dupliqué {dup} (aucune fusion automatique)"})
+
     for d in domains:
         ref = VALIDATED_DOMAINS.get(d["code"])
         d["labelValidated"] = ref
         if ref and ref != d["labelInLot"]:
-            issues.append({"level": "warning", "msg": f"domaine {d['code']} : libellé du lot « {d['labelInLot']} » ≠ libellé validé « {ref} »"})
-    relations = []
+            issues.append({"level": "warning", "msg": f"domaine {d['code']} ({d['lotId']}) : libellé du lot "
+                                                      f"« {d['labelInLot']} » ≠ libellé validé « {ref} »"})
+
+    nodes, relations = [], []
     for e in entries:
-        for f in ("provenance", "workingDefinition", "candidateRelations", "status"):
-            if f not in e:
-                issues.append({"level": "error", "msg": f"{e['id']} : champ « {f} » manquant"})
-        for p in e.get("provenance", []):
-            if p not in PROVENANCE:
-                issues.append({"level": "error", "msg": f"{e['id']} : provenance inconnue {p}"})
-        for t in e.get("candidateRelations", []):
-            rel = {"source": e["id"], "type": "RELATED_TO", "epistemicStatus": "HYP",
-                   "validationStatus": "CANDIDATE", "note": "relation thématique candidate, sans assertion causale"}
+        f = e["fields"]
+        for name in REQUIRED_FIELDS:
+            if name not in f:
+                issues.append({"level": "error", "msg": f"{e['id']} : champ « {name} » manquant"})
+        prov = normalize_provenance(e["id"], f.get("provenance", ""), issues)
+        status_raw = f.get("status", "").rstrip(".")
+        epistemic, validation = ENTRY_STATUS_MAP.get(status_raw, ("INC", "DRAFT"))
+        if status_raw not in ENTRY_STATUS_MAP:
+            issues.append({"level": "warning", "msg": f"{e['id']} : statut brut « {status_raw} » sans "
+                                                      "correspondance documentée, INC/DRAFT appliqués"})
+        node = {
+            "id": e["id"],
+            "uuid": stable_uuid(e["id"]),
+            "nodeType": "knowledge",
+            "lotId": e["lotId"],
+            "domain": e["domain"],
+            "title": e["title"],
+            "workingDefinition": f.get("workingDefinition", "").rstrip("."),
+            "investigations": f.get("investigations", "").rstrip("."),
+            "provenance": prov,
+            "validationStatus": validation,
+            "epistemicStatus": epistemic,
+            "statusRaw": status_raw,
+            "visibility": "PRIVATE",
+            "publicLinkAllowed": False,
+            "qrAllowed": False,
+            "aliases": [],
+            "raw": {"source": e["rawSource"], "text": "\n".join(e["rawLines"])},
+        }
+        if prov["restitution"] == "REC":
+            node["validationStatus"] = "DRAFT"  # L6, jamais promu
+        nodes.append(node)
+
+        for t in [x.strip() for x in f.get("candidateRelations", "").rstrip(".").split(",") if x.strip()]:
+            rel = {"source": e["id"], "type": "RELATED_TO", "direction": "UNSPECIFIED",
+                   **{k: v for k, v in RELATION_CANDIDATE_MAPPING.items() if k != "converterStatus"},
+                   "converterStatus": RELATION_CANDIDATE_MAPPING["converterStatus"],
+                   "active": True, "rawTarget": t,
+                   "note": "relation thématique candidate, sans assertion causale"}
             if re.fullmatch(r"[A-Z]{1,2}\d{3}", t):
                 rel["target"], rel["targetKind"] = f"RISS-{t}", "entry"
                 if rel["target"] not in known:
-                    rel["unresolved"] = True
-                    issues.append({"level": "warning", "msg": f"{e['id']} → {t} : entrée absente de ce lot"})
+                    rel["resolution"] = "PENDING_OTHER_LOT"
+                    issues.append({"level": "warning", "msg": f"{e['id']} → {t} : entrée absente des lots "
+                                                              "chargés, renvoi conservé en attente"})
+                else:
+                    rel["resolution"] = "RESOLVED"
             elif t in VALIDATED_DOMAINS:
-                rel["target"], rel["targetKind"] = t, "domain"
+                rel["target"], rel["targetKind"], rel["resolution"] = t, "domain", "RESOLVED"
             elif t in PROPOSED_DOMAINS:
-                rel["target"], rel["targetKind"], rel["targetDomainStatus"] = t, "domain", "PROPOSED_NOT_VALIDATED"
+                rel["target"], rel["targetKind"], rel["resolution"] = t, "domain", "RESOLVED"
+                rel["targetDomainStatus"] = "PROPOSED_NOT_VALIDATED"
                 issues.append({"level": "info", "msg": f"{e['id']} → {t} : domaine complémentaire non validé"})
             else:
-                rel["target"], rel["targetKind"], rel["unresolved"] = t, "unknown", True
+                rel["target"], rel["targetKind"], rel["resolution"] = t, "unknown", "UNRESOLVED"
                 issues.append({"level": "error", "msg": f"{e['id']} → {t} : cible non reconnue"})
+            s = suspended.get((rel["source"], rel["target"]))
+            if s:
+                rel["active"] = False
+                rel["suspension"] = {"decision": s["decision"], "reason": s["reason"]}
+                issues.append({"level": "info", "msg": f"{e['id']} → {rel['target']} : relation suspendue ({s['decision']})"})
+            rel["id"] = stable_uuid(f"rel:{rel['source']}->{rel['rawTarget']}")
             relations.append(rel)
-        e["recovered"] = "HIST" in e.get("provenance", [])
-        e["publishableId"] = False  # identifiants provisoires jusqu'à réconciliation
-    return relations
+
+    reconciliation = []
+    by_id = {n["id"]: n for n in nodes}
+    for c in collisions:
+        present = [i for i in c["ids"] if i in by_id]
+        if not present:
+            continue
+        for i in present:
+            others = [x for x in c["ids"] if x != i]
+            by_id[i]["aliases"] += [{"id": x, "kind": "COLLISION_CANDIDATE", "decision": c["decision"]}
+                                    for x in others]
+        reconciliation.append({**c, "presentInLoadedLots": present, "status": "CANDIDATE_NOT_MERGED"})
+        issues.append({"level": "info", "msg": f"collision candidate {' / '.join(c['ids'])} : aucune fusion ({c['decision']})"})
+
+    proposals = []
+    for k, (lot_id, source_name, p) in enumerate(proposals_raw, 1):
+        pid = f"RISS-PROP-{lot_id}-{k:03d}"
+        proposals.append({
+            "id": pid, "uuid": stable_uuid(pid), "nodeType": "proposition", "lotId": lot_id,
+            "text": p["text"], "formulation": "PARAPHRASE",
+            "provenance": {"raw": "section « Propositions fondatrices »", "rawCodes": [], "origin": "ORI",
+                           "originAliasesApplied": [], "restitution": "UNKNOWN", "decisionTrace": []},
+            "epistemicStatus": "PL", "validationStatus": "DRAFT", "visibility": "PRIVATE",
+            "publicLinkAllowed": False, "qrAllowed": False,
+            "requiredReviews": ["SCIENTIFIC", "ETHICAL", "LEGAL"],
+            "relatedEntries": [], "relatedEntriesStatus": "TO_LINK_MANUALLY",
+            "raw": {"source": {"file": source_name, "line": p["line"]}, "text": "- " + p["text"]},
+        })
+    if proposals:
+        issues.append({"level": "info", "msg": f"{len(proposals)} proposition(s) fondatrice(s) : liens vers les "
+                                               "connaissances à établir manuellement"})
+
+    stats = {
+        "lots": len(lot_meta),
+        "entries": len(nodes),
+        "byDomain": {c: sum(n["domain"] == c for n in nodes) for c in dict.fromkeys(d["code"] for d in domains)},
+        "byRestitution": {r: sum(n["provenance"]["restitution"] == r for n in nodes) for r in ("HIST", "REC", "NEW", "UNKNOWN")},
+        "byOrigin": {o: sum(n["provenance"]["origin"] == o for n in nodes) for o in ("ORI", "IA", "COLLABORATIVE", "SOURCE", "UNKNOWN")},
+        "relations": len(relations),
+        "relationsSuspended": sum(not r["active"] for r in relations),
+        "relationsPending": sum(r["resolution"] == "PENDING_OTHER_LOT" for r in relations),
+        "proposals": len(proposals),
+        "errors": sum(i["level"] == "error" for i in issues),
+        "warnings": sum(i["level"] == "warning" for i in issues),
+    }
+    doc = {
+        "schemaVersion": SCHEMA_VERSION,
+        "kind": "riss.corpus.lot",
+        "converterVersion": CONVERTER_VERSION,
+        "confidentiality": "PRIVATE_NOT_FOR_PUBLIC_REPOSITORY",
+        "scientificValidation": "NONE",
+        "lots": lot_meta,
+        "domains": domains,
+        "nodes": nodes,
+        "proposals": proposals,
+        "relations": relations,
+        "reconciliation": reconciliation,
+        "stats": stats,
+        "issues": issues,
+    }
+    doc["contentHash"] = digest({k: v for k, v in doc.items() if k != "issues"})
+    return doc
+
+
+def lot_id_from(text, path):
+    m = RE_LOT_TITLE.search(text)
+    return f"LOT-{int(m.group(1)):02d}" if m else path.stem
 
 
 def main(argv):
-    if len(argv) < 3:
+    args = argv[1:]
+    if "--out" in args:
+        i = args.index("--out")
+        out = Path(args[i + 1])
+        inputs = [Path(a) for a in args[:i] + args[i + 2:]]
+        lot_ids = [None] * len(inputs)
+    elif len(args) >= 2:
+        inputs, out = [Path(args[0])], Path(args[1])
+        lot_ids = [args[args.index("--lot-id") + 1] if "--lot-id" in args else None]
+    else:
         print(__doc__)
         return 2
-    src, out = Path(argv[1]), Path(argv[2])
-    lot_id = argv[argv.index("--lot-id") + 1] if "--lot-id" in argv else src.stem
-    text = src.read_text(encoding="utf-8")
-    domains, entries, issues = parse(text)
-    relations = audit(domains, entries, issues)
-    head = re.search(r"^Version (\S+)", text, re.M)
-    doc = {
-        "schemaVersion": "0.1.0",
-        "kind": "riss.corpus.lot",
-        "lotId": lot_id,
-        "lotVersion": head.group(1) if head else None,
-        "scientificValidation": "NONE",
-        "sourceFile": src.name,
-        "domains": domains,
-        "entries": entries,
-        "relations": relations,
-        "stats": {
-            "entries": len(entries),
-            "byDomain": {d["code"]: sum(e["domain"] == d["code"] for e in entries) for d in domains},
-            "recoveredHistorical": sum(e["recovered"] for e in entries),
-            "reconstructed": sum("REC" in e.get("provenance", []) for e in entries),
-            "relations": len(relations),
-        },
-        "issues": issues,
-    }
+    if not inputs:
+        print(__doc__)
+        return 2
+    lots = []
+    for p, lid in zip(inputs, lot_ids):
+        text = p.read_text(encoding="utf-8")
+        lots.append((lid or lot_id_from(text, p), p.name, text))
+    doc = build(lots)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    errors = [i for i in issues if i["level"] == "error"]
     print(json.dumps(doc["stats"], ensure_ascii=False))
-    print(f"{len(errors)} erreur(s), {len(issues) - len(errors)} avertissement(s)/info")
-    return 1 if errors else 0
+    return 1 if doc["stats"]["errors"] else 0
 
 
 if __name__ == "__main__":

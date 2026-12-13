@@ -1,21 +1,21 @@
 # BILAN_BASCULE_HORS_LIMITE — RISS GLOBAL
 
-Mise à jour : 13/12/2026 (Europe/Paris)
+Mise à jour : 13/12/2026 (Europe/Paris). Référence : prompt V1.3.
 
 | Rubrique | État |
 |---|---|
-| Projet | RISS GLOBAL — encyclopédie systémique + RISS NEURAL (graphe 3D) + RISS EDITIONS |
+| Projet | RISS GLOBAL : encyclopédie systémique, RISS NEURAL (graphe 3D), RISS EDITIONS |
 | Dépôt | https://github.com/JD-Dimitri/riss-global (public) |
-| Branche | `develop/riss-neural-mvp-01` (poussée) ; `main` inchangée |
-| Dernier commit distant | `b55511f` F0 (branche de travail) ; `9fcf773` sur `main` |
-| État Git | propre après commit F0 ; autorisation permanente de commit/push sur la branche de travail (D007) |
-| Fonctionnalités réalisées | F0 audit documentaire ; convertisseur de lots de corpus Markdown → JSON (lot 01 converti : 35 entrées, 125 relations candidates, 0 erreur) |
-| Tests exécutés | `python3 -I -m unittest discover -s tests/corpus` : 5/5 OK (13/12/2026) |
-| Résultats CI | workflow `CI` : run 49094795572 sur `b55511f` = succès |
-| Travaux restants | F1 à F11 du MVP01 (prompt §17) |
-| Corpus | Lot 01 V0.1 et son audit hors dépôt public (dossier projet riss-global-corpus/) ; écarts L1–L6 à trancher |
-| Blocages | documents sources V1.0/D001 absents (Q05) ; écarts corpus L1–L6 |
-| Décisions attendues | voir `docs/14-OPEN-QUESTIONS.md` Q01–Q08 |
-| Prochaine action concrète | F1 (Docker, PostgreSQL, Symfony, React, CI) selon `docs/05-ARCHITECTURE.md` |
-| JP (F0) | 100 % — synchronisé, CI verte |
-| JPGLOB | 2 % — spécifications et audit seulement |
+| Branche | `develop/riss-neural-mvp-01` (poussée) ; `main` inchangée (`9fcf773`) |
+| Dernier commit | voir `git log -1` sur la branche (ce fichier est mis à jour dans le même commit) |
+| Identité Git | `RISS GLOBAL Dev <dev@riss-global.invalid>` depuis D011 ; les 4 premiers commits sont sous `JD-Dimitri` |
+| Fonctionnalités réalisées | F0 audit et gouvernance. F1 socle : Docker Compose (PostgreSQL 17, php-fpm 8.4, nginx, Vite), Symfony 7.4 `/api/v1/health` avec contrôle base et en-têtes de sécurité, React 19 avec accueil à deux entrées et état de l'API. Convertisseur de corpus v2 (quatre axes, L1–L9), schéma JSON v0.2, exemple fictif, contrat d'import. |
+| Tests | Backend : PHPUnit 4 tests + PHPStan niveau 8 (CI). Frontend : 5 tests Vitest, Oxlint, typecheck, build, Prettier (local et CI). Corpus : 16 tests (local et CI). Docker : démarrage, santé API + base, persistance après redémarrage (CI). |
+| Résultats CI | Run 49096723374 sur `6d4da6f` : 4/4 jobs verts (corpus, frontend, backend, Docker). Le résultat du dernier commit est à vérifier dans GitHub Actions. |
+| Corpus | Lots 01 et 02 V0.1 (107 entrées) convertis en v0.2 hors dépôt public, dans le dossier projet `riss-global-corpus/` : 0 erreur, 341 relations candidates, 1 suspendue, 11 propositions. |
+| Travaux restants | F2 modèle de données et migrations ; F3 API ; F4 encyclopédie et éditeur ; F5 graphe 3D ; F6 à F11 (prompt §17) |
+| Blocages | aucun pour F2 |
+| Décisions attendues | Q12 à Q16 (`docs/14-OPEN-QUESTIONS.md`) |
+| Prochaine action concrète | F2 : entités Doctrine (Domain, KnowledgeNode, KnowledgeRelation, alias, provenance à quatre axes, ArticleRevision append-only), migrations PostgreSQL, tests d'intégration |
+| JP | F0 100 % ; F1 100 % (CI verte) ; contrat corpus v0.2 100 % |
+| JPGLOB | environ 10 % du MVP01 (2 étapes sur 12 et l'outillage du corpus ; aucune fonctionnalité métier encore) |
