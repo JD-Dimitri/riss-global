@@ -31,10 +31,19 @@ final class CsrfHeaderSubscriber implements EventSubscriberInterface
     public function onRequest(RequestEvent $event): void
     {
         $request = $event->getRequest();
-        if (!$event->isMainRequest() || \in_array($request->getMethod(), self::SAFE, true)) {
+        if (!$event->isMainRequest()) {
             return;
         }
         $path = $request->getPathInfo();
+        // Le pare-feu déconnecte sur le chemin seul : on n'accepte que POST (avec jeton) pour la déconnexion.
+        if ('/api/v1/auth/logout' === $path && 'POST' !== $request->getMethod()) {
+            $event->setResponse(ApiProblem::response(405, 'Méthode non autorisée.'));
+
+            return;
+        }
+        if (\in_array($request->getMethod(), self::SAFE, true)) {
+            return;
+        }
         if (!str_starts_with($path, '/api/') || '/api/v1/auth/login' === $path) {
             return;
         }

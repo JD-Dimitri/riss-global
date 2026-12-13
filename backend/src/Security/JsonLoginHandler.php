@@ -13,6 +13,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
 use Symfony\Component\Security\Core\Exception\CustomUserMessageAccountStatusException;
+use Symfony\Component\Security\Core\Exception\TooManyLoginAttemptsAuthenticationException;
 use Symfony\Component\Security\Http\Authentication\AuthenticationFailureHandlerInterface;
 use Symfony\Component\Security\Http\Authentication\AuthenticationSuccessHandlerInterface;
 
@@ -39,6 +40,9 @@ final class JsonLoginHandler implements AuthenticationSuccessHandlerInterface, A
 
     public function onAuthenticationFailure(Request $request, AuthenticationException $exception): Response
     {
+        if ($exception instanceof TooManyLoginAttemptsAuthenticationException) {
+            return ApiProblem::response(Response::HTTP_TOO_MANY_REQUESTS, 'Trop de tentatives de connexion. Réessayez plus tard.');
+        }
         $detail = $exception instanceof CustomUserMessageAccountStatusException
             ? 'Connexion refusée.'
             : 'Identifiants invalides.';

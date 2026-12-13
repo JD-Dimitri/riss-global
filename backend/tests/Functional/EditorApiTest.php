@@ -6,6 +6,7 @@ namespace App\Tests\Functional;
 
 use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
+use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -28,6 +29,10 @@ final class EditorApiTest extends WebTestCase
     {
         $this->client = static::createClient();
         $this->client->disableReboot();
+        // Compteurs de tentatives de connexion remis à zéro : chaque test part d'un état propre.
+        $limiterCache = self::getContainer()->get('cache.rate_limiter');
+        \assert($limiterCache instanceof CacheItemPoolInterface);
+        $limiterCache->clear();
         $kernel = self::$kernel;
         \assert(null !== $kernel);
         $tester = new CommandTester((new Application($kernel))->find('riss:demo:load'));
@@ -125,6 +130,17 @@ final class EditorApiTest extends WebTestCase
         self::assertSame($problem['detail'], $unknown['detail']);
     }
 
+    public function testLoginIsThrottledAfterRepeatedFailures(): void
+    {
+        $email = 'relecteur@example.invalid';
+        for ($i = 0; $i < 5; ++$i) {
+            $this->json('POST', '/api/v1/auth/login', ['email' => $email, 'password' => 'faux-'.$i], 401);
+        }
+        // Même avec le bon mot de passe, la connexion reste bloquée pendant l'intervalle.
+        $problem = $this->json('POST', '/api/v1/auth/login', ['email' => $email, 'password' => self::PASSWORD], 429);
+        self::assertSame('Trop de tentatives de connexion. Réessayez plus tard.', $problem['detail']);
+    }
+
     public function testLoginExposesRolesAndSessionCookieIsHttpOnly(): void
     {
         $this->login();
@@ -192,6 +208,9 @@ final class EditorApiTest extends WebTestCase
     public function testLogoutRequiresCsrfAndEndsSession(): void
     {
         $csrf = $this->login();
+        $this->json('GET', '/api/v1/auth/logout', null, 405);
+        $before = $this->json('GET', '/api/v1/auth/session');
+        self::assertTrue($before['authenticated']);
         $this->json('POST', '/api/v1/auth/logout', null, 403);
         $this->json('POST', '/api/v1/auth/logout', null, 204, ['X-CSRF-Token' => $csrf]);
         $session = $this->json('GET', '/api/v1/auth/session');

@@ -26,6 +26,10 @@ security:
                 password_path: password
                 success_handler: App\Security\JsonLoginHandler
                 failure_handler: App\Security\JsonLoginHandler
+            # Limite les tentatives de connexion (par adresse et par IP) : 5 par tranche de 15 minutes.
+            login_throttling:
+                max_attempts: 5
+                interval: '15 minutes'
             logout:
                 path: api_v1_auth_logout
             entry_point: App\Security\JsonEntryPoint
