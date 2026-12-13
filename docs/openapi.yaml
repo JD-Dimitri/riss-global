@@ -1,11 +1,13 @@
 openapi: 3.1.0
 info:
   title: RISS GLOBAL API
-  version: 0.3.0
+  version: 0.4.0
   description: >
     API publique en lecture (F3). Seuls les contenus de visibilité PUBLIC sont exposés ;
     un contenu privé répond 404. Erreurs au format application/problem+json (RFC 9457).
     Le jeu de démonstration (identifiants DEMO-*) est fictif.
+    Espace de rédaction (F4) : session par cookie HttpOnly (SameSite=Lax) ; toute requête d'écriture,
+    sauf la connexion, exige l'en-tête X-CSRF-Token fourni par /auth/session.
 servers:
   - url: /api/v1
 components:
@@ -15,6 +17,29 @@ components:
     nodeId: { name: id, in: path, required: true, description: "Identifiant métier ou alias (ancien slug, identifiant historique)", schema: { type: string } }
     articleId: { name: id, in: path, required: true, schema: { type: string } }
   schemas:
+    ArticleInput:
+      type: object
+      required: [title, content]
+      properties:
+        node: { type: string, description: "Création uniquement : identifiant du nœud" }
+        baseRevision: { type: integer, description: "Modification uniquement : révision lue" }
+        title: { type: string, maxLength: 300 }
+        subtitle: { type: [string, 'null'], maxLength: 300 }
+        comment: { type: [string, 'null'], maxLength: 500 }
+        content:
+          type: object
+          properties:
+            sections:
+              type: array
+              maxItems: 100
+              items:
+                type: object
+                required: [type]
+                properties:
+                  type: { enum: [notice, summary, definition, text, mechanisms, hypotheses, controversies, proposals, investigations, sources, bibliography] }
+                  title: { type: string, maxLength: 200 }
+                  text: { type: string, maxLength: 20000 }
+                  items: { type: array, maxItems: 200, items: { type: string, maxLength: 2000 } }
     Problem:
       type: object
       properties: { type: { type: string }, title: { type: string }, status: { type: integer }, detail: { type: string } }
@@ -123,3 +148,31 @@ paths:
       summary: Recherche plein texte (français) et par identifiant
       parameters: [ { name: q, in: query, required: true, schema: { type: string, minLength: 2, maxLength: 200 } }, { $ref: '#/components/parameters/page' }, { $ref: '#/components/parameters/limit' } ]
       responses: { '200': { description: OK }, '400': { $ref: '#/components/responses/BadRequest' } }
+  /auth/session:
+    get:
+      summary: "État de session : identité, rôles et jeton CSRF (no-store)"
+      responses: { '200': { description: OK } }
+  /auth/login:
+    post:
+      summary: "Connexion (JSON : email, password)"
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [email, password], properties: { email: { type: string }, password: { type: string } } } } } }
+      responses: { '200': { description: "Connecté ; même corps que /auth/session" }, '401': { description: "Identifiants invalides" } }
+  /auth/logout:
+    post:
+      summary: "Déconnexion (jeton CSRF requis)"
+      responses: { '204': { description: "Déconnecté" }, '403': { description: "Jeton CSRF absent ou invalide" } }
+  /editor/articles:
+    post:
+      summary: "Créer l'article d'un nœud (ROLE_EDITOR) ; révision 1, visibilité inchangée (PRIVATE)"
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ArticleInput' } } } }
+      responses: { '201': { description: Créé }, '401': { description: Non authentifié }, '403': { description: "Rôle ou jeton CSRF manquant" }, '409': { description: "Article déjà existant pour ce nœud" }, '422': { description: Contenu invalide } }
+  /editor/articles/{id}:
+    get:
+      summary: "Article pour la rédaction, y compris non public (ROLE_EDITOR)"
+      parameters: [ { $ref: '#/components/parameters/articleId' } ]
+      responses: { '200': { description: OK }, '401': { description: Non authentifié }, '404': { $ref: '#/components/responses/NotFound' } }
+    put:
+      summary: "Nouvelle révision (ROLE_EDITOR) ; baseRevision protège des modifications concurrentes"
+      parameters: [ { $ref: '#/components/parameters/articleId' } ]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ArticleInput' } } } }
+      responses: { '200': { description: OK }, '409': { description: "Conflit de révision" }, '422': { description: Contenu invalide } }

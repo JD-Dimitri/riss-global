@@ -2,8 +2,15 @@
 framework:
     secret: '%env(APP_SECRET)%'
 
-    # Note that the session will be started ONLY if you read or write from it.
-    session: true
+    # La session n'est démarrée que si elle est lue ou écrite (espace de rédaction uniquement).
+    session:
+        cookie_httponly: true
+        cookie_samesite: lax
+        cookie_secure: auto
+        name: RISSSESSID
+
+    # Jetons CSRF liés à la session, exigés sur toute requête d'écriture de l'API (en-tête X-CSRF-Token).
+    csrf_protection: true
 
     #esi: true
     #fragments: true

@@ -1,0 +1,200 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Functional;
+
+use App\Entity\User;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bundle\FrameworkBundle\Console\Application;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
+use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\Console\Tester\CommandTester;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+
+/**
+ * Espace de rédaction : authentification, rôles, CSRF, révisions.
+ * Chaque test s'exécute dans une transaction annulée (révisions en ajout seul : aucune suppression possible).
+ * Comptes et mots de passe fictifs, propres aux tests.
+ */
+final class EditorApiTest extends WebTestCase
+{
+    private const PASSWORD = 'mot-de-passe-de-test-fictif';
+
+    private KernelBrowser $client;
+    private EntityManagerInterface $em;
+
+    protected function setUp(): void
+    {
+        $this->client = static::createClient();
+        $this->client->disableReboot();
+        $kernel = self::$kernel;
+        \assert(null !== $kernel);
+        $tester = new CommandTester((new Application($kernel))->find('riss:demo:load'));
+        self::assertSame(0, $tester->execute([]));
+
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        \assert($em instanceof EntityManagerInterface);
+        $this->em = $em;
+        $this->em->getConnection()->beginTransaction();
+
+        $hasher = self::getContainer()->get(UserPasswordHasherInterface::class);
+        \assert($hasher instanceof UserPasswordHasherInterface);
+        foreach ([['editeur@example.invalid', ['ROLE_EDITOR']], ['relecteur@example.invalid', ['ROLE_REVIEWER']]] as [$email, $roles]) {
+            $user = new User($email, 'Compte de test', $roles);
+            $user->setPassword($hasher->hashPassword($user, self::PASSWORD));
+            $this->em->persist($user);
+        }
+        $this->em->flush();
+    }
+
+    protected function tearDown(): void
+    {
+        $connection = $this->em->getConnection();
+        if ($connection->isTransactionActive()) {
+            $connection->rollBack();
+        }
+        parent::tearDown();
+    }
+
+    /**
+     * @param array<string, mixed>|null $body
+     * @param array<string, string>     $headers
+     *
+     * @return array<string, mixed>
+     */
+    private function json(string $method, string $url, ?array $body = null, int $expected = 200, array $headers = []): array
+    {
+        $server = ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json'];
+        foreach ($headers as $k => $v) {
+            $server['HTTP_'.strtoupper(str_replace('-', '_', $k))] = $v;
+        }
+        $this->client->request($method, $url, [], [], $server, null === $body ? null : json_encode($body, \JSON_THROW_ON_ERROR));
+        self::assertResponseStatusCodeSame($expected);
+        $content = (string) $this->client->getResponse()->getContent();
+        if ('' === $content) {
+            return [];
+        }
+        $data = json_decode($content, true, 512, \JSON_THROW_ON_ERROR);
+        \assert(\is_array($data));
+
+        /** @var array<string, mixed> $data */
+        return $data;
+    }
+
+    private function login(string $email = 'editeur@example.invalid'): string
+    {
+        $session = $this->json('POST', '/api/v1/auth/login', ['email' => $email, 'password' => self::PASSWORD]);
+        self::assertTrue($session['authenticated']);
+        self::assertIsString($session['csrfToken']);
+
+        return $session['csrfToken'];
+    }
+
+    /** @return array<string, mixed> */
+    private function articleInput(): array
+    {
+        return [
+            'node' => 'DEMO-G002',
+            'title' => 'Article de test',
+            'subtitle' => null,
+            'comment' => 'Création par le test',
+            'content' => ['sections' => [
+                ['type' => 'notice', 'text' => 'Contenu fictif de test.'],
+                ['type' => 'hypotheses', 'title' => 'Hypothèses', 'items' => ['Une', '  ', 'Deux']],
+            ]],
+        ];
+    }
+
+    public function testAnonymousSessionAndProtectedEditor(): void
+    {
+        $session = $this->json('GET', '/api/v1/auth/session');
+        self::assertFalse($session['authenticated']);
+        self::assertNull($session['csrfToken']);
+        self::assertStringContainsString('no-store', (string) $this->client->getResponse()->headers->get('Cache-Control'));
+
+        $problem = $this->json('GET', '/api/v1/editor/articles/ART-DEMO-G001', null, 401);
+        self::assertSame('Authentification requise.', $problem['detail']);
+    }
+
+    public function testWrongPasswordGivesGenericMessage(): void
+    {
+        $problem = $this->json('POST', '/api/v1/auth/login', ['email' => 'editeur@example.invalid', 'password' => 'faux'], 401);
+        self::assertSame('Identifiants invalides.', $problem['detail']);
+        $unknown = $this->json('POST', '/api/v1/auth/login', ['email' => 'inconnu@example.invalid', 'password' => 'faux'], 401);
+        self::assertSame($problem['detail'], $unknown['detail']);
+    }
+
+    public function testLoginExposesRolesAndSessionCookieIsHttpOnly(): void
+    {
+        $this->login();
+        // En test, la session est simulée (cookie MOCKSESSID) mais garde les attributs configurés.
+        $cookie = $this->client->getCookieJar()->get('MOCKSESSID');
+        self::assertNotNull($cookie);
+        self::assertTrue($cookie->isHttpOnly());
+        $options = self::getContainer()->getParameter('session.storage.options');
+        self::assertIsArray($options);
+        self::assertSame('RISSSESSID', $options['name']);
+        self::assertTrue($options['cookie_httponly']);
+        self::assertSame('lax', $options['cookie_samesite']);
+        $session = $this->json('GET', '/api/v1/auth/session');
+        self::assertIsArray($session['user']);
+        self::assertContains('ROLE_EDITOR', $session['user']['roles']);
+    }
+
+    public function testWritesRequireCsrfToken(): void
+    {
+        $this->login();
+        $problem = $this->json('POST', '/api/v1/editor/articles', $this->articleInput(), 403);
+        self::assertSame('Jeton CSRF absent ou invalide.', $problem['detail']);
+        $this->json('POST', '/api/v1/editor/articles', $this->articleInput(), 403, ['X-CSRF-Token' => 'faux']);
+    }
+
+    public function testReviewerCannotUseEditor(): void
+    {
+        $csrf = $this->login('relecteur@example.invalid');
+        $this->json('GET', '/api/v1/editor/articles/ART-DEMO-G001', null, 403);
+        $this->json('POST', '/api/v1/editor/articles', $this->articleInput(), 403, ['X-CSRF-Token' => $csrf]);
+    }
+
+    public function testCreateReviseAndConflict(): void
+    {
+        $csrf = $this->login();
+        $created = $this->json('POST', '/api/v1/editor/articles', $this->articleInput(), 201, ['X-CSRF-Token' => $csrf]);
+        self::assertSame('ART-DEMO-G002', $created['id']);
+        self::assertSame(1, $created['revision']);
+        self::assertSame('PRIVATE', $created['visibility']);
+        // Éléments vides retirés à la normalisation.
+        self::assertSame(['Une', 'Deux'], $created['content']['sections'][1]['items']);
+        // Un article privé reste invisible dans l'API publique.
+        $this->json('GET', '/api/v1/articles/ART-DEMO-G002', null, 404);
+        // Un seul article par nœud.
+        $this->json('POST', '/api/v1/editor/articles', $this->articleInput(), 409, ['X-CSRF-Token' => $csrf]);
+
+        $update = ['baseRevision' => 1, 'title' => 'Article de test révisé', 'comment' => 'Relecture', 'content' => ['sections' => [['type' => 'summary', 'title' => 'Résumé', 'text' => 'Texte révisé fictif.']]]];
+        $revised = $this->json('PUT', '/api/v1/editor/articles/ART-DEMO-G002', $update, 200, ['X-CSRF-Token' => $csrf]);
+        self::assertSame(2, $revised['revision']);
+        self::assertSame('Article de test révisé', $revised['title']);
+
+        // Modification concurrente : la révision de base n'est plus la courante.
+        $this->json('PUT', '/api/v1/editor/articles/ART-DEMO-G002', $update, 409, ['X-CSRF-Token' => $csrf]);
+    }
+
+    public function testInvalidContentIsRejected(): void
+    {
+        $csrf = $this->login();
+        $input = $this->articleInput();
+        $input['content'] = ['sections' => [['type' => 'script', 'text' => 'x']]];
+        $problem = $this->json('POST', '/api/v1/editor/articles', $input, 422, ['X-CSRF-Token' => $csrf]);
+        self::assertSame('Section 1 : type inconnu.', $problem['detail']);
+    }
+
+    public function testLogoutRequiresCsrfAndEndsSession(): void
+    {
+        $csrf = $this->login();
+        $this->json('POST', '/api/v1/auth/logout', null, 403);
+        $this->json('POST', '/api/v1/auth/logout', null, 204, ['X-CSRF-Token' => $csrf]);
+        $session = $this->json('GET', '/api/v1/auth/session');
+        self::assertFalse($session['authenticated']);
+    }
+}
