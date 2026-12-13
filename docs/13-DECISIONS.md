@@ -16,6 +16,7 @@ Source de référence : prompt V1.3 (13/12/2026), §21 et §23. Les décisions V
 | D008 | Linter frontend : Oxlint + Prettier au lieu d'ESLint, car `typescript-eslint` ne prend pas en charge TypeScript 7 (pairs `<6.1.0`, vérifié le 13/12/2026) | PROPOSÉ, à valider | F1 |
 | D009 | Symfony 7.4 LTS conservé alors que Symfony 8.2 existe (Packagist, 13/12/2026) | VALIDÉ (prompt) | F1 |
 | D011 | Identité Git des commits : `RISS GLOBAL Dev <dev@riss-global.invalid>` | VALIDÉ | Fondateur, 13/12/2026 |
+| D011-BIS | Autorisation permanente de commits et push via le connecteur GitHub avec son identité technique attribuée, exclusivement sur `develop/riss-neural-mvp-01` ; D011 maintenue pour les clones locaux ; toutes les autres règles restent applicables. | VALIDÉ | Fondateur, 13/12/2026 |
 | D010 | PHP 8.4 exigé (composer, Docker, CI). L'environnement de l'assistant n'a que PHP 8.3 : tests backend exécutés en CI | TECHNIQUE | F1 |
 
 ## Décisions du fondateur Q01–Q08
