@@ -28,3 +28,4 @@
 | Q22 | Un seul catalogue de relations (§8 et ONTOLOGY §30.2) ou deux espaces de noms ? | Relations ontologiques | Un seul catalogue, nouveaux types au statut candidat |
 | Q23 | Transmission des 18 fichiers du manifeste non reçus, 9 actifs et 9 archives (registre maître, décisions ONTOLOGY, audits, B05–B07, RESR, V1.4–V1.9) | Travail ONTOLOGY | À transmettre |
 | Q24 | En-têtes de version des lots différents du nom de fichier | Traçabilité des imports | Harmonisation par le chantier scientifique |
+| Q25 | INBOX saisie par l'interface : format de l'identifiant INB définitif (suite de INB-050 ?), circuit de tri, de reformulation et de TCS, et qui peut lire les entrées | Tri des entrées `INB-P-…` | Référence provisoire `INB-P-…` ; lecture par la rédaction ; tri manuel hors MVP01 |

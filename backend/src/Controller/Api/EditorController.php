@@ -9,9 +9,12 @@ use App\Editor\ArticleContentValidator;
 use App\Entity\AuditLog;
 use App\Entity\Domain;
 use App\Entity\EncyclopediaArticle;
+use App\Entity\InboxItem;
 use App\Entity\KnowledgeRelation;
 use App\Entity\User;
 use App\Enum\EpistemicStatus;
+use App\Enum\InboxKind;
+use App\Enum\InboxTarget;
 use App\Enum\Origin;
 use App\Enum\RelationDirection;
 use App\Enum\RelationType;
@@ -110,6 +113,84 @@ final class EditorController
         $this->em->flush();
 
         return new JsonResponse(Presenter::relation($relation), 201);
+    }
+
+    /** Origines admises pour un verbatim INBOX : jamais IA (la reformulation IA est distincte, §29.1). */
+    private const INBOX_ORIGINS = [Origin::ORI, Origin::COLLABORATIVE, Origin::SOURCE];
+
+    /**
+     * Saisie « Ajouter un item » (INBOX minimale privée, accord du 13/12/2026) : verbatim immuable, nature, cible
+     * (INBOX, domaine ou nœud existant), origine et date tracées. Toujours privée et au statut de tri RECEIVED ;
+     * aucun rattachement automatique au corpus, aucune publication.
+     */
+    #[Route('/inbox', name: 'api_v1_editor_inbox_create', methods: ['POST'])]
+    public function createInboxItem(Request $request, #[CurrentUser] User $user): JsonResponse
+    {
+        $body = $this->body($request);
+        $verbatim = $this->verbatim($body);
+        $kind = InboxKind::tryFrom($this->optional($body, 'kind', 24) ?? 'IDEA') ?? throw new UnprocessableEntityHttpException('Nature inconnue : IDEA, GENERIC_SITUATION, IDENTIFIABLE_EVENT ou SOURCE.');
+        $target = InboxTarget::tryFrom($this->optional($body, 'target', 16) ?? 'INBOX') ?? throw new UnprocessableEntityHttpException('Cible inconnue : INBOX, DOMAIN ou NODE.');
+        $origin = Origin::tryFrom($this->optional($body, 'origin', 16) ?? 'ORI');
+        if (null === $origin || !\in_array($origin, self::INBOX_ORIGINS, true)) {
+            throw new UnprocessableEntityHttpException('Origine refusée : ORI, COLLABORATIVE ou SOURCE (la reformulation IA est distincte).');
+        }
+        $targetRef = match ($target) {
+            InboxTarget::INBOX => null,
+            InboxTarget::DOMAIN => ($this->em->getRepository(Domain::class)->findOneBy(['code' => $this->string($body, 'targetRef', 64)]) ?? throw new UnprocessableEntityHttpException('Domaine cible inconnu.'))->getCode(),
+            InboxTarget::NODE => ($this->nodes->findOneByBusinessIdOrAlias($this->string($body, 'targetRef', 64)) ?? throw new UnprocessableEntityHttpException('Nœud cible inconnu.'))->getBusinessId(),
+        };
+        $item = new InboxItem($verbatim, $kind, $target, $targetRef, $origin, $user->getDisplayName());
+        $this->em->persist($item);
+        // Le journal ne recopie pas le verbatim (données possiblement sensibles, §29.1) : seulement sa taille.
+        $this->em->persist(new AuditLog('inbox.create', 'InboxItem', $item->getProvisionalRef(), $user->getEmail(), [
+            'kind' => $kind->value, 'target' => $target->value, 'targetRef' => $targetRef, 'origin' => $origin->value, 'length' => mb_strlen($verbatim),
+        ]));
+        $this->em->flush();
+
+        return new JsonResponse($this->presentInbox($item), 201);
+    }
+
+    /** Dernières entrées INBOX (50), réservées à la rédaction. */
+    #[Route('/inbox', name: 'api_v1_editor_inbox_list', methods: ['GET'])]
+    public function listInbox(): JsonResponse
+    {
+        $items = $this->em->getRepository(InboxItem::class)->findBy([], ['createdAt' => 'DESC', 'id' => 'DESC'], 50);
+        $response = new JsonResponse(['items' => array_map($this->presentInbox(...), $items)]);
+        $response->headers->set('Cache-Control', 'no-store');
+
+        return $response;
+    }
+
+    /** @return array<string, mixed> */
+    private function presentInbox(InboxItem $i): array
+    {
+        return [
+            'id' => $i->getProvisionalRef(),
+            'verbatim' => $i->getVerbatim(),
+            'kind' => $i->getKind()->value,
+            'target' => $i->getTarget()->value,
+            'targetRef' => $i->getTargetRef(),
+            'origin' => $i->getOrigin()->value,
+            'visibility' => $i->getVisibility()->value,
+            'triageStatus' => $i->getTriageStatus(),
+            'createdBy' => $i->getCreatedBy(),
+            'createdAt' => $i->getCreatedAt()->format(\DATE_ATOM),
+        ];
+    }
+
+    /**
+     * Verbatim conservé tel quel (aucun trim ni normalisation, INB-DEC-02), 1 à 10 000 caractères non blancs.
+     *
+     * @param array<string, mixed> $b
+     */
+    private function verbatim(array $b): string
+    {
+        $v = $b['verbatim'] ?? null;
+        if (!\is_string($v) || '' === trim($v) || mb_strlen($v) > 10000) {
+            throw new UnprocessableEntityHttpException('Champ « verbatim » obligatoire (10 000 caractères au plus).');
+        }
+
+        return $v;
     }
 
     #[Route('/articles/{id}', name: 'api_v1_editor_article', methods: ['GET'], requirements: ['id' => '[A-Za-z0-9-]{1,200}'])]

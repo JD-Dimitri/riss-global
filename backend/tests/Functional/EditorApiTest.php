@@ -172,6 +172,8 @@ final class EditorApiTest extends WebTestCase
         $this->json('GET', '/api/v1/editor/articles/ART-DEMO-G001', null, 403);
         $this->json('POST', '/api/v1/editor/articles', $this->articleInput(), 403, ['X-CSRF-Token' => $csrf]);
         $this->json('POST', '/api/v1/editor/relations', ['source' => 'DEMO-H001', 'target' => 'DEMO-B002', 'type' => 'RELATED_TO'], 403, ['X-CSRF-Token' => $csrf]);
+        $this->json('POST', '/api/v1/editor/inbox', ['verbatim' => 'x'], 403, ['X-CSRF-Token' => $csrf]);
+        $this->json('GET', '/api/v1/editor/inbox', null, 403);
         $this->json('GET', '/api/v1/editor/export', null, 403);
     }
 
@@ -232,6 +234,39 @@ final class EditorApiTest extends WebTestCase
         self::assertSame('domain', $toDomain['targetKind']);
         $causal = $this->json('POST', '/api/v1/editor/relations', ['type' => 'IMPACTS', 'justification' => 'Justification fictive.', 'epistemicStatus' => 'INV'] + $relation, 201, ['X-CSRF-Token' => $csrf]);
         self::assertTrue($causal['causalClaim']);
+    }
+
+    public function testEditorAddsPrivateInboxItemWithTracedTarget(): void
+    {
+        $this->json('POST', '/api/v1/editor/inbox', ['verbatim' => 'x'], 403);
+        $csrf = $this->login();
+        $h = ['X-CSRF-Token' => $csrf];
+        // Verbatim conservé à l'identique, espaces compris (INB-DEC-02).
+        $verbatim = "  Idée fictive de test :\nà vérifier.  ";
+        $item = $this->json('POST', '/api/v1/editor/inbox', ['verbatim' => $verbatim], 201, $h);
+        self::assertMatchesRegularExpression('/^INB-P-[0-9A-F]{10}$/', $item['id']);
+        self::assertSame($verbatim, $item['verbatim']);
+        self::assertSame(['INBOX', null, 'IDEA', 'ORI', 'PRIVATE', 'RECEIVED'], [$item['target'], $item['targetRef'], $item['kind'], $item['origin'], $item['visibility'], $item['triageStatus']]);
+
+        $toDomain = $this->json('POST', '/api/v1/editor/inbox', ['verbatim' => 'Situation fictive.', 'kind' => 'GENERIC_SITUATION', 'target' => 'DOMAIN', 'targetRef' => 'AM'], 201, $h);
+        self::assertSame(['DOMAIN', 'AM'], [$toDomain['target'], $toDomain['targetRef']]);
+        $toNode = $this->json('POST', '/api/v1/editor/inbox', ['verbatim' => 'Source fictive.', 'kind' => 'SOURCE', 'origin' => 'SOURCE', 'target' => 'NODE', 'targetRef' => 'DEMO-H001'], 201, $h);
+        self::assertSame(['NODE', 'DEMO-H001'], [$toNode['target'], $toNode['targetRef']]);
+
+        $this->json('POST', '/api/v1/editor/inbox', ['verbatim' => '   '], 422, $h);
+        $this->json('POST', '/api/v1/editor/inbox', ['verbatim' => 'x', 'origin' => 'IA'], 422, $h);
+        $this->json('POST', '/api/v1/editor/inbox', ['verbatim' => 'x', 'target' => 'DOMAIN', 'targetRef' => 'ZZZ'], 422, $h);
+        $this->json('POST', '/api/v1/editor/inbox', ['verbatim' => 'x', 'target' => 'NODE'], 422, $h);
+        $this->json('POST', '/api/v1/editor/inbox', ['verbatim' => 'x', 'kind' => 'FACT'], 422, $h);
+
+        $list = $this->json('GET', '/api/v1/editor/inbox');
+        self::assertCount(3, $list['items']);
+        self::assertSame($toNode['id'], $list['items'][0]['id']);
+        // Rien de l'INBOX n'apparaît dans l'API publique ni dans l'export public.
+        $export = $this->json('GET', '/api/v1/editor/export');
+        self::assertStringNotContainsString('INB-P-', (string) json_encode($export));
+        $search = $this->json('GET', '/api/v1/search?q=fictive');
+        self::assertStringNotContainsString('INB-P-', (string) json_encode($search));
     }
 
     public function testCreateReviseAndConflict(): void

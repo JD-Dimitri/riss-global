@@ -1,7 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
 import { useCallback, useMemo, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
+import { isEditor } from '../../api/auth'
 import { api, ApiError, type Graph, type GraphLink } from '../../api/knowledge'
+import { useSession } from '../auth/useSession'
+import { InboxForm } from '../editor/InboxForm'
 import { GraphCanvas } from './GraphCanvas'
 import { matchDomains } from './graphFocus'
 import { domainColor, EPISTEMIC, epistemicLabel, NODE_TYPE_LABELS } from './legend'
@@ -60,6 +63,7 @@ export function NeuralPage() {
   const [filtersOpen, setFiltersOpen] = useState(false)
   const [sheetOpen, setSheetOpen] = useState(true)
   const [spread, setSpread] = useState(false)
+  const session = useSession()
 
   const domains = useQuery({ queryKey: ['domains'], queryFn: ({ signal }) => api.domains(signal) })
   const graph = useQuery({
@@ -155,6 +159,13 @@ export function NeuralPage() {
           </button>
           <div id="neural-tools" className={`${filtersOpen ? 'flex' : 'hidden'} flex-col gap-5 lg:flex`}>
             <SearchBox onSelect={selectNode} labels={labels} onSelectDomain={chooseDomain} />
+            {isEditor(session.data) ? (
+              <InboxForm
+                csrf={session.data?.csrfToken ?? null}
+                domains={labels}
+                currentNode={nodeId ?? null}
+              />
+            ) : null}
             <div role="tablist" aria-label="Outils du graphe" className="flex gap-1 text-sm">
               {TABS.map((t) => (
                 <button

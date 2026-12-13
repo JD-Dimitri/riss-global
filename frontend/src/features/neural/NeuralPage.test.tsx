@@ -195,6 +195,55 @@ describe('RISS NEURAL', () => {
     })
   })
 
+  it('n’offre « Ajouter un item » qu’à la rédaction', async () => {
+    stubApi()
+    renderAt('/neural')
+    await screen.findByRole('list', { name: 'Nœuds du graphe' })
+    expect(screen.queryByRole('button', { name: 'Ajouter un item' })).not.toBeInTheDocument()
+  })
+
+  it('ajoute un item privé pris en compte dans un domaine, verbatim inchangé', async () => {
+    const fetchMock = stubApi()
+    const base = fetchMock.getMockImplementation()
+    fetchMock.mockImplementation(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input)
+      if (url === '/api/v1/auth/session')
+        return json({
+          authenticated: true,
+          user: { email: 'editeur@example.invalid', displayName: 'Rédaction test', roles: ['ROLE_EDITOR'] },
+          csrfToken: 'jeton-fictif',
+        })
+      if (url === '/api/v1/editor/inbox' && init?.method === 'POST') {
+        const body = JSON.parse(String(init.body)) as Record<string, unknown>
+        return json({ ...body, id: 'INB-P-0000000001', visibility: 'PRIVATE', triageStatus: 'RECEIVED' }, 201)
+      }
+      return base!(input)
+    })
+    renderAt('/neural')
+    await userEvent.click(await screen.findByRole('button', { name: 'Ajouter un item' }))
+    const form = screen.getByRole('form', { name: 'Ajouter un item' })
+    expect(within(form).queryByRole('option', { name: /IA/ })).not.toBeInTheDocument()
+    await userEvent.selectOptions(within(form).getByLabelText('Prendre en compte dans'), 'DOMAIN')
+    await userEvent.selectOptions(within(form).getByLabelText('Domaine'), 'ZZ')
+    await userEvent.type(within(form).getByLabelText('Information (verbatim)'), ' Idée fictive ')
+    await userEvent.click(within(form).getByRole('button', { name: 'Valider' }))
+    expect(
+      await within(form).findByText(
+        'Pris en compte dans le domaine ZZ : brouillon privé INB-P-0000000001, à trier.',
+      ),
+    ).toBeInTheDocument()
+    const call = fetchMock.mock.calls.find(([u]) => String(u) === '/api/v1/editor/inbox')
+    const init = call![1] as RequestInit
+    expect((init.headers as Record<string, string>)['X-CSRF-Token']).toBe('jeton-fictif')
+    expect(JSON.parse(String(init.body))).toEqual({
+      verbatim: ' Idée fictive ',
+      kind: 'IDEA',
+      target: 'DOMAIN',
+      targetRef: 'ZZ',
+      origin: 'ORI',
+    })
+  })
+
   it('bascule sur la vue texte sans WebGL et liste les nœuds par degré', async () => {
     stubApi()
     renderAt('/neural')

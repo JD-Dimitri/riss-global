@@ -166,6 +166,14 @@ paths:
       summary: "Créer une relation (ROLE_EDITOR, jeton CSRF, CA09) : toujours DRAFT, origine COLLABORATIVE ; statut FR, HYP (défaut), CTR, INV ou INC, jamais FE ; justification obligatoire pour une relation causale ; pas de doublon (source, cible, type)"
       requestBody: { required: true, content: { application/json: { schema: { type: object, required: [source, target, type], properties: { source: { type: string }, target: { type: string }, targetKind: { type: string, enum: [entry, domain] }, type: { type: string }, direction: { type: string, enum: [DIRECTED, SYMMETRIC, UNSPECIFIED] }, epistemicStatus: { type: string, enum: [FR, HYP, CTR, INV, INC] }, description: { type: string }, justification: { type: string } } } } } }
       responses: { '201': { description: Créée }, '401': { description: Non authentifié }, '403': { description: "Rôle ou jeton CSRF manquant" }, '409': { description: "Relation déjà existante" }, '422': { description: "Données invalides" } }
+  /editor/inbox:
+    get:
+      summary: "Dernières entrées INBOX (50, ROLE_EDITOR) : brouillons privés, jamais exposés par l'API publique ni par l'export"
+      responses: { '200': { description: OK }, '401': { description: Non authentifié }, '403': { description: Rôle manquant } }
+    post:
+      summary: "Ajouter un item (ROLE_EDITOR, jeton CSRF ; V2.0 §29.1, accord du 13/12/2026) : verbatim conservé tel quel, nature, cible INBOX, domaine ou nœud existant, origine ORI (défaut), COLLABORATIVE ou SOURCE, jamais IA ; toujours PRIVATE et RECEIVED ; référence provisoire INB-P-…"
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [verbatim], properties: { verbatim: { type: string, maxLength: 10000 }, kind: { type: string, enum: [IDEA, GENERIC_SITUATION, IDENTIFIABLE_EVENT, SOURCE] }, target: { type: string, enum: [INBOX, DOMAIN, NODE] }, targetRef: { type: string }, origin: { type: string, enum: [ORI, COLLABORATIVE, SOURCE] } } } } } }
+      responses: { '201': { description: Enregistrée }, '401': { description: Non authentifié }, '403': { description: "Rôle ou jeton CSRF manquant" }, '422': { description: "Données invalides" } }
   /editor/export:
     get:
       summary: "Export JSON du graphe public (ROLE_EDITOR, CA29) : nœuds publics, relations actives entre éléments publics, axes séparés ; aucun corpus privé (L9). Schéma riss.corpus.export 0.1.0"

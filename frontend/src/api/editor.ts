@@ -36,3 +36,26 @@ export const editorRelations = {
   create: (input: RelationInput, csrf: string | null) =>
     sendJson<Relation>('POST', '/api/v1/editor/relations', input, csrf),
 }
+
+export type InboxTarget = 'INBOX' | 'DOMAIN' | 'NODE'
+
+export type InboxInput = {
+  verbatim: string
+  kind: string
+  target: InboxTarget
+  targetRef: string | null
+  origin: string
+}
+
+export type InboxItem = InboxInput & {
+  id: string
+  visibility: string
+  triageStatus: string
+  createdBy: string
+  createdAt: string
+}
+
+export const editorInbox = {
+  create: (input: InboxInput, csrf: string | null) =>
+    sendJson<InboxItem>('POST', '/api/v1/editor/inbox', input, csrf),
+}

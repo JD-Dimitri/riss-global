@@ -14,7 +14,7 @@ Mise à jour : 13/12/2026 (Europe/Paris). Référence : PROMPT GLOBAL V2.0 (priv
 | Environnement de l'assistant | Conteneur cloud : PHP 8.6 (conda-forge) et PostgreSQL 16 temporaires pour les tests locaux ; la CI fait foi (PHP 8.4, PostgreSQL 17, Docker) |
 | Déploiement | aucun ; aucune migration de production |
 | Blocages | aucun |
-| Décisions attendues | Q12 à Q24 (`docs/14-OPEN-QUESTIONS.md`), dont Q17/Q17-bis (libellés), Q18 (publication et rôles, y compris relations créées par la rédaction), Q20 (dates), Q23 (18 fichiers non reçus) ; Q19 traitée par le convertisseur 2.4 rétrocompatible (à confirmer) |
+| Décisions attendues | Q12 à Q25 (`docs/14-OPEN-QUESTIONS.md`), dont Q17/Q17-bis (libellés), Q18 (publication et rôles, y compris relations créées par la rédaction), Q20 (dates), Q23 (18 fichiers non reçus), Q25 (tri et identifiant définitif des entrées INBOX saisies) ; Q19 traitée par le convertisseur 2.4 rétrocompatible (à confirmer) |
 | Prochaine action concrète | Documentation V2.0 manquante (M1-09), route `/r/` (M1-10), registre des méthodologies (M1-11) ; mesure du rendu 3D ; décisions Q17, Q18, Q20, Q23 du fondateur. Hébergement à choisir avant tout déploiement |
 
 ## Fonctionnalités réalisées (implémentées, testées, synchronisées ; non déployées)
@@ -38,6 +38,8 @@ Mise à jour : 13/12/2026 (Europe/Paris). Référence : PROMPT GLOBAL V2.0 (priv
 | Corpus V2.0 | Convertisseur 2.4 et schéma 0.3.0 (extensions, axes composites, version du fichier prioritaire) ; import à une seule version active par lot, `--replace-version` qui ne met à jour que les nœuds DRAFT, protège les autres et ne supprime rien. Essai privé sur les 11 lots actifs : 0 erreur, 143 avertissements, 1 050 entrées | 34 tests Python, `CorpusImporterTest` |
 | Export (CA29) | `riss.corpus.export` 0.1.0 : public par `GET /api/v1/editor/export`, privé seulement en console (`riss:corpus:export --include-private`), refusé dans le dépôt Git (L9) | `CorpusExporterTest`, `EditorApiTest` |
 | Relations (CA09) | `POST /api/v1/editor/relations` et formulaire « Ajouter une relation » dans la fiche : DRAFT, COLLABORATIVE, jamais FE, justification des relations causales | `EditorApiTest`, Vitest |
+| NEURAL du 13/12 | Bouton « Étaler » (une boîte par domaine en vue 3D) ; recherche par thème (code ou libellé de domaine) | `graphFocus.test`, `NeuralPage.test`, capture WebGL PC et mobile |
+| INBOX minimale (accord du 13/12) | Table `inbox_item` (migration additive, contrainte `visibility = 'PRIVATE'`) ; `POST`/`GET /api/v1/editor/inbox` ; formulaire « Ajouter un item » (rédaction seulement) : cible INBOX, domaine ou nœud, nature, origine (jamais IA), verbatim conservé tel quel, référence provisoire `INB-P-…`, statut RECEIVED ; journal d'audit sans le verbatim ; absent de l'API publique et des exports | `EditorApiTest`, `NeuralPage.test` |
 | Bout en bout | Playwright 1.63 sur la version autonome, PC 1440 et Pixel 7, hors ligne, en CI | `frontend/e2e/standalone.spec.ts` |
 | Performance (CA40) | `riss:bench:graph` : 100 à 10 000 nœuds synthétiques, transaction annulée ; résultats dans `docs/10-PERFORMANCE-ACCESSIBILITY.md` | `BenchGraphCommandTest` |
 | Document pilote (CA34) | `riss:edition:chapter` : article public en chapitre Markdown (axes, relations et statuts, lien permanent, jamais pour REC) ; exemple `docs/editions/chapitre-pilote-DEMO-G001.md` (données fictives) | `ChapterRendererTest` |

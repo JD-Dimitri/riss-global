@@ -12,6 +12,7 @@
 | Corpus hors dépôt (L9) | `.gitignore`, import par chemin externe, tests sur l'exemple fictif uniquement | test Python de fuite (`git ls-files`) |
 | Import sans promotion | Refus de FE et de tout statut non DRAFT ; tout importé en PRIVATE | `CorpusImporterTest` |
 | Erreurs sans fuite interne | problem+json ; 500 générique | `ApiProblemSubscriber` |
+| Entrées INBOX toujours privées (V2.0 §29.1) : rédaction seulement, jamais publiques ni exportées ; le journal d'audit n'enregistre pas le verbatim, seulement sa taille | `InboxItem` sans mutateur de visibilité, contrainte SQL `chk_inbox_private`, `EditorController::createInboxItem` | `EditorApiTest::testEditorAddsPrivateInboxItemWithTracedTarget`, `testReviewerCannotUseEditor` |
 
 ## Authentification et sessions
 
