@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Convertit un ou plusieurs lots de corpus RISS (Markdown structuré) en JSON versionné.
 
-Contrat : docs/import/CORPUS-IMPORT-CONTRACT.md — schéma : data/schemas/corpus-lot.v0.2.schema.json
+Contrat : docs/import/CORPUS-IMPORT-CONTRACT.md — schéma : data/schemas/corpus-lot.v0.3.schema.json
 
 Usage :
   python3 -I parse_lot_md.py --out SORTIE.json LOT01.md [LOT02.md ...]
@@ -18,8 +18,8 @@ import sys
 import uuid
 from pathlib import Path
 
-SCHEMA_VERSION = "0.2.0"
-CONVERTER_VERSION = "2.3.0"
+SCHEMA_VERSION = "0.3.0"
+CONVERTER_VERSION = "2.4.0"
 UUID_NAMESPACE = uuid.UUID("6f1c3a52-6a0b-5d55-9c0e-52495353474c")  # fixe : UUID déterministes
 RECONCILIATION_FILE = Path(__file__).resolve().parents[2] / "data" / "schemas" / "corpus-reconciliation.v1.json"
 
@@ -58,11 +58,12 @@ DECISION_TRACE_CODES = {"VAL"}
 ENTRY_STATUS_MAP = {"inventorié, à documenter et à relire": ("INV", "DRAFT")}
 RELATION_CANDIDATE_MAPPING = {"converterStatus": "CANDIDATE", "validationStatus": "DRAFT", "epistemicStatus": "HYP"}
 
-RE_DOMAIN = re.compile(r"^## Domaine ([A-Z]{1,2}) — (.+)$")
+RE_DOMAIN = re.compile(r"^## Domaine ([A-Z]{1,2})(?: — (.+))?$")  # libellé facultatif (lots 10–11)
 RE_ENTRY = re.compile(r"^### RISS-([A-Z]{1,2})(\d{3}) — (.+)$")
 RE_FIELD = re.compile(r"^- ([^:]+) : (.*)$")
 RE_LOT_TITLE = re.compile(r"^# .*LOT (\d+)", re.M)
-RE_VERSION = re.compile(r"^Version (\S+)", re.M)
+RE_VERSION = re.compile(r"^Version (?:active )?(V\d+(?:\.\d+)*)", re.M)
+RE_FILE_VERSION = re.compile(r"_V(\d+(?:\.\d+)*)(?:_\d+)?\.md$")
 PROPOSALS_HEADING = "## Propositions fondatrices à préserver séparément"
 FIELDS = {
     "Provenance": "provenance", "Définition de travail": "workingDefinition",
@@ -80,6 +81,74 @@ RE_SECTION_RESTITUTION = re.compile(r"restitution (HIST|REC|NEW)")
 RE_PROPOSAL_BULLET = re.compile(r"^- ((?:PL|INV)-[A-Z0-9-]+) (?::|—) (.+)$")
 RE_BULLET_LINKS = re.compile(r"[Ll]iens ([A-Z]{1,2}\d{3}(?:\s*,\s*[A-Z]{1,2}\d{3})*)")
 REQUIRED_FIELDS = ("provenance", "workingDefinition", "candidateRelations", "status")
+
+# Champs d'extension introduits par les lots V0.2–V0.4 (PROMPT V2.0 : HISTORY, RKC, SOURCES, CONVERGENCE, PRUC…).
+# Le texte est conservé tel quel ; seules des clés canoniques sont ajoutées pour l'indexation. Aucune valeur
+# scientifique n'est déduite de ces champs.
+EXTENSION_TOKENS = {
+    "HISTORY": "HISTORY", "TIME": "TIME", "PRIH": "PRIH", "PNRE": "PNRE", "RPNR": "RPNR", "DRS": "DRS",
+    "PUAL": "PUAL", "TEP": "TEP", "RESR": "RESR", "FUIE": "FUIE", "RKC": "RKC", "KNOWLEDGE CITY": "RKC",
+    "NEURAL": "NEURAL", "SOURCES": "SOURCES", "TCC": "TCC", "SOURCES À CONSULTER": "SOURCES",
+    "CONVERGENCE": "CONVERGENCE", "MCE": "MCE", "RRS": "RRS", "PRUC": "PRUC", "RUC": "RUC", "GCS": "GCS",
+    "PRM": "PRM", "AVE": "AVE", "ISBHF": "ISBHF", "ACV": "ACV",
+}
+EXTENSION_LABELS = {
+    "Contexte mondial": ["WORLD_CONTEXT"], "Provenance de l’extension": ["EXTENSION_PROVENANCE"],
+    "Interdépendances temporelles": ["TEMPORAL_INTERDEPENDENCIES"], "Provenance HISTORY": ["HISTORY", "EXTENSION_PROVENANCE"],
+    "CONVERGENCE / divergence": ["CONVERGENCE_DIVERGENT"], "CONVERGENCE / convergence": ["CONVERGENCE_CONVERGENT"],
+}
+
+
+def extension_keys(label):
+    """Clés canoniques d'un intitulé d'extension, ou None si l'intitulé n'est pas catalogué."""
+    if label in EXTENSION_LABELS:
+        return EXTENSION_LABELS[label]
+    keys = []
+    for token in (t.strip().upper() for t in label.split("/")):
+        if token not in EXTENSION_TOKENS:
+            return None
+        if EXTENSION_TOKENS[token] not in keys:
+            keys.append(EXTENSION_TOKENS[token])
+    return keys or None
+
+
+RE_AXIS_SEGMENT = re.compile(r"^(validation|épistémique)\s+([A-Z_]+)$", re.I)
+RE_LABELLED_AXIS = re.compile(r"^(Origine|Restitution|Validation|Statut épistémique)\s*:\s*(.+)$")
+AXIS_LABEL_KEYS = {"Origine": "declaredOrigin", "Restitution": "declaredRestitution",
+                   "Validation": "declaredValidation", "Statut épistémique": "declaredEpistemic"}
+RE_ANNOTATED = re.compile(r"^([A-Z_]+)\s*\((.+)\)$")
+
+
+def split_composite(fields, notes):
+    """Lots V0.2–V0.4 : une ligne peut porter plusieurs axes (« REC,IA ; validation DRAFT ; épistémique INV »
+    ou « IA ; Restitution : REC ; … »). Les segments reconnus deviennent des axes déclarés ; le reste est une note."""
+    if "provenance" in fields and ";" in fields["provenance"]:
+        head, *rest = [x.strip() for x in fields["provenance"].rstrip(".").split(";")]
+        fields["provenance"] = head
+        # « épistémique INV. Orientation fondatrice … » : l'axe puis une note libre après le point.
+        rest = [part for seg in rest for part in re.split(r"\.\s+", seg, maxsplit=1)]
+        for seg in rest:
+            if m := RE_AXIS_SEGMENT.match(seg.rstrip(".")):
+                key = "declaredValidation" if m.group(1).lower() == "validation" else "declaredEpistemic"
+                fields.setdefault(key, m.group(2))
+            elif seg:
+                notes.setdefault("provenance", []).append(seg.rstrip("."))
+    if "declaredOrigin" in fields and ";" in fields["declaredOrigin"]:
+        head, *rest = [x.strip() for x in fields["declaredOrigin"].rstrip(".").split(";")]
+        fields["declaredOrigin"] = head
+        for seg in rest:
+            if m := RE_LABELLED_AXIS.match(seg):
+                fields.setdefault(AXIS_LABEL_KEYS[m.group(1)], m.group(2).rstrip("."))
+            elif seg:
+                notes.setdefault("origin", []).append(seg)
+    for key in ("declaredOrigin", "declaredRestitution", "declaredValidation", "declaredEpistemic"):
+        if key in fields and (m := RE_ANNOTATED.match(fields[key].rstrip(".").strip())):
+            fields[key] = m.group(1)
+            notes.setdefault(key, []).append(m.group(2))
+    if "status" in fields and ";" in fields["status"]:
+        head, *rest = [x.strip() for x in fields["status"].rstrip(".").split(";")]
+        fields["status"] = head
+        notes.setdefault("status", []).extend(x for x in rest if x)
 
 
 def stable_uuid(key):
@@ -129,7 +198,8 @@ def parse_lot(text, lot_id, source_name, issues):
                 issues.append({"level": "error", "lotId": lot_id, "line": n,
                                "msg": f"RISS-{code}{num} hors de sa section de domaine"})
             cur = {"id": f"RISS-{code}{num}", "domain": code, "title": title.strip(), "lotId": lot_id,
-                   "rawSource": {"file": source_name, "line": n}, "rawLines": [raw.rstrip()], "fields": {}}
+                   "rawSource": {"file": source_name, "line": n}, "rawLines": [raw.rstrip()], "fields": {},
+                   "extensions": []}
             entries.append(cur)
         elif cur is not None:
             if line:
@@ -138,8 +208,11 @@ def parse_lot(text, lot_id, source_name, issues):
                 label = m.group(1).strip()
                 key = FIELDS.get(label)
                 if key is None:
-                    issues.append({"level": "warning", "lotId": lot_id, "line": n,
-                                   "msg": f"{cur['id']} : champ inconnu « {label} » (conservé dans le brut)"})
+                    keys = extension_keys(label)
+                    cur["extensions"].append({"label": label, "keys": keys or [], "text": m.group(2).strip(), "line": n})
+                    if keys is None:
+                        issues.append({"level": "warning", "lotId": lot_id, "line": n,
+                                       "msg": f"{cur['id']} : champ inconnu « {label} » (conservé dans le brut et les extensions)"})
                     continue
                 cur["fields"][key] = m.group(2).strip()
     # Si la section contient des puces identifiées, une puce sans identifiant est une note, pas un nœud.
@@ -219,8 +292,15 @@ def build(lots):
         section_notes += [{"lotId": lot_id, "source": {"file": source_name, "line": x["line"]}, "text": x["raw"]}
                           for x in notes]
         version = RE_VERSION.search(text)
+        header_version = version.group(1) if version else None
+        fv = RE_FILE_VERSION.search(source_name)
+        file_version = f"V{fv.group(1)}" if fv else None
+        if file_version and header_version and file_version != header_version:
+            issues.append({"level": "warning", "lotId": lot_id, "msg": f"{lot_id} : version du fichier {file_version} "
+                                                                     f"≠ version de l’en-tête {header_version} ; la version du fichier fait foi"})
         lot_meta.append({"lotId": lot_id, "sourceFile": source_name,
-                         "lotVersion": version.group(1) if version else None,
+                         "lotVersion": file_version or header_version,
+                         "headerVersion": header_version, "fileVersion": file_version,
                          "sourceSha256": hashlib.sha256(text.encode()).hexdigest()})
         domains += d
         entries += e
@@ -230,6 +310,11 @@ def build(lots):
     suspended = {(s["source"], s["target"]): s for s in recon.get("suspendedRelations", [])}
     collisions = recon.get("collisionCandidates", [])
 
+    lot_ids_seen = [m["lotId"] for m in lot_meta]
+    for dup in sorted({i for i in lot_ids_seen if lot_ids_seen.count(i) > 1}):
+        issues.append({"level": "error", "msg": f"{dup} chargé plusieurs fois : une seule version active par lot, "
+                                                "aucun import cumulatif des archives"})
+
     ids = [e["id"] for e in entries]
     known = set(ids)
     for dup in sorted({i for i in ids if ids.count(i) > 1}):
@@ -238,20 +323,27 @@ def build(lots):
     for d in domains:
         ref = VALIDATED_DOMAINS.get(d["code"])
         d["labelValidated"] = ref
-        if ref and ref != d["labelInLot"]:
+        if ref and d["labelInLot"] is None:
+            d["labelInLot"] = None
+        elif ref and ref != d["labelInLot"]:
             issues.append({"level": "warning", "msg": f"domaine {d['code']} ({d['lotId']}) : libellé du lot "
                                                       f"« {d['labelInLot']} » ≠ libellé validé « {ref} »"})
 
     nodes, relations = [], []
     for e in entries:
         f = e["fields"]
+        notes = {}
+        split_composite(f, notes)
         for name in REQUIRED_FIELDS:
             if name not in f:
                 issues.append({"level": "error", "msg": f"{e['id']} : champ « {name} » manquant"})
         prov = normalize_provenance(e["id"], f.get("provenance", ""), issues)
         status_raw = f.get("status", "").rstrip(".")
         epistemic, validation = ENTRY_STATUS_MAP.get(status_raw, ("INC", "DRAFT"))
-        if status_raw not in ENTRY_STATUS_MAP:
+        if status_raw not in ENTRY_STATUS_MAP and "declaredEpistemic" in f:
+            # Statut libre mais axes déclarés explicitement : les axes déclarés sont contrôlés plus bas.
+            issues.append({"level": "info", "msg": f"{e['id']} : statut brut sans correspondance, axes déclarés utilisés"})
+        elif status_raw not in ENTRY_STATUS_MAP:
             issues.append({"level": "warning", "msg": f"{e['id']} : statut brut « {status_raw} » sans "
                                                       "correspondance documentée, INC/DRAFT appliqués"})
         node = {
@@ -273,6 +365,10 @@ def build(lots):
             "aliases": [],
             "raw": {"source": e["rawSource"], "text": "\n".join(e["rawLines"])},
         }
+        if e["extensions"]:
+            node["extensions"] = e["extensions"]
+        if notes:
+            node["fieldNotes"] = notes
         check_declared_axes(node, f, issues)
         if prov["restitution"] == "REC":
             node["validationStatus"] = "DRAFT"  # L6, jamais promu
@@ -375,6 +471,8 @@ def build(lots):
         "proposals": len(proposals),
         "errors": sum(i["level"] == "error" for i in issues),
         "warnings": sum(i["level"] == "warning" for i in issues),
+        "extensions": dict(sorted(__import__("collections").Counter(
+            k for n in nodes for x in n.get("extensions", []) for k in x["keys"]).items())),
     }
     doc = {
         "schemaVersion": SCHEMA_VERSION,

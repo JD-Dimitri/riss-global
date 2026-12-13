@@ -126,6 +126,75 @@ final class CorpusImporterTest extends DatabaseTestCase
         self::assertSame(9, $report['nodesExisting']);
     }
 
+    /** @return array<string, mixed> */
+    private function nextVersion(string $hash): array
+    {
+        $data = $this->example();
+        $data['contentHash'] = $hash;
+        $data['schemaVersion'] = '0.3.0';
+        \assert(\is_array($data['lots']) && \is_array($data['nodes']));
+        foreach ($data['lots'] as $i => $lot) {
+            \assert(\is_array($lot));
+            $data['lots'][$i]['lotVersion'] = 'V0.1';
+        }
+        foreach ($data['nodes'] as $i => $node) {
+            \assert(\is_array($node));
+            $data['nodes'][$i]['title'] = 'Titre révisé '.$node['id'];
+            $data['nodes'][$i]['extensions'] = [['label' => 'Applications', 'keys' => ['applications'], 'text' => 'Extension fictive.', 'line' => 1]];
+        }
+
+        return $data;
+    }
+
+    public function testAnotherVersionOfAnAppliedLotIsRefusedWithoutExplicitReplacement(): void
+    {
+        $this->importer->import($this->example(), false, 'test');
+
+        try {
+            $this->importer->import($this->nextVersion('f1c71f0000000003'), false, 'test');
+            self::fail('Une seconde version du même lot ne doit pas être importée cumulativement.');
+        } catch (ImportException $e) {
+            self::assertStringContainsString('--replace-version', $e->getMessage());
+        }
+        $this->em->clear();
+        self::assertStringNotContainsString('révisé', $this->node('RISS-B001')?->getTitle() ?? '');
+    }
+
+    public function testReplacementUpdatesDraftNodesProtectsReviewedOnesAndDeletesNothing(): void
+    {
+        $this->importer->import($this->example(), false, 'test');
+        $c008 = $this->node('RISS-C008');
+        \assert(null !== $c008);
+        $c008->setValidationStatus(ValidationStatus::UNDER_REVIEW);
+        $this->em->flush();
+        $before = $this->em->getRepository(KnowledgeNode::class)->count([]);
+
+        $data = $this->nextVersion('f1c71f0000000004');
+        \assert(\is_array($data['nodes']));
+        // RISS-E001 disparaît de la nouvelle version : il doit être signalé, pas supprimé.
+        $data['nodes'] = array_values(array_filter($data['nodes'], static fn (mixed $n): bool => \is_array($n) && 'RISS-E001' !== $n['id']));
+        $report = $this->importer->import($data, false, 'test', true);
+        $this->em->clear();
+
+        self::assertSame('APPLIED', $report['status']);
+        self::assertSame(['from' => 'V0.0', 'to' => 'V0.1'], \is_array($report['versionReplacements']) ? $report['versionReplacements']['LOT-91'] ?? null : null);
+        self::assertSame(2, $report['nodesUpdated']);
+        self::assertSame(['RISS-C008'], $report['nodesProtected']);
+        self::assertSame(['RISS-E001'], $report['nodesAbsentFromNewVersion']);
+        self::assertSame($before, $this->em->getRepository(KnowledgeNode::class)->count([]));
+
+        $b001 = $this->node('RISS-B001');
+        self::assertNotNull($b001);
+        self::assertSame('Titre révisé RISS-B001', $b001->getTitle());
+        self::assertSame(ValidationStatus::DRAFT, $b001->getValidationStatus());
+        self::assertSame(Visibility::PRIVATE, $b001->getVisibility());
+        $raw = $b001->getProvenanceRaw();
+        self::assertArrayHasKey('previous', $raw);
+        self::assertArrayHasKey('extensions', $raw);
+        self::assertStringNotContainsString('révisé', $this->node('RISS-C008')?->getTitle() ?? 'révisé');
+        self::assertNotNull($this->node('RISS-E001'));
+    }
+
     public function testPromotedStatusesAreRefused(): void
     {
         $data = $this->example();

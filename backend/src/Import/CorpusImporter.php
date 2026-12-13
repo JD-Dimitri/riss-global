@@ -22,18 +22,23 @@ use App\Enum\Visibility;
 use Doctrine\ORM\EntityManagerInterface;
 
 /**
- * Import en base du JSON produit par le convertisseur de corpus (schéma 0.2.0, contrat docs/import/CORPUS-IMPORT-CONTRACT.md).
+ * Import en base du JSON produit par le convertisseur de corpus (schémas 0.2.0 et 0.3.0, contrat docs/import/CORPUS-IMPORT-CONTRACT.md).
  *
  * Règles :
  * - tout est importé en DRAFT et en PRIVATE (la publication est un acte éditorial séparé, L6/L9) ;
  * - aucun statut n'est promu : FE ou VALIDATED dans le fichier entraînent un refus ;
  * - idempotent : un fichier déjà appliqué (même contentHash) n'est pas rejoué, un nœud existant n'est pas modifié,
  *   une relation identique (source, cible, type) n'est pas dupliquée ;
- * - le mode à blanc exécute tout dans une transaction annulée et ne conserve que le rapport (ImportBatch DRY_RUN).
+ * - le mode à blanc exécute tout dans une transaction annulée et ne conserve que le rapport (ImportBatch DRY_RUN) ;
+ * - une seule version active par lot : une autre version d'un lot déjà appliqué est refusée, sauf remplacement
+ *   explicite. Le remplacement met à jour les entrées encore DRAFT, ajoute les nouvelles entrées et relations, ne
+ *   supprime rien (les entrées absentes de la nouvelle version sont signalées) et ne touche jamais une entrée
+ *   dont la validation a progressé.
  */
 final class CorpusImporter
 {
-    public const SCHEMA_VERSION = '0.2.0';
+    public const SCHEMA_VERSION = '0.3.0';
+    public const SUPPORTED_SCHEMAS = ['0.2.0', '0.3.0'];
 
     /** @var array<string, KnowledgeNode> */
     private array $nodes = [];
@@ -44,6 +49,9 @@ final class CorpusImporter
     /** @var array<string, true> */
     private array $relationKeys = [];
 
+    /** @var array<string, true> lots dont la version est remplacée dans l'import en cours */
+    private array $replacing = [];
+
     public function __construct(private readonly EntityManagerInterface $em)
     {
     }
@@ -53,7 +61,7 @@ final class CorpusImporter
      *
      * @return array<string, mixed> rapport
      */
-    public function import(array $data, bool $dryRun, string $actor): array
+    public function import(array $data, bool $dryRun, string $actor, bool $replaceVersion = false): array
     {
         $this->validateEnvelope($data);
         $this->nodes = [];
@@ -62,11 +70,18 @@ final class CorpusImporter
         /** @var list<array<string, mixed>> $lots */
         $lots = self::list($data, 'lots');
         $lotIds = array_map(static fn (array $l): string => self::str($l, 'lotId'), $lots);
+        $lotVersions = [];
+        foreach ($lots as $l) {
+            $lotVersions[self::str($l, 'lotId')] = \is_string($l['lotVersion'] ?? null) ? $l['lotVersion'] : null;
+        }
 
         $already = $this->em->getRepository(ImportBatch::class)->findOneBy(['contentHash' => $hash, 'mode' => 'APPLIED']);
         if (null !== $already) {
             return ['status' => 'ALREADY_APPLIED', 'contentHash' => $hash, 'batch' => $already->getId()->toRfc4122()];
         }
+
+        $replaced = $this->checkActiveVersions($lotVersions, $replaceVersion);
+        $this->replacing = array_fill_keys(array_keys($replaced), true);
 
         $report = [
             'status' => $dryRun ? 'DRY_RUN' : 'APPLIED',
@@ -81,6 +96,11 @@ final class CorpusImporter
             'relationsExisting' => 0,
             'relationsSkipped' => [],
             'warnings' => [],
+            'lotVersions' => $lotVersions,
+            'versionReplacements' => $replaced,
+            'nodesUpdated' => 0,
+            'nodesProtected' => [],
+            'nodesAbsentFromNewVersion' => [],
         ];
 
         $this->em->beginTransaction();
@@ -89,6 +109,7 @@ final class CorpusImporter
             foreach (self::list($data, 'nodes') as $entry) {
                 $this->importEntry($entry, $report);
             }
+            $this->reportAbsentEntries($data, $report);
             foreach (self::list($data, 'proposals') as $proposal) {
                 $this->importProposal($proposal, $report);
             }
@@ -124,11 +145,68 @@ final class CorpusImporter
         return $report;
     }
 
+    /**
+     * Version active de chaque lot = dernière version appliquée. Une autre version est refusée sans remplacement explicite.
+     *
+     * @param array<string, string|null> $incoming
+     *
+     * @return array<string, array{from: string|null, to: string|null}>
+     */
+    private function checkActiveVersions(array $incoming, bool $replaceVersion): array
+    {
+        $active = [];
+        $batches = $this->em->getRepository(ImportBatch::class)->findBy(['mode' => 'APPLIED'], ['createdAt' => 'ASC']);
+        foreach ($batches as $batch) {
+            $report = $batch->getReport();
+            /** @var array<string, string|null> $versions */
+            $versions = \is_array($report['lotVersions'] ?? null) ? $report['lotVersions'] : array_fill_keys($batch->getLotIds(), null);
+            foreach ($versions as $lot => $version) {
+                $active[$lot] = $version;
+            }
+        }
+        $replaced = [];
+        foreach ($incoming as $lot => $version) {
+            if (!\array_key_exists($lot, $active) || (null !== $version && $active[$lot] === $version)) {
+                continue;
+            }
+            if (!$replaceVersion) {
+                throw new ImportException(\sprintf('Fichier refusé : %s est déjà appliqué en version %s ; la version %s exige un remplacement explicite (--replace-version). Aucun import cumulatif.', $lot, $active[$lot] ?? 'inconnue', $version ?? 'inconnue'));
+            }
+            $replaced[$lot] = ['from' => $active[$lot], 'to' => $version];
+        }
+
+        return $replaced;
+    }
+
+    /**
+     * Entrées d'un lot remplacé absentes de la nouvelle version : signalées, jamais supprimées.
+     *
+     * @param array<string, mixed> $data
+     * @param array<string, mixed> $report
+     */
+    private function reportAbsentEntries(array $data, array &$report): void
+    {
+        if ([] === $this->replacing) {
+            return;
+        }
+        $incoming = [];
+        foreach (self::list($data, 'nodes') as $n) {
+            $incoming[self::str($n, 'id')] = true;
+        }
+        foreach (array_keys($this->replacing) as $lot) {
+            foreach ($this->em->getRepository(KnowledgeNode::class)->findBy(['sourceLot' => $lot]) as $node) {
+                if (NodeType::KNOWLEDGE === $node->getNodeType() && !isset($incoming[$node->getBusinessId()])) {
+                    $report['nodesAbsentFromNewVersion'][] = $node->getBusinessId();
+                }
+            }
+        }
+    }
+
     /** @param array<string, mixed> $data */
     private function validateEnvelope(array $data): void
     {
-        if ('riss.corpus.lot' !== ($data['kind'] ?? null) || self::SCHEMA_VERSION !== ($data['schemaVersion'] ?? null)) {
-            throw new ImportException('Fichier refusé : schéma attendu riss.corpus.lot '.self::SCHEMA_VERSION.'.');
+        if ('riss.corpus.lot' !== ($data['kind'] ?? null) || !\in_array($data['schemaVersion'] ?? null, self::SUPPORTED_SCHEMAS, true)) {
+            throw new ImportException('Fichier refusé : schéma attendu riss.corpus.lot '.implode(' ou ', self::SUPPORTED_SCHEMAS).'.');
         }
         if ('PRIVATE_NOT_FOR_PUBLIC_REPOSITORY' !== ($data['confidentiality'] ?? null)) {
             throw new ImportException('Fichier refusé : marqueur de confidentialité absent.');
@@ -164,14 +242,28 @@ final class CorpusImporter
     private function importEntry(array $entry, array &$report): void
     {
         $id = self::str($entry, 'id');
+        /** @var array<string, mixed> $prov */
+        $prov = \is_array($entry['provenance'] ?? null) ? $entry['provenance'] : [];
         $existing = $this->findNode($id);
         if (null !== $existing) {
             ++$report['nodesExisting'];
+            $lot = self::optional($entry, 'lotId');
+            if (null !== $lot && isset($this->replacing[$lot]) && $existing->getSourceLot() === $lot) {
+                if (ValidationStatus::DRAFT !== $existing->getValidationStatus()) {
+                    // Une entrée relue ou validée n'est jamais remplacée par une reconstruction (V2.0 §25.3).
+                    $report['nodesProtected'][] = $id;
+
+                    return;
+                }
+                $existing->setTitle(self::truncate(self::str($entry, 'title'), 500));
+                $existing->setSummary(self::optional($entry, 'workingDefinition'));
+                $existing->setInvestigations(self::optional($entry, 'investigations'));
+                $existing->setProvenanceRaw(self::provenanceRaw($entry, $prov) + ['previous' => $existing->getProvenanceRaw()]);
+                ++$report['nodesUpdated'];
+            }
 
             return;
         }
-        /** @var array<string, mixed> $prov */
-        $prov = \is_array($entry['provenance'] ?? null) ? $entry['provenance'] : [];
         $node = new KnowledgeNode(
             $id,
             NodeType::tryFrom(self::str($entry, 'nodeType')) ?? NodeType::KNOWLEDGE,
@@ -186,7 +278,7 @@ final class CorpusImporter
         $node->setSummary(self::optional($entry, 'workingDefinition'));
         $node->setInvestigations(self::optional($entry, 'investigations'));
         $node->setSourceLot(self::optional($entry, 'lotId'));
-        $node->setProvenanceRaw(['provenance' => $prov, 'statusRaw' => $entry['statusRaw'] ?? null, 'raw' => $entry['raw'] ?? null]);
+        $node->setProvenanceRaw(self::provenanceRaw($entry, $prov));
         $code = self::optional($entry, 'domain');
         if (null !== $code) {
             $domain = $this->domains[$code] ?? null;
@@ -391,6 +483,26 @@ final class CorpusImporter
         }
 
         return $node;
+    }
+
+    /**
+     * Brut conservé à l'import : provenance, statut, texte source et, depuis le schéma 0.3, extensions et notes de champs.
+     *
+     * @param array<string, mixed> $entry
+     * @param array<string, mixed> $prov
+     *
+     * @return array<string, mixed>
+     */
+    private static function provenanceRaw(array $entry, array $prov): array
+    {
+        $raw = ['provenance' => $prov, 'statusRaw' => $entry['statusRaw'] ?? null, 'raw' => $entry['raw'] ?? null];
+        foreach (['extensions', 'fieldNotes', 'declaredAxes'] as $key) {
+            if (isset($entry[$key])) {
+                $raw[$key] = $entry[$key];
+            }
+        }
+
+        return $raw;
     }
 
     private static function slug(string $id): string

@@ -8,10 +8,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "scripts" / "corpus" / "parse_lot_md.py"
-SCHEMA = ROOT / "data" / "schemas" / "corpus-lot.v0.2.schema.json"
+SCHEMA = ROOT / "data" / "schemas" / "corpus-lot.v0.3.schema.json"
+SCHEMA_V02 = ROOT / "data" / "schemas" / "corpus-lot.v0.2.schema.json"
 EXAMPLE = ROOT / "data" / "schemas" / "examples" / "corpus-lot.example.json"
 FIX = Path(__file__).resolve().parent / "fixtures"
 LOT1, LOT2, LOT3 = FIX / "LOT_FICTIF_01.md", FIX / "LOT_FICTIF_02.md", FIX / "LOT_FICTIF_03.md"
+LOT4 = FIX / "LOT_FICTIF_04_V0.4.md"
 
 LEGACY = """# LOT FICTIF
 Version V0.0 — fixture de test, données fictives.
@@ -69,8 +71,9 @@ class ConverterV2Test(unittest.TestCase):
         schema = json.loads(SCHEMA.read_text(encoding="utf-8"))
         jsonschema.Draft202012Validator.check_schema(schema)
         jsonschema.validate(self.doc, schema, cls=jsonschema.Draft202012Validator)
-        jsonschema.validate(json.loads(EXAMPLE.read_text(encoding="utf-8")), schema,
-                            cls=jsonschema.Draft202012Validator)
+        # L'exemple minimal reste au contrat v0.2, toujours accepté par l'import (rétrocompatibilité).
+        jsonschema.validate(json.loads(EXAMPLE.read_text(encoding="utf-8")),
+                            json.loads(SCHEMA_V02.read_text(encoding="utf-8")), cls=jsonschema.Draft202012Validator)
 
     def test_four_independent_axes(self):
         for n in self.doc["nodes"]:
@@ -257,6 +260,97 @@ class ExplicitAxesAndTableProposalsTest(unittest.TestCase):
         node = doc["nodes"][0]
         self.assertEqual(node["validationStatus"], "DRAFT")
         self.assertNotEqual(node["epistemicStatus"], "FE")
+
+
+class LotV04FormatsTest(unittest.TestCase):
+    """Convertisseur 2.4 : formats des lots V0.2–V0.4 (sections sans libellé, axes composites, extensions)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.code, cls.doc = convert(LOT4)
+        cls.nodes = {n["id"]: n for n in cls.doc["nodes"]}
+        cls.msgs = [i["msg"] for i in cls.doc["issues"]]
+
+    def test_no_blocking_error_and_schema_v03(self):
+        self.assertEqual(self.code, 0, self.msgs)
+        self.assertEqual(self.doc["schemaVersion"], "0.3.0")
+        self.assertEqual(self.doc["converterVersion"], "2.4.0")
+        try:
+            import jsonschema
+        except ImportError:
+            self.skipTest("jsonschema absent")
+        jsonschema.validate(self.doc, json.loads(SCHEMA.read_text(encoding="utf-8")))
+
+    def test_section_without_label(self):
+        self.assertEqual(self.nodes["RISS-AH901"]["domain"], "AH")
+        dom = next(d for d in self.doc["domains"] if d["code"] == "AH")
+        self.assertIsNone(dom["labelInLot"])
+        self.assertFalse(any("hors de sa section" in m for m in self.msgs))
+        self.assertFalse(any("domaine AH" in m and "libellé" in m for m in self.msgs))
+
+    def test_annotated_axis_keeps_annotation(self):
+        n = self.nodes["RISS-A901"]
+        self.assertEqual(n["declaredAxes"]["origin"], "ORI")
+        self.assertEqual(n["provenance"]["origin"], "ORI")
+        self.assertIn("attribution de travail issue de V0.1", n["fieldNotes"]["declaredOrigin"])
+
+    def test_composite_origin_line(self):
+        n = self.nodes["RISS-A902"]
+        self.assertEqual(n["declaredAxes"], {"origin": "IA", "restitution": "REC",
+                                             "validationStatus": "DRAFT", "epistemicStatus": "INV"})
+
+    def test_composite_provenance_with_note(self):
+        n = self.nodes["RISS-AH901"]
+        self.assertEqual(n["provenance"]["origin"], "IA")
+        self.assertEqual(n["provenance"]["restitution"], "REC")
+        self.assertEqual(n["declaredAxes"]["epistemicStatus"], "INV")
+        self.assertIn("Orientation fondatrice ORI distincte de cet intitulé fictif", n["fieldNotes"]["provenance"])
+        # La note ne change pas l'origine : aucune inférence ORI.
+        self.assertNotEqual(n["provenance"]["origin"], "ORI")
+        self.assertEqual(n["validationStatus"], "DRAFT")
+        self.assertEqual(n["visibility"], "PRIVATE")
+
+    def test_composite_status_kept_as_note(self):
+        n = self.nodes["RISS-AH902"]
+        self.assertEqual(n["statusRaw"], "inventorié, à documenter et à relire")
+        self.assertEqual(n["fieldNotes"]["status"], ["RELATED_TO/HYP/CANDIDATE, non causal"])
+        self.assertEqual(n["epistemicStatus"], "INV")
+
+    def test_free_status_uses_declared_axes_without_promotion(self):
+        n = self.nodes["RISS-AH901"]
+        self.assertEqual(n["epistemicStatus"], "INV")
+        self.assertFalse(any("RISS-AH901 : statut brut" in m and "INC/DRAFT" in m for m in self.msgs))
+
+    def test_extensions_kept_verbatim_with_keys(self):
+        ext = {e["label"]: e for e in self.nodes["RISS-A901"]["extensions"]}
+        self.assertEqual(ext["HISTORY"]["keys"], ["HISTORY"])
+        self.assertEqual(ext["PNRE / RPNR"]["keys"], ["PNRE", "RPNR"])
+        self.assertEqual(ext["TCC / sources à consulter"]["keys"], ["TCC", "SOURCES"])
+        self.assertEqual(ext["PNRE / RPNR"]["text"], "candidat fictif, aucun seuil.")
+        a902 = {e["label"]: e for e in self.nodes["RISS-A902"]["extensions"]}
+        self.assertEqual(a902["CONVERGENCE / divergence"]["keys"], ["CONVERGENCE_DIVERGENT"])
+        self.assertEqual(a902["Champ fictif non catalogué"]["keys"], [])
+        self.assertTrue(any("champ inconnu « Champ fictif non catalogué »" in m for m in self.msgs))
+        self.assertEqual(self.doc["stats"]["extensions"]["PRUC"], 1)
+        self.assertIn("HISTORY : Texte d’extension fictif.", self.nodes["RISS-A901"]["raw"]["text"])
+
+    def test_file_version_prevails_over_header(self):
+        lot = self.doc["lots"][0]
+        self.assertEqual((lot["lotVersion"], lot["fileVersion"], lot["headerVersion"]), ("V0.4", "V0.4", "V0.2"))
+        self.assertTrue(any("version du fichier V0.4 ≠ version de l’en-tête V0.2" in m for m in self.msgs))
+
+    def test_same_lot_twice_is_refused(self):
+        with tempfile.TemporaryDirectory() as d:
+            copy = Path(d, "LOT_FICTIF_04_V0.3.md")
+            copy.write_text(LOT4.read_text(encoding="utf-8"), encoding="utf-8")
+            code, doc = convert(LOT4, copy)
+        self.assertEqual(code, 1)
+        self.assertTrue(any("une seule version active par lot" in i["msg"] for i in doc["issues"]))
+
+    def test_older_formats_still_valid_against_v02_contract_fields(self):
+        code, doc = convert(LOT1, LOT2, LOT3)
+        self.assertEqual(code, 0)
+        self.assertTrue(all("extensions" not in n for n in doc["nodes"]))
 
 
 class NoPrivateCorpusLeakTest(unittest.TestCase):

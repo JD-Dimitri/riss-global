@@ -163,6 +163,15 @@ class KnowledgeNode
         return $this->title;
     }
 
+    public function setTitle(string $title): void
+    {
+        if ('' === trim($title)) {
+            throw new \DomainException('Le titre d\'un nœud ne peut pas être vide.');
+        }
+        $this->title = $title;
+        $this->touch();
+    }
+
     /** Renommage : l'ancien slug devient un alias pour que les liens restent stables. */
     public function rename(string $title, string $newSlug): void
     {

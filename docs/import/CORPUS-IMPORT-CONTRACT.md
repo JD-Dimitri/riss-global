@@ -1,4 +1,4 @@
-# Contrat d'import du corpus — v0.2 (convertisseur 2.3)
+# Contrat d'import du corpus — v0.3 (convertisseur 2.4)
 
 Destinataire : chantier scientifique (rédaction des lots) et chantier technique (import F8).
 Références : prompt V1.3 §15, §22, §23 ; décisions Q05 et L1–L9.
@@ -83,17 +83,30 @@ Chaque puce de la section « Propositions fondatrices » devient un nœud `propo
 Commande : `php bin/console riss:corpus:import <fichier.json>` (à blanc par défaut), puis `--apply` pour écrire. `-v` liste les avertissements et les relations écartées.
 
 - Le fichier reste hors du dépôt : on passe son chemin, il n'est jamais copié dans le projet.
-- Refus du fichier si le schéma n'est pas `riss.corpus.lot` 0.2.0, si le marqueur de confidentialité manque, si `contentHash` est invalide, ou si un élément est en statut non DRAFT ou en FE (aucune promotion à l'import).
+- Refus du fichier si le schéma n'est pas `riss.corpus.lot` 0.2.0 ou 0.3.0, si le marqueur de confidentialité manque, si `contentHash` est invalide, ou si un élément est en statut non DRAFT ou en FE (aucune promotion à l'import).
 - Tous les nœuds importés sont `DRAFT` et `PRIVATE` : l'API publique ne les montre pas. La publication est un acte éditorial séparé.
 - Les quatre axes sont repris tels quels ; la provenance brute, le statut brut et le texte source sont conservés dans `provenance_raw` (non exposé par l'API).
 - Les propositions (PL) et les pistes (INV) deviennent des nœuds `proposition` ou `investigation` ; leurs rattachements deviennent des relations `RELATED_TO` en hypothèse, jamais causales.
 - Les alias de collision (L5) sont créés sans fusion ; les relations suspendues (L7) gardent leur décision et leur raison.
 - Les relations vers un domaine sont stockées dirigées (contrainte du modèle) ; leur direction d'origine reste UNSPECIFIED dans le fichier source.
 - Idempotence : un fichier déjà appliqué (même `contentHash`) n'est pas rejoué ; un nœud existant n'est pas modifié ; une relation identique (source, cible, type) n'est pas dupliquée.
+- Une seule version active par lot (référentiel V2.0) : la version active d'un lot est celle du dernier import appliqué. Un fichier qui porte une autre version d'un lot déjà appliqué est refusé, sauf option explicite `--replace-version`. Aucune archive n'est importée cumulativement.
+- Avec `--replace-version` : les nœuds encore `DRAFT` du lot sont mis à jour (titre, définition, pistes, provenance brute, l'ancienne provenance étant gardée sous `previous`) ; les nœuds relus ou validés (non DRAFT) sont protégés et listés ; les identifiants absents de la nouvelle version sont signalés, jamais supprimés. Le rapport donne `versionReplacements`, `nodesUpdated`, `nodesProtected` et `nodesAbsentFromNewVersion`. À lancer d'abord à blanc.
 - Le mode à blanc exécute l'import dans une transaction annulée ; seul le rapport est conservé (`import_batch`, mode DRY_RUN). Chaque import appliqué est journalisé (`audit_log`).
 
 Vérification locale (13/12/2026) sur les lots 01 à 05 (fichier privé) : 323 nœuds, 20 propositions ou pistes, 1 alias, 1 069 relations (dont 1 suspendue), 0 relation écartée ; second passage refusé comme déjà appliqué ; l'API publique est restée limitée au jeu de démonstration.
 
-## 10. Évolutions prévues
+## 10. Schéma 0.3.0 (convertisseur 2.4, lots V0.2 à V0.4)
+
+Fichier : `data/schemas/corpus-lot.v0.3.schema.json`. Rétrocompatible avec les fichiers 0.2.0, que l'import accepte toujours.
+
+- `lots[].lotVersion` : la version du nom de fichier prime sur celle de l'en-tête ; les deux sont gardées (`fileVersion`, `headerVersion`) et un écart produit un avertissement.
+- `lots[].labelInLot` peut être nul (en-tête de domaine sans libellé).
+- `nodes[].extensions` : champs d'extension des lots V0.2+ (`label`, `keys` canoniques, `text`, `line`), conservés tels quels dans `provenance_raw`.
+- `nodes[].fieldNotes` : notes jointes aux axes composites (« épistémique INV. note », axes annotés `X (note)`, notes de statut après `;`).
+- Un même `lotId` présent deux fois dans un même lot de fichiers est une erreur : une seule version active par lot.
+- Fixture fictive : `tests/corpus/fixtures/LOT_FICTIF_04_V0.4.md` (LOT 94).
+
+## 11. Évolutions prévues
 
 Le format v0.2 couvre `nodes`, `proposals` et `relations`. En F2 et F8, il sera étendu aux autres clés du prompt §15 (articles, claims, sources, evidence, principles, methodologies) sans casser la compatibilité.

@@ -72,9 +72,9 @@ Principes transversaux, valables pour tous les MVP :
 | F10 | Performance, accessibilité | F5 | Partiel | CA38, CA40 | axe-core local | 411021f | M1-06 |
 | F11 | Passation, documentation | — | Fait, maintenu | CA41–42 | — | 9a59a90 | — |
 | PROD | Configuration de production préparée | F1 | Fait, non déployée | — | Job CI « Production » | 4d7678f | Hébergement à choisir |
-| M1-01 | Convertisseur v2.4 : formats des lots V0.2–V0.4 | F8 | En cours | Lots actifs convertis sans erreur de format | test_parse_lot_md | — | — |
-| M1-02 | Schéma JSON V0.3 : `extensions`, `lotVersion` | M1-01 | En cours | Validation du schéma | test_parse_lot_md | — | — |
-| M1-03 | Import par version de lot : une version active, remplacement transactionnel avec aperçu | M1-02 | À faire | Pas d'import cumulatif | CorpusImporterTest | — | — |
+| M1-01 | Convertisseur v2.4 : formats des lots V0.2–V0.4 | F8 | Fait | Lots actifs convertis sans erreur de format | test_parse_lot_md | — | — |
+| M1-02 | Schéma JSON V0.3 : `extensions`, `lotVersion` | M1-01 | Fait | Validation du schéma | test_parse_lot_md | — | — |
+| M1-03 | Import par version de lot : une version active, remplacement transactionnel avec aperçu | M1-02 | Fait | Pas d'import cumulatif | CorpusImporterTest | — | — |
 | M1-04 | Export JSON du corpus et du graphe | F8 | À faire | CA29 | Test d'intégration | — | — |
 | M1-05 | Création de relation (API éditeur et interface) | F4 | À faire | CA09 | EditorApiTest | — | — |
 | M1-06 | Benchmarks synthétiques 100 à 10 000 nœuds | F5 | À faire | CA40 | Script de mesure | — | — |
