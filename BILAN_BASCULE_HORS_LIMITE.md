@@ -1,6 +1,6 @@
 # BILAN_BASCULE_HORS_LIMITE — RISS GLOBAL
 
-Mise à jour : 13/12/2026 (Europe/Paris). Référence : prompt V1.3. Ce document permet à un autre assistant de reprendre sans l'historique des conversations.
+Mise à jour : 13/12/2026 (Europe/Paris). Référence : PROMPT GLOBAL V2.0 (privé, hors dépôt) ; écarts dans `docs/30-AUDIT-IMPACT-V2.0.md`. Ce document permet à un autre assistant de reprendre sans l'historique des conversations.
 
 ## Synthèse
 
@@ -14,8 +14,8 @@ Mise à jour : 13/12/2026 (Europe/Paris). Référence : prompt V1.3. Ce document
 | Environnement de l'assistant | Conteneur cloud : PHP 8.6 (conda-forge) et PostgreSQL 16 temporaires pour les tests locaux ; la CI fait foi (PHP 8.4, PostgreSQL 17, Docker) |
 | Déploiement | aucun ; aucune migration de production |
 | Blocages | aucun |
-| Décisions attendues | Q12 à Q18 (`docs/14-OPEN-QUESTIONS.md`), dont Q18 : circuit de publication |
-| Prochaine action concrète | Décisions Q17 (libellés I, N, O) et Q18 (publication) ; puis choix d'un hébergement par le fondateur (HTTPS, sauvegardes, domaine) avant tout déploiement |
+| Décisions attendues | Q12 à Q24 (`docs/14-OPEN-QUESTIONS.md`), dont Q17/Q17-bis (libellés), Q18 (publication et rôles), Q19 (convertisseur v2.4), Q20 (dates), Q23 (17 fichiers non reçus) |
+| Prochaine action concrète | Sur accord Q19 : convertisseur v2.4 et schéma V0.3 rétrocompatibles (fixtures fictives), puis export JSON (CA29). Hébergement à choisir par le fondateur avant tout déploiement |
 
 ## Fonctionnalités réalisées (implémentées, testées, synchronisées ; non déployées)
 
@@ -52,7 +52,9 @@ Tous les commits de F2 à F11 ont une CI verte, sauf `675565f` (échec de mise e
 
 ## Corpus
 
-Lots 01 à 05 V0.1 (323 entrées) convertis hors dépôt public, dans le dossier projet `riss-global-corpus/` (`lots-01-05.v0.2.json`, rapport `LOTS-01-05-MIGRATION-REPORT.md`) : 0 erreur, 3 avertissements (libellés I, N, O : Q17). Prochain lot attendu : P à S. Le corpus n'entre jamais dans le dépôt, les logs CI ni les artefacts (L9).
+Passation du 13/12/2026 (PROMPT V2.0) : 11 lots actifs (01–06 V0.4, 07–08 V0.3, 09 V0.2, 10–11 V0.1), 1 050 entrées et 1 050 identifiants uniques, INBOX (50 entrées), registres d'arbitrage (18 groupes, 183 paires). Copie privée vérifiée par SHA256 dans le dossier projet `riss-global-corpus/passation-20261213/` (46 fichiers sur 63 reçus). Aperçu du convertisseur 2.3 : 642 erreurs de format, aucune liée au contenu (voir l'audit §2). Rien n'est importé en base. Les archives ne sont jamais importées cumulativement.
+
+Historique : Lots 01 à 05 V0.1 (323 entrées) convertis hors dépôt public, dans le dossier projet `riss-global-corpus/` (`lots-01-05.v0.2.json`, rapport `LOTS-01-05-MIGRATION-REPORT.md`) : 0 erreur, 3 avertissements (libellés I, N, O : Q17). Prochain lot attendu : P à S. Le corpus n'entre jamais dans le dépôt, les logs CI ni les artefacts (L9).
 
 ## Reprise en local
 
@@ -65,6 +67,10 @@ Sans Docker (conteneur d'assistant) : PHP 8.4 ou plus et PostgreSQL ; Composer p
 
 ## Travaux restants
 
+- Convertisseur v2.4 et schéma V0.3 pour les lots V0.2–V0.4 (Q19), import par version de lot.
+- Export JSON (CA29) et document éditorial pilote (CA34).
+- Tests de bout en bout Playwright en CI.
+- Documentation V2.0 manquante (04-ONTOLOGY, 12-ROADMAP, 15-HANDOVER, 16-CORPUS-PROVENANCE, 26-CORPUS-COVERAGE, SECURITY.md, CHANGELOG.md).
 - Circuit de publication (Q18) : relecture obligatoire avant mise en ligne d'une révision, et droit de publier.
 - Production : choix d'un hébergement, HTTPS, sauvegardes de la base, création du premier compte administrateur (relève d'un déploiement, non autorisé à ce stade). La configuration est prête et testée en CI.
 - F5 : onglets Événements, Sources, Investigations (aucune donnée de ce type dans le modèle pour l'instant). Fait : onglets Filtres, Domaines, Types ; couleur et regroupement par domaine ; panneaux repliables sur mobile.
@@ -90,4 +96,4 @@ Sans Docker (conteneur d'assistant) : PHP 8.4 ou plus et PostgreSQL ; Composer p
 
 ## JPGLOB (jauge globale)
 
-Environ 84 % du MVP01 : tout le périmètre fonctionnel est implémenté et testé, la configuration de production est prête et contrôlée en CI (non déployée) ; restent les décisions Q12 à Q18, l'hébergement et les finitions listées ci-dessus. Le projet global (MVP02 et suivants : EARTH, SOLAR, GALAXY, TIME, EDITIONS, COGNITION) n'est pas commencé.
+Environ 80 % du MVP01, réévalué selon les critères V2.0 §18 : export (CA29), document éditorial pilote (CA34), tests Playwright en CI et adaptation du convertisseur aux lots V0.2–V0.4 manquent encore. Le reste du périmètre fonctionnel est implémenté et testé ; la production est préparée et contrôlée en CI, non déployée. Le projet global (MVP02 et suivants : EARTH, SOLAR, GALAXY, TIME, EDITIONS, COGNITION) n'est pas commencé.

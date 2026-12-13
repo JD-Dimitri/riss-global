@@ -1,11 +1,12 @@
 # AGENTS.md — Règles pour tout assistant travaillant sur RISS GLOBAL
 
-Statut : adopté (13/12/2026), aligné sur le prompt V1.3 (Q01–Q08, L1–L9).
+Statut : adopté (13/12/2026), aligné sur le PROMPT GLOBAL V2.0 (Q01–Q08, L1–L9 et familles HIST, RKC, SRC, CONV, PRUC, INB-DEC, ONT-DEC).
 
 ## Sources de vérité
 
 1. GitHub `JD-Dimitri/riss-global` pour le code synchronisé.
-2. `RISS_GLOBAL_PROMPT_V1.3.md` (13/12/2026) pour les exigences et la planification ; l'atlas visuel pour la direction graphique uniquement (Q02).
+2. `RISS_GLOBAL_PROMPT_V2.0.md` (13/12/2026, document privé hors dépôt) pour les exigences et la planification ; il remplace V1.1 à V1.9. L'atlas visuel sert pour la direction graphique uniquement (Q02).
+5. `docs/30-AUDIT-IMPACT-V2.0.md` pour les écarts entre V2.0 et l'existant.
 3. `BILAN_BASCULE_HORS_LIMITE.md` pour l'état de reprise.
 4. `docs/13-DECISIONS.md` pour les décisions validées.
 
@@ -29,6 +30,15 @@ Vérifier remote, branche, `git status`, `git fetch`, divergences, ce fichier, l
 ## Interdits sans accord explicite
 
 Fusion dans `main`, déploiement ou migration en production, suppression de données, branches ou dépôts, force push, réécriture d'historique, modification des secrets, achat ou service payant, choix de licence.
+
+## Coordination multi-agents
+
+- ChatGPT : recherche scientifique, corpus, ontologie, investigation, bibliographie (commits via D011-BIS).
+- Claude : architecture logicielle, développement, intégration, tests, documentation technique (commits D011).
+- Fondateur : directions scientifique, fonctionnelle et éditoriale ; arbitrages et validations.
+- Toujours `git fetch` et rebase sur la branche distante avant de pousser ; ne jamais écraser le travail d'un autre agent.
+- Les modules HISTORY, TIME, KNOWLEDGE CITY, SOURCES, CONVERGENCE, CONTRIBUTIONS, INBOX, ACCIDENTOLOGY, PREVENTION et ONTOLOGY ne sont pas implémentés au MVP01 sans accord ; seuls des points d'extension additifs sont admis.
+- Une seule version active par lot : les archives ne sont jamais importées cumulativement.
 
 ## Contenu
 

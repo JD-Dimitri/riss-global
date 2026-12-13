@@ -1,6 +1,20 @@
 # 13 — Décisions
 
-Source de référence : prompt V1.3 (13/12/2026), §21 et §23. Les décisions V1.3 priment sur les mentions antérieures contradictoires.
+Source de référence : PROMPT GLOBAL V2.0 (13/12/2026), qui remplace V1.1 à V1.9 et reprend Q01–Q08 et L1–L9. Les décisions V2.0 priment sur les mentions antérieures contradictoires.
+
+## Familles de décisions intégrées par V2.0 (validées fonctionnellement le 13/12/2026)
+
+Validation fonctionnelle par le fondateur, non validation scientifique des instruments. Aucune ne modifie le MVP01 : elles relèvent des MVP suivants (voir `30-AUDIT-IMPACT-V2.0.md`).
+
+| Famille | Module | Portée logicielle au MVP01 |
+|---|---|---|
+| HIST-01–12 | RISS HISTORY dans RISS TIME (PNRE, RPNR, PRIH, DRS) | Contrats temporels documentés ; points d'extension additifs seulement |
+| RKC-01–10 | RISS KNOWLEDGE CITY | Aucune ; MVP03 |
+| SRC-01–12 | RISS SOURCES, RESR | Aucune ; MVP03/04 |
+| CONV-01–14 | RISS CONVERGENCE, MCE, RRS | Aucune ; MVP03/04 |
+| PRUC-01–15 | PRUC, RISS CONTRIBUTIONS, RUC, GCS | Aucune |
+| INB-DEC-01–16 | RISS INBOX, ACCIDENTOLOGY, PREVENTION | Aucune |
+| ONT-DEC-01–14 | RISS ONTOLOGY (référence historique distincte de la connaissance canonique, arbitrages, relations typées) | Aucune sans accord ; aucune fusion d'identifiants |
 
 ## Décisions de projet
 

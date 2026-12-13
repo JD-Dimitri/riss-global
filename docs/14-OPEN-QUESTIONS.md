@@ -20,4 +20,11 @@
 | Q15 | Oxlint au lieu d'ESLint (D008) | Outillage | Accepter tant que typescript-eslint ne prend pas en charge TypeScript 7 |
 | Q16 | Rattachement des 11 propositions fondatrices des lots 01–02 aux connaissances concernées | Import F8 | Liens manuels par le chantier scientifique |
 | Q17 | Libellés de domaine des lots qui diffèrent du prompt V1.3 : I « Système financier et transactions », N « Aviation », O « Activités spatiales » ? | Import des lots 03 et 05 | Décision du fondateur, comme L1 et L2 |
+| Q17-bis | Les lots V0.2–V0.4 portent aussi des libellés différents pour Q, S, W, AD, AE et AF. Même règle que Q17 ? | Import des lots | Libellés validés du §5 conservés, libellés des lots en alias |
 | Q18 | Circuit de publication : aujourd'hui, une nouvelle révision d'un article déjà PUBLIC est visible immédiatement ; aucun article n'est rendu public depuis l'éditeur. Faut-il une relecture obligatoire (brouillon de révision, validation par ROLE_REVIEWER) avant mise en ligne, et qui peut publier ? | Mise en ligne de contenus réels (F4, F9) | Révision publiée seulement après relecture ; publication réservée à ROLE_ADMIN |
+| Q19 | Adapter le convertisseur (v2.4) et le schéma (V0.3) aux formats des lots V0.2–V0.4, sans import réel ? | Import des 1 050 entrées | Oui, ajout seul et rétrocompatible |
+| Q20 | Ajouter dès le MVP01 des champs de date bruts, de précision et d'intervalle (migration additive) ? | TIME/HISTORY au MVP03 | Oui, en ajout seul |
+| Q21 | Importer les 1 050 entrées en base locale privée (DRAFT, PRIVATE) pour mesurer le graphe réel ? | Benchmarks §14 | Oui en local seulement |
+| Q22 | Un seul catalogue de relations (§8 et ONTOLOGY §30.2) ou deux espaces de noms ? | Relations ontologiques | Un seul catalogue, nouveaux types au statut candidat |
+| Q23 | Transmission des 17 fichiers du manifeste non reçus (registre maître, décisions ONTOLOGY, audits, B05–B07, RESR, V1.4–V1.9) | Travail ONTOLOGY | À transmettre |
+| Q24 | En-têtes de version des lots différents du nom de fichier | Traçabilité des imports | Harmonisation par le chantier scientifique |
