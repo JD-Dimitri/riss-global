@@ -1,7 +1,7 @@
 {
   "schemaVersion": "0.2.0",
   "kind": "riss.corpus.lot",
-  "converterVersion": "2.0.0",
+  "converterVersion": "2.1.0",
   "confidentiality": "PRIVATE_NOT_FOR_PUBLIC_REPOSITORY",
   "scientificValidation": "NONE",
   "lots": [
@@ -197,7 +197,7 @@
   "proposals": [
     {
       "id": "RISS-PROP-LOT-91-001",
-      "uuid": "a7a4ea77-8f5b-589c-bfe2-40c802a44be1",
+      "uuid": "1f485cf9-b2f9-529c-9142-29118d322677",
       "nodeType": "proposition",
       "lotId": "LOT-91",
       "text": "Proposition fictive numéro un, à auditer.",
@@ -221,6 +221,7 @@
         "LEGAL"
       ],
       "relatedEntries": [],
+      "relatedDomains": [],
       "relatedEntriesStatus": "TO_LINK_MANUALLY",
       "raw": {
         "source": {
@@ -232,7 +233,7 @@
     },
     {
       "id": "RISS-PROP-LOT-91-002",
-      "uuid": "455836b9-e264-547c-9ebe-f4740b63de4c",
+      "uuid": "98f2629b-c5a1-56c1-bd72-984adae28a48",
       "nodeType": "proposition",
       "lotId": "LOT-91",
       "text": "Proposition fictive numéro deux, à auditer.",
@@ -256,6 +257,7 @@
         "LEGAL"
       ],
       "relatedEntries": [],
+      "relatedDomains": [],
       "relatedEntriesStatus": "TO_LINK_MANUALLY",
       "raw": {
         "source": {
@@ -495,8 +497,8 @@
     },
     {
       "level": "info",
-      "msg": "2 proposition(s) fondatrice(s) : liens vers les connaissances à établir manuellement"
+      "msg": "2 proposition(s) fondatrice(s), dont 2 sans rattachement : liens à établir manuellement"
     }
   ],
-  "contentHash": "44badbcb286c611f"
+  "contentHash": "8872189b71a86085"
 }

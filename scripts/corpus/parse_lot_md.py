@@ -19,7 +19,7 @@ import uuid
 from pathlib import Path
 
 SCHEMA_VERSION = "0.2.0"
-CONVERTER_VERSION = "2.0.0"
+CONVERTER_VERSION = "2.1.0"
 UUID_NAMESPACE = uuid.UUID("6f1c3a52-6a0b-5d55-9c0e-52495353474c")  # fixe : UUID déterministes
 RECONCILIATION_FILE = Path(__file__).resolve().parents[2] / "data" / "schemas" / "corpus-reconciliation.v1.json"
 
@@ -68,7 +68,14 @@ FIELDS = {
     "Provenance": "provenance", "Définition de travail": "workingDefinition",
     "Investigations": "investigations", "Relations candidates": "candidateRelations",
     "Statut": "status",
+    # Axes explicites (lots à partir du LOT 03) : contrôlés contre la provenance, jamais promus.
+    "Origine": "declaredOrigin", "Restitution": "declaredRestitution",
+    "Validation": "declaredValidation", "Statut épistémique": "declaredEpistemic",
 }
+VALIDATION_VALUES = {"DRAFT", "PROPOSED", "UNDER_REVIEW", "VALIDATED", "REJECTED", "ARCHIVED"}
+EPISTEMIC_VALUES = {"FE", "FR", "HYP", "CTR", "INV", "PL", "INC", "REF"}
+RE_PROPOSAL_ROW = re.compile(r"^\|\s*(PL-[A-Z0-9-]+)\s*\|(.+)\|$")
+RE_SECTION_RESTITUTION = re.compile(r"restitution (HIST|REC|NEW)")
 REQUIRED_FIELDS = ("provenance", "workingDefinition", "candidateRelations", "status")
 
 
@@ -88,6 +95,7 @@ def load_reconciliation(path=RECONCILIATION_FILE):
 
 def parse_lot(text, lot_id, source_name, issues):
     domains, entries, proposals = [], [], []
+    proposals_restitution = ["UNKNOWN"]
     cur_dom = cur = None
     in_proposals = False
     for n, raw in enumerate(text.splitlines(), 1):
@@ -100,7 +108,14 @@ def parse_lot(text, lot_id, source_name, issues):
         elif line.startswith("## ") or line.startswith("# "):
             cur_dom, cur, in_proposals = None, None, False
         elif in_proposals and line.startswith("- "):
-            proposals.append({"text": line[2:].strip(), "line": n})
+            proposals.append({"text": line[2:].strip(), "line": n, "raw": raw.rstrip()})
+        elif in_proposals and (m := RE_PROPOSAL_ROW.match(line)):
+            cells = [c.strip() for c in m.group(2).split("|")]
+            proposals.append({"workingId": m.group(1), "text": cells[0], "line": n, "raw": raw.rstrip(),
+                              "candidates": [c.strip() for c in (cells[1] if len(cells) > 1 else "").split(",") if c.strip()],
+                              "audit": cells[2] if len(cells) > 2 else ""})
+        elif in_proposals and (m := RE_SECTION_RESTITUTION.search(line)):
+            proposals_restitution[0] = m.group(1)
         elif m := RE_ENTRY.match(line):
             code, num, title = m.groups()
             if code != cur_dom:
@@ -120,7 +135,42 @@ def parse_lot(text, lot_id, source_name, issues):
                                    "msg": f"{cur['id']} : champ inconnu « {label} » (conservé dans le brut)"})
                     continue
                 cur["fields"][key] = m.group(2).strip()
+    for p in proposals:
+        p["restitution"] = proposals_restitution[0]
     return domains, entries, proposals
+
+
+def check_declared_axes(node, fields, issues):
+    """Compare les axes déclarés aux axes dérivés ; aucune promotion n'est acceptée."""
+    eid, prov = node["id"], node["provenance"]
+    declared = {}
+    for key, axis, derived in (("declaredOrigin", "origin", prov["origin"]),
+                               ("declaredRestitution", "restitution", prov["restitution"])):
+        if key in fields:
+            value = fields[key].rstrip(".").strip()
+            declared[axis] = value
+            normalized = ORIGIN_CODES.get(value, value) if axis == "origin" else value
+            if normalized != derived:
+                issues.append({"level": "error", "msg": f"{eid} : {axis} déclaré {value} ≠ {derived} déduit de la provenance"})
+    if "declaredValidation" in fields:
+        value = fields["declaredValidation"].rstrip(".").strip()
+        declared["validationStatus"] = value
+        if value not in VALIDATION_VALUES:
+            issues.append({"level": "error", "msg": f"{eid} : validation déclarée inconnue {value}"})
+        elif value != "DRAFT":
+            issues.append({"level": "error", "msg": f"{eid} : validation déclarée {value} refusée, la conversion produit DRAFT uniquement"})
+    if "declaredEpistemic" in fields:
+        value = fields["declaredEpistemic"].rstrip(".").strip()
+        declared["epistemicStatus"] = value
+        if value not in EPISTEMIC_VALUES:
+            issues.append({"level": "error", "msg": f"{eid} : statut épistémique déclaré inconnu {value}"})
+        elif value == "FE":
+            issues.append({"level": "error", "msg": f"{eid} : FE ne peut pas être déclaré dans un lot de travail"})
+        elif value != node["epistemicStatus"]:
+            issues.append({"level": "warning", "msg": f"{eid} : statut épistémique déclaré {value} ≠ {node['epistemicStatus']} déduit, valeur déclarée retenue"})
+            node["epistemicStatus"] = value
+    if declared:
+        node["declaredAxes"] = declared
 
 
 def normalize_provenance(entry_id, raw, issues):
@@ -205,6 +255,7 @@ def build(lots):
             "aliases": [],
             "raw": {"source": e["rawSource"], "text": "\n".join(e["rawLines"])},
         }
+        check_declared_axes(node, f, issues)
         if prov["restitution"] == "REC":
             node["validationStatus"] = "DRAFT"  # L6, jamais promu
         nodes.append(node)
@@ -254,22 +305,42 @@ def build(lots):
         issues.append({"level": "info", "msg": f"collision candidate {' / '.join(c['ids'])} : aucune fusion ({c['decision']})"})
 
     proposals = []
-    for k, (lot_id, source_name, p) in enumerate(proposals_raw, 1):
-        pid = f"RISS-PROP-{lot_id}-{k:03d}"
-        proposals.append({
-            "id": pid, "uuid": stable_uuid(pid), "nodeType": "proposition", "lotId": lot_id,
+    counters = {}
+    for lot_id, source_name, p in proposals_raw:
+        counters[lot_id] = counters.get(lot_id, 0) + 1
+        pid = p.get("workingId") or f"RISS-PROP-{lot_id}-{counters[lot_id]:03d}"
+        related, related_domains = [], []
+        for c in p.get("candidates", []):
+            if re.fullmatch(r"[A-Z]{1,2}\d{3}", c):
+                related.append(f"RISS-{c}")
+                if f"RISS-{c}" not in known:
+                    issues.append({"level": "warning", "msg": f"{pid} → {c} : entrée absente des lots chargés, rattachement en attente"})
+            elif c in VALIDATED_DOMAINS or c in PROPOSED_DOMAINS:
+                related_domains.append(c)
+            else:
+                issues.append({"level": "error", "msg": f"{pid} → {c} : rattachement non reconnu"})
+        prop = {
+            "id": pid, "uuid": stable_uuid(f"proposal:{lot_id}:{pid}"), "nodeType": "proposition", "lotId": lot_id,
             "text": p["text"], "formulation": "PARAPHRASE",
             "provenance": {"raw": "section « Propositions fondatrices »", "rawCodes": [], "origin": "ORI",
-                           "originAliasesApplied": [], "restitution": "UNKNOWN", "decisionTrace": []},
+                           "originAliasesApplied": [], "restitution": p["restitution"], "decisionTrace": []},
             "epistemicStatus": "PL", "validationStatus": "DRAFT", "visibility": "PRIVATE",
             "publicLinkAllowed": False, "qrAllowed": False,
             "requiredReviews": ["SCIENTIFIC", "ETHICAL", "LEGAL"],
-            "relatedEntries": [], "relatedEntriesStatus": "TO_LINK_MANUALLY",
-            "raw": {"source": {"file": source_name, "line": p["line"]}, "text": "- " + p["text"]},
-        })
+            "relatedEntries": related, "relatedDomains": related_domains,
+            "relatedEntriesStatus": "CANDIDATE" if related or related_domains else "TO_LINK_MANUALLY",
+            "raw": {"source": {"file": source_name, "line": p["line"]}, "text": p["raw"]},
+        }
+        if p.get("audit"):
+            prop["auditFocus"] = p["audit"]
+        proposals.append(prop)
+    pids = [p["id"] for p in proposals]
+    for dup in sorted({i for i in pids if pids.count(i) > 1}):
+        issues.append({"level": "error", "msg": f"identifiant de proposition dupliqué {dup}"})
     if proposals:
-        issues.append({"level": "info", "msg": f"{len(proposals)} proposition(s) fondatrice(s) : liens vers les "
-                                               "connaissances à établir manuellement"})
+        manual = sum(p["relatedEntriesStatus"] == "TO_LINK_MANUALLY" for p in proposals)
+        issues.append({"level": "info", "msg": f"{len(proposals)} proposition(s) fondatrice(s), dont {manual} "
+                                               "sans rattachement : liens à établir manuellement"})
 
     stats = {
         "lots": len(lot_meta),

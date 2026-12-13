@@ -11,7 +11,7 @@ SCRIPT = ROOT / "scripts" / "corpus" / "parse_lot_md.py"
 SCHEMA = ROOT / "data" / "schemas" / "corpus-lot.v0.2.schema.json"
 EXAMPLE = ROOT / "data" / "schemas" / "examples" / "corpus-lot.example.json"
 FIX = Path(__file__).resolve().parent / "fixtures"
-LOT1, LOT2 = FIX / "LOT_FICTIF_01.md", FIX / "LOT_FICTIF_02.md"
+LOT1, LOT2, LOT3 = FIX / "LOT_FICTIF_01.md", FIX / "LOT_FICTIF_02.md", FIX / "LOT_FICTIF_03.md"
 
 LEGACY = """# LOT FICTIF
 Version V0.0 — fixture de test, données fictives.
@@ -166,6 +166,76 @@ class ConverterV2Test(unittest.TestCase):
         self.assertTrue(any("code de provenance inconnu XYZ" in m for m in msgs))
         self.assertTrue(any("QQQ : cible non reconnue" in m for m in msgs))
         self.assertTrue(any("statut brut « fictif »" in m for m in msgs))
+
+
+DECLARED_BAD = """# LOT FICTIF 94
+## Domaine I — Transactions financières
+
+### RISS-I010 — Entrée fictive
+- Provenance : REC,IA.
+- Définition de travail : Texte fictif.
+- Relations candidates : I.
+- Statut : inventorié, à documenter et à relire.
+- Origine : ORI.
+- Validation : VALIDATED.
+- Statut épistémique : FE.
+"""
+
+
+class ExplicitAxesAndTableProposalsTest(unittest.TestCase):
+    """Format LOT 03 : axes explicites et propositions en tableau (rétrocompatible)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.code, cls.doc = convert(LOT1, LOT2, LOT3)
+        cls.nodes = {n["id"]: n for n in cls.doc["nodes"]}
+        cls.props = {p["id"]: p for p in cls.doc["proposals"]}
+
+    def test_consistent_declared_axes_accepted(self):
+        self.assertEqual(self.code, 0)
+        i1, i2 = self.nodes["RISS-I001"], self.nodes["RISS-I002"]
+        self.assertEqual(i1["declaredAxes"], {"origin": "IA", "restitution": "REC",
+                                              "validationStatus": "DRAFT", "epistemicStatus": "INV"})
+        self.assertEqual(i2["provenance"]["origin"], "ORI")
+        self.assertEqual(i2["validationStatus"], "DRAFT")
+
+    def test_schema_validation_with_new_format(self):
+        try:
+            import jsonschema
+        except ImportError:  # pragma: no cover
+            self.skipTest("jsonschema non installé")
+        schema = json.loads(SCHEMA.read_text(encoding="utf-8"))
+        jsonschema.validate(self.doc, schema, cls=jsonschema.Draft202012Validator)
+
+    def test_table_proposals_keep_working_ids_and_links(self):
+        p = self.props["PL-LOT93-01"]
+        self.assertEqual(p["relatedEntries"], ["RISS-I001", "RISS-B001"])
+        self.assertEqual(p["relatedDomains"], ["AE"])
+        self.assertEqual(p["relatedEntriesStatus"], "CANDIDATE")
+        self.assertEqual(p["provenance"]["restitution"], "REC")
+        self.assertEqual((p["epistemicStatus"], p["validationStatus"]), ("PL", "DRAFT"))
+        self.assertIn("| PL-LOT93-01 |", p["raw"]["text"])
+        msgs = [i["msg"] for i in self.doc["issues"]]
+        self.assertTrue(any("PL-LOT93-02 → I999" in m for m in msgs))
+
+    def test_bullet_proposals_unchanged(self):
+        self.assertIn("RISS-PROP-LOT-91-001", self.props)
+        self.assertEqual(self.props["RISS-PROP-LOT-91-001"]["relatedEntriesStatus"], "TO_LINK_MANUALLY")
+
+    def test_inconsistent_or_promoting_declarations_are_errors(self):
+        with tempfile.TemporaryDirectory() as d:
+            src = Path(d, "lot.md")
+            src.write_text(DECLARED_BAD, encoding="utf-8")
+            code, raw = run(src)
+        doc = json.loads(raw)
+        msgs = [i["msg"] for i in doc["issues"] if i["level"] == "error"]
+        self.assertEqual(code, 1)
+        self.assertTrue(any("origin déclaré ORI ≠ IA" in m for m in msgs))
+        self.assertTrue(any("validation déclarée VALIDATED refusée" in m for m in msgs))
+        self.assertTrue(any("FE ne peut pas être déclaré" in m for m in msgs))
+        node = doc["nodes"][0]
+        self.assertEqual(node["validationStatus"], "DRAFT")
+        self.assertNotEqual(node["epistemicStatus"], "FE")
 
 
 class NoPrivateCorpusLeakTest(unittest.TestCase):

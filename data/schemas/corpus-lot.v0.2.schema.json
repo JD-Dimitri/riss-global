@@ -112,6 +112,15 @@
         "provenance": { "$ref": "#/$defs/provenance" },
         "validationStatus": { "$ref": "#/$defs/validationStatus" },
         "epistemicStatus": { "$ref": "#/$defs/epistemicStatus" },
+        "declaredAxes": {
+          "type": "object",
+          "properties": {
+            "origin": { "type": "string" },
+            "restitution": { "type": "string" },
+            "validationStatus": { "const": "DRAFT" },
+            "epistemicStatus": { "$ref": "#/$defs/epistemicStatus" }
+          }
+        },
         "aliases": {
           "type": "array",
           "items": {
@@ -130,7 +139,7 @@
       "allOf": [{ "$ref": "#/$defs/privateFlags" }],
       "required": ["id", "uuid", "nodeType", "lotId", "text", "formulation", "provenance", "epistemicStatus", "validationStatus", "requiredReviews", "relatedEntries", "raw"],
       "properties": {
-        "id": { "type": "string", "pattern": "^RISS-PROP-" },
+        "id": { "type": "string", "pattern": "^(RISS-PROP-|PL-)" },
         "uuid": { "$ref": "#/$defs/uuid" },
         "nodeType": { "const": "proposition" },
         "formulation": { "enum": ["ORIGINAL", "PARAPHRASE"] },
@@ -139,6 +148,8 @@
         "validationStatus": { "$ref": "#/$defs/validationStatus" },
         "requiredReviews": { "type": "array", "items": { "enum": ["SCIENTIFIC", "ETHICAL", "LEGAL"] }, "minItems": 3 },
         "relatedEntries": { "type": "array", "items": { "$ref": "#/$defs/workingId" } },
+        "relatedDomains": { "type": "array", "items": { "$ref": "#/$defs/domainCode" } },
+        "relatedEntriesStatus": { "enum": ["CANDIDATE", "TO_LINK_MANUALLY"] },
         "raw": { "$ref": "#/$defs/raw" }
       }
     },
