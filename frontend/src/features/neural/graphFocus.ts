@@ -24,9 +24,6 @@ export function directNeighbors(graph: Graph, selected: string | null): Set<stri
   return set
 }
 
-/** En vue étalée, tous les noms sont affichés jusqu'à ce nombre de nœuds (les chevauchements restent masqués). */
-export const SPREAD_LABEL_MAX = 400
-
 /** Écart entre deux sphères étalées, en unités de la scène. */
 export const SPREAD_STEP = 34
 
@@ -38,7 +35,7 @@ export type SpreadLayout = { positions: Map<string, { x: number; y: number; z: n
  * en grille régulière, triées par degré puis par titre. Les positions ne se chevauchent jamais ; elles ne disent
  * rien de l'importance ni de la causalité.
  */
-export function spreadLayout(nodes: readonly GraphNode[], step = SPREAD_STEP): SpreadLayout {
+export function spreadLayout(nodes: readonly GraphNode[], step = SPREAD_STEP, aspect = 1): SpreadLayout {
   const groups = new Map<string, GraphNode[]>()
   for (const n of nodes) {
     const code = n.primaryDomain ?? ''
@@ -53,7 +50,11 @@ export function spreadLayout(nodes: readonly GraphNode[], step = SPREAD_STEP): S
   const boxW = (innerCols + 1) * step
   const boxH = (innerRows + 3) * step
   const gap = step
-  const columns = Math.ceil(Math.sqrt(codes.length))
+  // Grille de boîtes ajustée au format de l'écran (aspect = largeur / hauteur) : plus de rangées en portrait.
+  const columns = Math.max(
+    1,
+    Math.min(codes.length, Math.round(Math.sqrt((aspect * codes.length * boxH) / boxW))),
+  )
   const rows = Math.ceil(codes.length / columns)
   const totalW = columns * boxW + (columns - 1) * gap
   const totalH = rows * boxH + (rows - 1) * gap

@@ -72,6 +72,38 @@ test('lien permanent, article et retour au graphe', async ({ page }) => {
   expect(watch.errors).toEqual([])
 })
 
+test('vue 3D « Étaler » : titres des thèmes sans chevauchement et boîte informative', async ({ page }) => {
+  const watch = await open(page, '/neural')
+  const spread = page.getByRole('button', { name: 'Étaler' })
+  await expect(spread).toBeEnabled({ timeout: 20_000 })
+  await spread.click()
+  const titles = page.getByRole('list', { name: 'Thèmes' }).getByRole('listitem')
+  await expect(titles.first()).toBeAttached()
+  // Les titres sont placés à l'image suivante ; au moins un est visible, aucun n'en recouvre un autre.
+  await expect
+    .poll(() => page.locator('ul[aria-label="Thèmes"] li[style*="visible"]').count(), { timeout: 15_000 })
+    .toBeGreaterThan(0)
+  const rects = await page
+    .locator('ul[aria-label="Thèmes"] li[style*="visible"]')
+    .evaluateAll((items) => items.map((i) => i.getBoundingClientRect().toJSON() as DOMRect))
+  for (let i = 0; i < rects.length; i++)
+    for (let j = i + 1; j < rects.length; j++) {
+      const [a, b] = [rects[i]!, rects[j]!]
+      const overlap = a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top
+      expect(overlap, `titres ${i} et ${j}`).toBe(false)
+    }
+  await page.locator('ul[aria-label="Thèmes"] li[style*="visible"] button').first().click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toBeVisible()
+  await expect(dialog.getByText(/sphère\(s\) rattachée\(s\)/)).toBeVisible()
+  await dialog.getByRole('button', { name: 'Fermer la boîte informative' }).click()
+  await expect(dialog).toHaveCount(0)
+  await page.getByRole('button', { name: 'Regrouper' }).click()
+  await expect(page.getByRole('list', { name: 'Thèmes' })).toHaveCount(0)
+  expect(watch.external).toEqual([])
+  expect(watch.errors).toEqual([])
+})
+
 test('aucun débordement horizontal', async ({ page }) => {
   await open(page, '/neural/DEMO-G001')
   await expect(page.locator('#node-title')).toBeVisible({ timeout: 20_000 })

@@ -56,6 +56,14 @@ describe('spreadLayout (bouton Étaler)', () => {
     expect(a3.x).toBeLessThan(a2.x)
   })
 
+  it('met plus de rangées que de colonnes sur un écran en portrait', () => {
+    const many = Array.from({ length: 12 }, (_, i) => node(`P${i}`, `D${i}`))
+    const columnsOf = (aspect: number) =>
+      new Set(spreadLayout(many, SPREAD_STEP, aspect).boxes.map((b) => b.x)).size
+    expect(columnsOf(1)).toBeGreaterThan(columnsOf(0.5))
+    expect(columnsOf(0.5)).toBeLessThan(12 / columnsOf(0.5))
+  })
+
   it('reste vide sans nœud', () => {
     expect(spreadLayout([])).toEqual({ positions: new Map(), boxes: [] })
   })

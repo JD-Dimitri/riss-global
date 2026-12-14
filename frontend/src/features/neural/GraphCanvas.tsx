@@ -1,16 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ForceGraph3DInstance, NodeObject } from '3d-force-graph'
 import type { Graph, GraphLink, GraphNode } from '../../api/knowledge'
-import type { Object3D, PerspectiveCamera, Sprite, SpriteMaterial } from 'three'
+import type { PerspectiveCamera, Sprite } from 'three'
 import type { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import {
   directNeighbors,
   LABEL_ALL_MAX,
   LABEL_INFO_MAX,
   nodeInfo,
-  SPREAD_LABEL_MAX,
   SPREAD_STEP,
   spreadLayout,
+  type SpreadBox,
 } from './graphFocus'
 import { domainColor, epistemicColor, epistemicLabel, nodeSize } from './legend'
 import type { LabelStyle } from './nodeLabel'
@@ -114,6 +114,11 @@ export function GraphCanvas({
   const spreadRef = useRef(spread)
   const domainLabelsRef = useRef(domainLabels)
   const applySpread = useRef<() => void>(() => {})
+  const schedule = useRef<() => void>(() => {})
+  const titleRefs = useRef(new Map<string, HTMLElement>())
+  const anchorsRef = useRef(new Map<string, { x: number; y: number }>())
+  const [spreadBoxes, setSpreadBoxes] = useState<SpreadBox[]>([])
+  const [infoCode, setInfoCode] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
@@ -125,8 +130,8 @@ export function GraphCanvas({
     if (!el) return
     let disposed = false
     let observer: ResizeObserver | null = null
-    Promise.all([import('3d-force-graph'), import('./nodeLabel'), import('three')])
-      .then(([{ default: ForceGraph3D }, { makeNodeLabel, emptyLabel, declutterLabels }, THREE]) => {
+    Promise.all([import('3d-force-graph'), import('./nodeLabel')])
+      .then(([{ default: ForceGraph3D }, { makeNodeLabel, emptyLabel, declutterLabels }]) => {
         if (disposed) return
         const fg = new ForceGraph3D(el, { controlType: 'orbit' })
         // Masquage des étiquettes qui se chevauchent, recalculé au plus une fois par image.
@@ -138,14 +143,17 @@ export function GraphCanvas({
             if (disposed) return
             const live = [...labelsRef.current.values()].filter((l) => l.sprite.parent)
             declutterLabels(live, fg.camera() as PerspectiveCamera, el.clientWidth, el.clientHeight)
+            placeThemeTitles(fg, titleRefs.current, anchorsRef.current, el.clientWidth, el.clientHeight)
           })
         }
+        schedule.current = scheduleDeclutter
         const styleOf = (node: SimNode): LabelStyle | null => {
           const sel = selectedRef.current
           if (node.id === sel) return 'selected'
+          // Vue étalée : seuls les titres des thèmes sont affichés (et le nom de la sphère sélectionnée).
+          if (spreadRef.current) return null
           if (neighborsRef.current.has(node.id)) return 'normal'
-          const max = spreadRef.current ? SPREAD_LABEL_MAX : LABEL_ALL_MAX
-          if (latestGraph.current.nodes.length > max) return null
+          if (latestGraph.current.nodes.length > LABEL_ALL_MAX) return null
           return sel ? 'dimmed' : 'normal'
         }
         fg.backgroundColor('#02060a')
@@ -186,13 +194,14 @@ export function GraphCanvas({
           })
           .linkColor((l) => {
             const link = l as SimLink
-            const color = link.causalClaim ? '#5ee7f2' : '#2b6f7a'
+            // Filaments clairs et bien visibles sur le fond noir (demande du 14/12).
+            const color = link.causalClaim ? '#c4f8fd' : '#7ccad6'
             const sel = selectedRef.current
             if (!sel) return color
             return endId(link.source) === sel || endId(link.target) === sel ? '#5ee7f2' : dim(color)
           })
-          .linkOpacity(0.45)
-          .linkWidth(0.4)
+          .linkOpacity(0.8)
+          .linkWidth(0.6)
           .linkDirectionalArrowLength((l) => ((l as SimLink).direction === 'DIRECTED' ? 3 : 0))
           .linkDirectionalArrowRelPos(1)
           .linkLabel((l) => {
@@ -226,21 +235,12 @@ export function GraphCanvas({
         controls.maxDistance = 2500
         controls.addEventListener('change', scheduleDeclutter)
         fg.d3Force('domainGroup', groupRef.current ? domainGroupForce(0.08) : null)
-        // Vue étalée : positions fixées par domaine et boîtes dessinées dans la scène ; sinon simulation libre.
-        let boxes: Object3D | null = null
+        // Vue étalée : positions fixées par domaine, sans cadre dessiné ; les titres des thèmes sont en HTML
+        // par-dessus la scène (lisibles, avec un bouton d'information). Sinon simulation libre.
         applySpread.current = () => {
-          if (boxes) {
-            fg.scene().remove(boxes)
-            boxes.traverse((o) => {
-              const m = o as Object3D & { geometry?: { dispose(): void }; material?: { dispose(): void } }
-              m.geometry?.dispose()
-              m.material?.dispose()
-            })
-            boxes = null
-          }
           const nodes = fg.graphData().nodes as SimNode[]
           if (spreadRef.current) {
-            const layout = spreadLayout(nodes)
+            const layout = spreadLayout(nodes, SPREAD_STEP, el.clientWidth / Math.max(1, el.clientHeight))
             for (const n of nodes) {
               const p = layout.positions.get(n.id)
               if (!p) continue
@@ -248,38 +248,19 @@ export function GraphCanvas({
               n.fy = n.y = p.y
               n.fz = n.z = p.z
             }
-            const group = new THREE.Group()
-            for (const box of layout.boxes) {
-              const frame = new THREE.LineSegments(
-                new THREE.EdgesGeometry(new THREE.BoxGeometry(box.width - 6, box.height - 6, 8)),
-                new THREE.LineBasicMaterial({ color: '#1f6f7d', transparent: true, opacity: 0.85 }),
-              )
-              frame.position.set(box.x, box.y, 0)
-              group.add(frame)
-              const label = domainLabelsRef.current?.get(box.code)
-              const title = makeNodeLabel(
-                box.code ? `${box.code}${label ? ` · ${label}` : ''}` : 'Sans domaine',
-                `${box.count} sphère(s)`,
-                'selected',
-              )
-              // Titre à l'échelle de la scène, dans la bande d'en-tête de sa boîte (largeur et hauteur bornées),
-              // donc deux titres de boîtes voisines ne se chevauchent jamais, quel que soit le zoom.
-              const aspect = title.scale.y / title.scale.x
-              const titleWidth = Math.min(box.width - 8, (SPREAD_STEP - 6) / aspect)
-              ;(title.material as SpriteMaterial).sizeAttenuation = true
-              title.scale.set(titleWidth, titleWidth * aspect, 1)
-              title.center.set(0.5, 0.5)
-              title.position.set(box.x, box.y + box.height / 2 - SPREAD_STEP / 2 - 2, 0)
-              group.add(title)
-            }
-            boxes = group
-            fg.scene().add(group)
+            anchorsRef.current = new Map(
+              layout.boxes.map((b) => [b.code, { x: b.x, y: b.y + b.height / 2 - SPREAD_STEP / 2 }]),
+            )
+            setSpreadBoxes(layout.boxes)
           } else {
             for (const n of nodes) {
               delete n.fx
               delete n.fy
               delete n.fz
             }
+            anchorsRef.current = new Map()
+            setSpreadBoxes([])
+            setInfoCode(null)
           }
           fitPending.current = true
           fg.d3ReheatSimulation()
@@ -315,6 +296,9 @@ export function GraphCanvas({
   useEffect(() => {
     domainLabelsRef.current = domainLabels
   }, [domainLabels])
+
+  // Les titres viennent d'être (re)créés : on les place dès l'image suivante.
+  useEffect(() => schedule.current(), [spreadBoxes])
 
   useEffect(() => {
     if (spreadRef.current === spread) return
@@ -361,5 +345,128 @@ export function GraphCanvas({
       </p>
     )
   }
-  return <div ref={container} className="h-full w-full" aria-hidden="true" data-testid="graph-canvas" />
+  const infoBox = spreadBoxes.find((b) => b.code === infoCode)
+  const infoNodes = infoBox
+    ? graph.nodes
+        .filter((n) => (n.primaryDomain ?? '') === infoBox.code)
+        .sort((a, b) => b.degree - a.degree || a.title.localeCompare(b.title, 'fr'))
+    : []
+  const themeName = (code: string) =>
+    code ? `${code} · ${domainLabels?.get(code) ?? 'thème sans libellé'}` : 'Sans domaine'
+
+  return (
+    <div className="relative h-full w-full overflow-hidden">
+      <div ref={container} className="h-full w-full" aria-hidden="true" data-testid="graph-canvas" />
+      {spreadBoxes.length > 0 ? (
+        <ul aria-label="Thèmes" className="pointer-events-none absolute inset-0">
+          {spreadBoxes.map((box) => (
+            <li
+              key={box.code}
+              ref={(node) => {
+                if (node) titleRefs.current.set(box.code, node)
+                else titleRefs.current.delete(box.code)
+              }}
+              data-count={box.count}
+              className="pointer-events-auto absolute top-0 left-0 flex w-max max-w-28 items-center sm:max-w-40 gap-1 rounded border border-riss-cyan/60 bg-riss-bg/85 py-0.5 pr-0.5 pl-1.5 text-[11px] leading-tight text-riss-cyan"
+              style={{ visibility: 'hidden' }}
+            >
+              <span className="line-clamp-2">{themeName(box.code)}</span>
+              <button
+                type="button"
+                aria-label={`Informations sur le thème ${themeName(box.code)}`}
+                aria-expanded={infoCode === box.code}
+                onClick={() => setInfoCode((c) => (c === box.code ? null : box.code))}
+                className="grid size-6 shrink-0 place-items-center rounded-full border border-riss-cyan/60 font-semibold"
+              >
+                i
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {infoBox ? (
+        <section
+          role="dialog"
+          aria-label={`Thème ${themeName(infoBox.code)}`}
+          className="absolute top-2 left-2 z-10 flex max-h-[calc(100%-1rem)] w-80 max-w-[calc(100%-1rem)] flex-col gap-2 rounded border border-riss-cyan bg-riss-panel p-3 text-sm shadow-lg"
+        >
+          <div className="flex items-start justify-between gap-2">
+            <h3 className="font-semibold text-riss-cyan">{themeName(infoBox.code)}</h3>
+            <button
+              type="button"
+              aria-label="Fermer la boîte informative"
+              onClick={() => setInfoCode(null)}
+              className="rounded border border-riss-line px-2"
+            >
+              ×
+            </button>
+          </div>
+          <p className="text-xs text-riss-muted">
+            {infoBox.count} sphère(s) rattachée(s) dans cette vue. Touchez-en une pour ouvrir sa fiche.
+          </p>
+          <ul className="flex flex-col gap-1 overflow-y-auto">
+            {infoNodes.map((n) => (
+              <li key={n.id}>
+                <button
+                  type="button"
+                  className="text-left text-riss-cyan underline"
+                  onClick={() => onSelectNode(n.id)}
+                >
+                  {n.title}
+                </button>
+                <span className="block text-xs text-riss-muted">{nodeInfo(n)}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+    </div>
+  )
+}
+
+const TITLE_MARGIN = 2
+
+/**
+ * Place chaque titre de thème au-dessus de sa colonne de sphères (projection à l'écran) et masque ceux qui en
+ * recouvriraient un autre déjà placé ; les thèmes les plus fournis passent en premier. Zoomer fait réapparaître
+ * les titres masqués.
+ */
+function placeThemeTitles(
+  fg: ForceGraph3DInstance,
+  titles: Map<string, HTMLElement>,
+  anchors: Map<string, { x: number; y: number }>,
+  width: number,
+  height: number,
+) {
+  if (titles.size === 0) return
+  const placed: { l: number; r: number; t: number; b: number }[] = []
+  const entries = [...titles].sort(
+    ([, a], [, b]) => Number(b.dataset.count ?? 0) - Number(a.dataset.count ?? 0),
+  )
+  for (const [code, el] of entries) {
+    const anchor = anchors.get(code)
+    if (!anchor) {
+      el.style.visibility = 'hidden'
+      continue
+    }
+    const p = fg.graph2ScreenCoords(anchor.x, anchor.y, 0)
+    const w = el.offsetWidth
+    const h = el.offsetHeight
+    const rect = { l: p.x - w / 2, r: p.x + w / 2, t: p.y - h, b: p.y }
+    const outside = rect.r < 0 || rect.l > width || rect.b < 0 || rect.t > height
+    const overlaps = placed.some(
+      (o) =>
+        rect.l < o.r + TITLE_MARGIN &&
+        rect.r > o.l - TITLE_MARGIN &&
+        rect.t < o.b + TITLE_MARGIN &&
+        rect.b > o.t - TITLE_MARGIN,
+    )
+    if (outside || overlaps) {
+      el.style.visibility = 'hidden'
+      continue
+    }
+    placed.push(rect)
+    el.style.transform = `translate(${Math.round(rect.l)}px, ${Math.round(rect.t)}px)`
+    el.style.visibility = 'visible'
+  }
 }

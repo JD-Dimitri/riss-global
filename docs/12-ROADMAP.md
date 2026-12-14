@@ -87,6 +87,7 @@ Principes transversaux, valables pour tous les MVP :
 | M1-13 | Libellés de domaines divergents | F8 | Décision attendue | — | — | — | Q17, Q17-bis |
 | M1-14 | Points d'extension temporels (date brute, précision, intervalle) | F2 | Décision attendue | — | — | — | Q20, migration additive |
 | M1-15 | Bouton « Étaler » : vue 3D rangée en boîtes, une par domaine principal (demande du 13/12) | F5 | Fait | Aucune superposition de sphères ni de titres de boîtes | graphFocus.test, NeuralPage.test, capture WebGL PC et mobile | 2e186e9 | — |
+| M1-15b | Mode « Étaler » revu (retours du 14/12) : sans cadres en arrière-plan, filaments plus clairs, titres des thèmes seuls avec bouton « i » ouvrant une boîte informative (sphères rattachées, cliquables), grille adaptée au format de l'écran | M1-15 | Fait | Aucun chevauchement de titres ; titres masqués réaffichés en zoomant | graphFocus.test, e2e/standalone.spec.ts (WebGL logiciel, PC et mobile) | ce commit | — |
 | M1-16 | Recherche par thème (code ou libellé de domaine, sans accents) | F5 | Fait | Le thème trouvé filtre le graphe | graphFocus.test, NeuralPage.test | 2e186e9 | — |
 | M1-17 | Formulaire « Ajouter un item » vers INBOX, un domaine ou un nœud (brouillon privé, rédaction seulement) | F4 | Fait | Verbatim inchangé, origine (jamais IA), date, cible et statut tracés ; jamais public ni exporté | EditorApiTest, NeuralPage.test | ce commit | Accord de Dimitri du 13/12 (INBOX minimale privée) ; tri et identifiant définitif : Q25 |
 
