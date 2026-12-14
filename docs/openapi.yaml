@@ -1,0 +1,195 @@
+openapi: 3.1.0
+info:
+  title: RISS GLOBAL API
+  version: 0.4.0
+  description: >
+    API publique en lecture (F3). Seuls les contenus de visibilité PUBLIC sont exposés ;
+    un contenu privé répond 404. Erreurs au format application/problem+json (RFC 9457).
+    Le jeu de démonstration (identifiants DEMO-*) est fictif.
+    Espace de rédaction (F4) : session par cookie HttpOnly (SameSite=Lax) ; toute requête d'écriture,
+    sauf la connexion, exige l'en-tête X-CSRF-Token fourni par /auth/session.
+servers:
+  - url: /api/v1
+components:
+  parameters:
+    page: { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+    limit: { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+    nodeId: { name: id, in: path, required: true, description: "Identifiant métier ou alias (ancien slug, identifiant historique)", schema: { type: string } }
+    articleId: { name: id, in: path, required: true, schema: { type: string } }
+  schemas:
+    ArticleInput:
+      type: object
+      required: [title, content]
+      properties:
+        node: { type: string, description: "Création uniquement : identifiant du nœud" }
+        baseRevision: { type: integer, description: "Modification uniquement : révision lue" }
+        title: { type: string, maxLength: 300 }
+        subtitle: { type: [string, 'null'], maxLength: 300 }
+        comment: { type: [string, 'null'], maxLength: 500 }
+        content:
+          type: object
+          properties:
+            sections:
+              type: array
+              maxItems: 100
+              items:
+                type: object
+                required: [type]
+                properties:
+                  type: { enum: [notice, summary, definition, text, mechanisms, hypotheses, controversies, proposals, investigations, sources, bibliography] }
+                  title: { type: string, maxLength: 200 }
+                  text: { type: string, maxLength: 20000 }
+                  items: { type: array, maxItems: 200, items: { type: string, maxLength: 2000 } }
+    Problem:
+      type: object
+      properties: { type: { type: string }, title: { type: string }, status: { type: integer }, detail: { type: string } }
+    NodeSummary:
+      type: object
+      properties:
+        id: { type: string }
+        type: { type: string }
+        title: { type: string }
+        slug: { type: string }
+        primaryDomain: { type: [string, 'null'] }
+        epistemicStatus: { enum: [FE, FR, HYP, CTR, INV, PL, INC, REF] }
+        validationStatus: { enum: [DRAFT, PROPOSED, UNDER_REVIEW, VALIDATED, REJECTED, ARCHIVED] }
+    Relation:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        source: { type: string }
+        target: { type: string }
+        targetKind: { enum: [entry, domain] }
+        type: { type: string }
+        direction: { enum: [DIRECTED, SYMMETRIC, UNSPECIFIED] }
+        justification: { type: [string, 'null'] }
+        epistemicStatus: { type: string }
+        causalClaim: { type: boolean }
+        sources: { type: array, items: { type: object } }
+    Graph:
+      type: object
+      properties:
+        nodes: { type: array, items: { $ref: '#/components/schemas/NodeSummary' } }
+        links: { type: array, items: { type: object } }
+        metric: { type: object, description: "Taille des nœuds = degré (connectivité), pas une importance morale" }
+  responses:
+    NotFound: { description: "Introuvable ou non public", content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } } }
+    BadRequest: { description: "Paramètre invalide", content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } } }
+paths:
+  /health:
+    get: { summary: "État de l'API et de la base", responses: { '200': { description: OK }, '503': { description: "Base indisponible" } } }
+  /domains:
+    get: { summary: "Domaines A–AN (validés) et AO–AZ (proposés)", responses: { '200': { description: OK } } }
+  /methodologies:
+    get: { summary: "Registre des méthodologies (non validées scientifiquement)", responses: { '200': { description: OK } } }
+  /nodes:
+    get:
+      summary: Liste paginée des nœuds publics
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/limit'
+        - { name: domain, in: query, schema: { type: string } }
+        - { name: type, in: query, schema: { type: string } }
+      responses: { '200': { description: OK }, '400': { $ref: '#/components/responses/BadRequest' } }
+  /nodes/{id}:
+    get:
+      summary: Fiche d'un nœud (quatre axes, dates, géographie, article associé)
+      parameters: [ { $ref: '#/components/parameters/nodeId' } ]
+      responses: { '200': { description: OK }, '404': { $ref: '#/components/responses/NotFound' } }
+  /nodes/{id}/relations:
+    get:
+      summary: Relations actives et publiques d'un nœud
+      parameters: [ { $ref: '#/components/parameters/nodeId' } ]
+      responses: { '200': { description: OK }, '404': { $ref: '#/components/responses/NotFound' } }
+  /relations/{uuid}:
+    get:
+      summary: Détail d'une relation (nature, direction, justification, preuves)
+      parameters: [ { name: uuid, in: path, required: true, schema: { type: string, format: uuid } } ]
+      responses: { '200': { description: OK }, '404': { $ref: '#/components/responses/NotFound' } }
+  /graph:
+    get:
+      summary: Graphe global public (limité à 2000 nœuds)
+      parameters:
+        - { name: domain, in: query, schema: { type: string } }
+        - { name: limit, in: query, schema: { type: integer, maximum: 2000 } }
+      responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Graph' } } } } }
+  /graph/neighborhood:
+    get:
+      summary: Voisinage d'un nœud (profondeur 0 à 4, cycles gérés)
+      parameters:
+        - { name: node, in: query, required: true, schema: { type: string } }
+        - { name: depth, in: query, schema: { type: integer, minimum: 0, maximum: 4, default: 1 } }
+        - { name: limit, in: query, schema: { type: integer, maximum: 1000, default: 300 } }
+      responses: { '200': { description: OK }, '400': { $ref: '#/components/responses/BadRequest' }, '404': { $ref: '#/components/responses/NotFound' } }
+  /graph/statistics:
+    get: { summary: "Comptes publics", responses: { '200': { description: OK } } }
+  /articles:
+    get:
+      summary: Articles publics (sans contenu), triés par titre
+      parameters: [ { $ref: '#/components/parameters/page' }, { $ref: '#/components/parameters/limit' } ]
+      responses: { '200': { description: OK } }
+  /articles/{id}:
+    get:
+      summary: Article public et contenu de sa dernière révision
+      parameters: [ { $ref: '#/components/parameters/articleId' } ]
+      responses: { '200': { description: OK }, '404': { $ref: '#/components/responses/NotFound' } }
+  /articles/{id}/revisions:
+    get:
+      summary: Historique des révisions (ajout seul)
+      parameters: [ { $ref: '#/components/parameters/articleId' } ]
+      responses: { '200': { description: OK }, '404': { $ref: '#/components/responses/NotFound' } }
+  /articles/{id}/revisions/{number}:
+    get:
+      summary: Contenu d'une révision
+      parameters: [ { $ref: '#/components/parameters/articleId' }, { name: number, in: path, required: true, schema: { type: integer } } ]
+      responses: { '200': { description: OK }, '404': { $ref: '#/components/responses/NotFound' } }
+  /search:
+    get:
+      summary: Recherche plein texte (français) et par identifiant
+      parameters: [ { name: q, in: query, required: true, schema: { type: string, minLength: 2, maxLength: 200 } }, { $ref: '#/components/parameters/page' }, { $ref: '#/components/parameters/limit' } ]
+      responses: { '200': { description: OK }, '400': { $ref: '#/components/responses/BadRequest' } }
+  /auth/session:
+    get:
+      summary: "État de session : identité, rôles et jeton CSRF (no-store)"
+      responses: { '200': { description: OK } }
+  /auth/login:
+    post:
+      summary: "Connexion (JSON : email, password)"
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [email, password], properties: { email: { type: string }, password: { type: string } } } } } }
+      responses: { '200': { description: "Connecté ; même corps que /auth/session" }, '401': { description: "Identifiants invalides" } }
+  /auth/logout:
+    post:
+      summary: "Déconnexion (jeton CSRF requis)"
+      responses: { '204': { description: "Déconnecté" }, '403': { description: "Jeton CSRF absent ou invalide" } }
+  /editor/relations:
+    post:
+      summary: "Créer une relation (ROLE_EDITOR, jeton CSRF, CA09) : toujours DRAFT, origine COLLABORATIVE ; statut FR, HYP (défaut), CTR, INV ou INC, jamais FE ; justification obligatoire pour une relation causale ; pas de doublon (source, cible, type)"
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [source, target, type], properties: { source: { type: string }, target: { type: string }, targetKind: { type: string, enum: [entry, domain] }, type: { type: string }, direction: { type: string, enum: [DIRECTED, SYMMETRIC, UNSPECIFIED] }, epistemicStatus: { type: string, enum: [FR, HYP, CTR, INV, INC] }, description: { type: string }, justification: { type: string } } } } } }
+      responses: { '201': { description: Créée }, '401': { description: Non authentifié }, '403': { description: "Rôle ou jeton CSRF manquant" }, '409': { description: "Relation déjà existante" }, '422': { description: "Données invalides" } }
+  /editor/inbox:
+    get:
+      summary: "Dernières entrées INBOX (50, ROLE_EDITOR) : brouillons privés, jamais exposés par l'API publique ni par l'export"
+      responses: { '200': { description: OK }, '401': { description: Non authentifié }, '403': { description: Rôle manquant } }
+    post:
+      summary: "Ajouter un item (ROLE_EDITOR, jeton CSRF ; V2.0 §29.1, accord du 13/12/2026) : verbatim conservé tel quel, nature, cible INBOX, domaine ou nœud existant, origine ORI (défaut), COLLABORATIVE ou SOURCE, jamais IA ; toujours PRIVATE et RECEIVED ; référence provisoire INB-P-…"
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [verbatim], properties: { verbatim: { type: string, maxLength: 10000 }, kind: { type: string, enum: [IDEA, GENERIC_SITUATION, IDENTIFIABLE_EVENT, SOURCE] }, target: { type: string, enum: [INBOX, DOMAIN, NODE] }, targetRef: { type: string }, origin: { type: string, enum: [ORI, COLLABORATIVE, SOURCE] } } } } } }
+      responses: { '201': { description: Enregistrée }, '401': { description: Non authentifié }, '403': { description: "Rôle ou jeton CSRF manquant" }, '422': { description: "Données invalides" } }
+  /editor/export:
+    get:
+      summary: "Export JSON du graphe public (ROLE_EDITOR, CA29) : nœuds publics, relations actives entre éléments publics, axes séparés ; aucun corpus privé (L9). Schéma riss.corpus.export 0.1.0"
+      responses: { '200': { description: OK }, '401': { description: Non authentifié }, '403': { description: Rôle manquant } }
+  /editor/articles:
+    post:
+      summary: "Créer l'article d'un nœud (ROLE_EDITOR) ; révision 1, visibilité inchangée (PRIVATE)"
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ArticleInput' } } } }
+      responses: { '201': { description: Créé }, '401': { description: Non authentifié }, '403': { description: "Rôle ou jeton CSRF manquant" }, '409': { description: "Article déjà existant pour ce nœud" }, '422': { description: Contenu invalide } }
+  /editor/articles/{id}:
+    get:
+      summary: "Article pour la rédaction, y compris non public (ROLE_EDITOR)"
+      parameters: [ { $ref: '#/components/parameters/articleId' } ]
+      responses: { '200': { description: OK }, '401': { description: Non authentifié }, '404': { $ref: '#/components/responses/NotFound' } }
+    put:
+      summary: "Nouvelle révision (ROLE_EDITOR) ; baseRevision protège des modifications concurrentes"
+      parameters: [ { $ref: '#/components/parameters/articleId' } ]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ArticleInput' } } } }
+      responses: { '200': { description: OK }, '409': { description: "Conflit de révision" }, '422': { description: Contenu invalide } }

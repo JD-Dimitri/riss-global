@@ -1,0 +1,9 @@
+# Lots de corpus et exports : hors dépôt public (AGENTS.md, Q11)
+data/imports/*
+!data/imports/.gitkeep
+data/exports/*
+!data/exports/.gitkeep
+__pycache__/
+*.pyc
+/.env
+/.env.local

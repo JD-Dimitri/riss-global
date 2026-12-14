@@ -1,0 +1,2395 @@
+{
+  "domains": [
+    {
+      "code": "A",
+      "label": "Santé et addictions",
+      "status": "VALIDATED"
+    },
+    {
+      "code": "B",
+      "label": "Logement et conditions d’existence",
+      "status": "VALIDATED"
+    },
+    {
+      "code": "C",
+      "label": "Sécurité et coexistence sociale",
+      "status": "VALIDATED"
+    },
+    {
+      "code": "D",
+      "label": "Famille et sexualité",
+      "status": "VALIDATED"
+    },
+    {
+      "code": "E",
+      "label": "Croyances et pratiques spirituelles",
+      "status": "VALIDATED"
+    },
+    {
+      "code": "F",
+      "label": "Immigration et déséquilibres internationaux",
+      "status": "VALIDATED"
+    },
+    {
+      "code": "G",
+      "label": "Environnement, propreté et industrie",
+      "status": "VALIDATED"
+    },
+    {
+      "code": "H",
+      "label": "Éducation, économie et travail",
+      "status": "VALIDATED"
+    },
+    {
+      "code": "I",
+      "label": "Transactions financières",
+      "status": "VALIDATED"
+    },
+    {
+      "code": "J",
+      "label": "Corruption",
+      "status": "VALIDATED"
+    },
+    {
+      "code": "K",
+      "label": "Critique des lois",
+      "status": "VALIDATED"
+    },
+    {
+      "code": "L",
+      "label": "Biologie, procréation, sexe et genre",
+      "status": "VALIDATED"
+    },
+    {
+      "code": "M",
+      "label": "Transports terrestres et maritimes",
+      "status": "VALIDATED"
+    },
+    {
+      "code": "N",
+      "label": "Aviation et aéronautique",
+      "status": "VALIDATED"
+    },
+    {
+      "code": "O",
+      "label": "Activités spatiales et pollution spatiale",
+      "status": "VALIDATED"
+    },
+    {
+      "code": "P",
+      "label": "Incendies et dégradation environnementale",
+      "status": "VALIDATED"
+    },
+    {
+      "code": "Q",
+      "label": "Guerres, génocides et conflits",
+      "status": "VALIDATED"
+    },
+    {
+      "code": "R",
+      "label": "Rayonnements, ondes et pollutions invisibles",
+      "status": "VALIDATED"
+    },
+    {
+      "code": "S",
+      "label": "Nucléaire et pollution radioactive",
+      "status": "VALIDATED"
+    },
+    {
+      "code": "T",
+      "label": "Microbiologie, épidémies et zoonoses",
+      "status": "VALIDATED"
+    },
+    {
+      "code": "U",
+      "label": "Phénomènes naturels et habitabilité",
+      "status": "VALIDATED"
+    },
+    {
+      "code": "V",
+      "label": "Exploitation et trafics animaliers",
+      "status": "VALIDATED"
+    },
+    {
+      "code": "W",
+      "label": "Traite humaine et trafic d'organes",
+      "status": "VALIDATED"
+    },
+    {
+      "code": "X",
+      "label": "Disparitions, enlèvements et homicides",
+      "status": "VALIDATED"
+    },
+    {
+      "code": "Y",
+      "label": "Consommation et gaspillage",
+      "status": "VALIDATED"
+    },
+    {
+      "code": "Z",
+      "label": "Crédit, intérêts et surendettement",
+      "status": "VALIDATED"
+    },
+    {
+      "code": "AA",
+      "label": "Vieillissement, handicap et fin de vie",
+      "status": "VALIDATED"
+    },
+    {
+      "code": "AB",
+      "label": "Santé mentale",
+      "status": "VALIDATED"
+    },
+    {
+      "code": "AC",
+      "label": "Justice pénale et pénitentiaire",
+      "status": "VALIDATED"
+    },
+    {
+      "code": "AD",
+      "label": "Discriminations",
+      "status": "VALIDATED"
+    },
+    {
+      "code": "AE",
+      "label": "Gouvernance et exercice du pouvoir",
+      "status": "VALIDATED"
+    },
+    {
+      "code": "AF",
+      "label": "Intelligence artificielle et informatique",
+      "status": "VALIDATED"
+    },
+    {
+      "code": "AG",
+      "label": "Sciences, intégrité historique et savoir",
+      "status": "VALIDATED"
+    },
+    {
+      "code": "AH",
+      "label": "Activités politiques et réseaux d'influence",
+      "status": "VALIDATED"
+    },
+    {
+      "code": "AI",
+      "label": "Armées, mercenariat et opérations secrètes",
+      "status": "VALIDATED"
+    },
+    {
+      "code": "AJ",
+      "label": "Violences d'État et abus institutionnels",
+      "status": "VALIDATED"
+    },
+    {
+      "code": "AK",
+      "label": "Production et concentration des richesses",
+      "status": "VALIDATED"
+    },
+    {
+      "code": "AL",
+      "label": "Détournement et captation des richesses",
+      "status": "VALIDATED"
+    },
+    {
+      "code": "AM",
+      "label": "Misère, pauvreté et famines",
+      "status": "VALIDATED"
+    },
+    {
+      "code": "AN",
+      "label": "Volonté politique et éradication de la misère",
+      "status": "VALIDATED"
+    },
+    {
+      "code": "AO",
+      "label": "Agriculture et alimentation",
+      "status": "PROPOSED"
+    },
+    {
+      "code": "AP",
+      "label": "Eau et océans",
+      "status": "PROPOSED"
+    },
+    {
+      "code": "AQ",
+      "label": "Énergie",
+      "status": "PROPOSED"
+    },
+    {
+      "code": "AR",
+      "label": "Industrie pharmaceutique et système médical",
+      "status": "PROPOSED"
+    },
+    {
+      "code": "AS",
+      "label": "Enfance et parentalité",
+      "status": "PROPOSED"
+    },
+    {
+      "code": "AT",
+      "label": "Médias et information",
+      "status": "PROPOSED"
+    },
+    {
+      "code": "AU",
+      "label": "Travail et exploitation",
+      "status": "PROPOSED"
+    },
+    {
+      "code": "AV",
+      "label": "Urbanisme et infrastructures",
+      "status": "PROPOSED"
+    },
+    {
+      "code": "AW",
+      "label": "Culture, arts, loisirs et sports",
+      "status": "PROPOSED"
+    },
+    {
+      "code": "AX",
+      "label": "Démographie",
+      "status": "PROPOSED"
+    },
+    {
+      "code": "AY",
+      "label": "Colonialisme et héritages",
+      "status": "PROPOSED"
+    },
+    {
+      "code": "AZ",
+      "label": "Philosophie et éthique",
+      "status": "PROPOSED"
+    }
+  ],
+  "graph": {
+    "nodes": [
+      {
+        "id": "DEMO-A001",
+        "type": "concept",
+        "title": "Santé humaine",
+        "slug": "demo-sante-humaine",
+        "primaryDomain": "A",
+        "epistemicStatus": "INV",
+        "validationStatus": "DRAFT",
+        "degree": 4
+      },
+      {
+        "id": "DEMO-AF01",
+        "type": "concept",
+        "title": "Intelligence artificielle",
+        "slug": "demo-intelligence-artificielle",
+        "primaryDomain": "AF",
+        "epistemicStatus": "INV",
+        "validationStatus": "DRAFT",
+        "degree": 2
+      },
+      {
+        "id": "DEMO-AF02",
+        "type": "concept",
+        "title": "Augmentation cognitive",
+        "slug": "demo-augmentation-cognitive",
+        "primaryDomain": "AF",
+        "epistemicStatus": "INV",
+        "validationStatus": "DRAFT",
+        "degree": 2
+      },
+      {
+        "id": "DEMO-AF03",
+        "type": "hypothesis",
+        "title": "Décharge cognitive",
+        "slug": "demo-decharge-cognitive",
+        "primaryDomain": "AF",
+        "epistemicStatus": "INV",
+        "validationStatus": "DRAFT",
+        "degree": 1
+      },
+      {
+        "id": "DEMO-AG01",
+        "type": "concept",
+        "title": "Intégrité historique",
+        "slug": "demo-integrite-historique",
+        "primaryDomain": "AG",
+        "epistemicStatus": "INV",
+        "validationStatus": "DRAFT",
+        "degree": 1
+      },
+      {
+        "id": "DEMO-AK01",
+        "type": "problem",
+        "title": "Concentration des richesses",
+        "slug": "demo-concentration-des-richesses",
+        "primaryDomain": "AK",
+        "epistemicStatus": "INV",
+        "validationStatus": "DRAFT",
+        "degree": 1
+      },
+      {
+        "id": "DEMO-AM01",
+        "type": "problem",
+        "title": "Pauvreté",
+        "slug": "demo-pauvrete",
+        "primaryDomain": "AM",
+        "epistemicStatus": "INV",
+        "validationStatus": "DRAFT",
+        "degree": 4
+      },
+      {
+        "id": "DEMO-AO01",
+        "type": "concept",
+        "title": "Alimentation",
+        "slug": "demo-alimentation",
+        "primaryDomain": "AO",
+        "epistemicStatus": "INV",
+        "validationStatus": "DRAFT",
+        "degree": 2
+      },
+      {
+        "id": "DEMO-B001",
+        "type": "problem",
+        "title": "Sans-abrisme",
+        "slug": "demo-sans-abrisme",
+        "primaryDomain": "B",
+        "epistemicStatus": "INV",
+        "validationStatus": "DRAFT",
+        "degree": 2
+      },
+      {
+        "id": "DEMO-B002",
+        "type": "need",
+        "title": "Besoins humains fondamentaux",
+        "slug": "demo-besoins-humains-fondamentaux",
+        "primaryDomain": "B",
+        "epistemicStatus": "INV",
+        "validationStatus": "DRAFT",
+        "degree": 1
+      },
+      {
+        "id": "DEMO-G001",
+        "type": "problem",
+        "title": "Pollution maritime",
+        "slug": "demo-pollution-maritime",
+        "primaryDomain": "G",
+        "epistemicStatus": "INV",
+        "validationStatus": "DRAFT",
+        "degree": 7
+      },
+      {
+        "id": "DEMO-G002",
+        "type": "problem",
+        "title": "Déchets ménagers",
+        "slug": "demo-dechets-menagers",
+        "primaryDomain": "G",
+        "epistemicStatus": "INV",
+        "validationStatus": "DRAFT",
+        "degree": 1
+      },
+      {
+        "id": "DEMO-G003",
+        "type": "problem",
+        "title": "Pollution industrielle",
+        "slug": "demo-pollution-industrielle",
+        "primaryDomain": "G",
+        "epistemicStatus": "INV",
+        "validationStatus": "DRAFT",
+        "degree": 2
+      },
+      {
+        "id": "DEMO-G004",
+        "type": "concept",
+        "title": "Microplastiques",
+        "slug": "demo-microplastiques",
+        "primaryDomain": "G",
+        "epistemicStatus": "INV",
+        "validationStatus": "DRAFT",
+        "degree": 2
+      },
+      {
+        "id": "DEMO-G005",
+        "type": "concept",
+        "title": "Biodiversité marine",
+        "slug": "demo-biodiversite-marine",
+        "primaryDomain": "G",
+        "epistemicStatus": "INV",
+        "validationStatus": "DRAFT",
+        "degree": 1
+      },
+      {
+        "id": "DEMO-H001",
+        "type": "concept",
+        "title": "Éducation",
+        "slug": "demo-education",
+        "primaryDomain": "H",
+        "epistemicStatus": "INV",
+        "validationStatus": "DRAFT",
+        "degree": 3
+      },
+      {
+        "id": "DEMO-I001",
+        "type": "concept",
+        "title": "Transactions financières",
+        "slug": "demo-transactions-financieres",
+        "primaryDomain": "I",
+        "epistemicStatus": "INV",
+        "validationStatus": "DRAFT",
+        "degree": 2
+      },
+      {
+        "id": "DEMO-I002",
+        "type": "problem",
+        "title": "Jeux d’argent et paris sportifs",
+        "slug": "demo-jeux-d-argent-et-paris-sportifs",
+        "primaryDomain": "I",
+        "epistemicStatus": "INV",
+        "validationStatus": "DRAFT",
+        "degree": 2
+      },
+      {
+        "id": "DEMO-J001",
+        "type": "problem",
+        "title": "Corruption",
+        "slug": "demo-corruption",
+        "primaryDomain": "J",
+        "epistemicStatus": "INV",
+        "validationStatus": "DRAFT",
+        "degree": 3
+      },
+      {
+        "id": "DEMO-K001",
+        "type": "law",
+        "title": "Législation environnementale",
+        "slug": "demo-legislation-environnementale",
+        "primaryDomain": "K",
+        "epistemicStatus": "INV",
+        "validationStatus": "DRAFT",
+        "degree": 2
+      },
+      {
+        "id": "DEMO-L001",
+        "type": "concept",
+        "title": "Fertilité",
+        "slug": "demo-fertilite",
+        "primaryDomain": "L",
+        "epistemicStatus": "INV",
+        "validationStatus": "DRAFT",
+        "degree": 2
+      },
+      {
+        "id": "DEMO-M001",
+        "type": "concept",
+        "title": "Transport maritime",
+        "slug": "demo-transport-maritime",
+        "primaryDomain": "M",
+        "epistemicStatus": "INV",
+        "validationStatus": "DRAFT",
+        "degree": 1
+      }
+    ],
+    "links": [
+      {
+        "id": "01a26f25-0a2c-7df0-811f-3ab72c0908aa",
+        "source": "DEMO-G001",
+        "target": "DEMO-G002",
+        "type": "RELATED_TO",
+        "direction": "UNSPECIFIED",
+        "epistemicStatus": "HYP",
+        "validationStatus": "DRAFT",
+        "causalClaim": false
+      },
+      {
+        "id": "01a26f25-0a2d-74d4-b747-c41969cd2f2b",
+        "source": "DEMO-G001",
+        "target": "DEMO-G003",
+        "type": "RELATED_TO",
+        "direction": "UNSPECIFIED",
+        "epistemicStatus": "HYP",
+        "validationStatus": "DRAFT",
+        "causalClaim": false
+      },
+      {
+        "id": "01a26f25-0a2d-7d6c-b747-c4196ac5c796",
+        "source": "DEMO-G004",
+        "target": "DEMO-G001",
+        "type": "PART_OF",
+        "direction": "UNSPECIFIED",
+        "epistemicStatus": "HYP",
+        "validationStatus": "DRAFT",
+        "causalClaim": false
+      },
+      {
+        "id": "01a26f25-0a2e-7603-89be-021290b0a60c",
+        "source": "DEMO-G001",
+        "target": "DEMO-G005",
+        "type": "MAY_CAUSE",
+        "direction": "DIRECTED",
+        "epistemicStatus": "HYP",
+        "validationStatus": "DRAFT",
+        "causalClaim": false
+      },
+      {
+        "id": "01a26f25-0a2e-7f8b-89be-021291547328",
+        "source": "DEMO-G001",
+        "target": "DEMO-A001",
+        "type": "MAY_CAUSE",
+        "direction": "DIRECTED",
+        "epistemicStatus": "HYP",
+        "validationStatus": "DRAFT",
+        "causalClaim": false
+      },
+      {
+        "id": "01a26f25-0a2f-7542-831c-e86cfab60ce5",
+        "source": "DEMO-G001",
+        "target": "DEMO-K001",
+        "type": "REGULATED_BY",
+        "direction": "UNSPECIFIED",
+        "epistemicStatus": "HYP",
+        "validationStatus": "DRAFT",
+        "causalClaim": false
+      },
+      {
+        "id": "01a26f25-0a2f-797e-831c-e86cfaf0a2d0",
+        "source": "DEMO-M001",
+        "target": "DEMO-G001",
+        "type": "RELATED_TO",
+        "direction": "UNSPECIFIED",
+        "epistemicStatus": "HYP",
+        "validationStatus": "DRAFT",
+        "causalClaim": false
+      },
+      {
+        "id": "01a26f25-0a2f-7e0a-831c-e86cfbb99c29",
+        "source": "DEMO-G004",
+        "target": "DEMO-A001",
+        "type": "REQUIRES_INVESTIGATION",
+        "direction": "UNSPECIFIED",
+        "epistemicStatus": "INV",
+        "validationStatus": "DRAFT",
+        "causalClaim": false
+      },
+      {
+        "id": "01a26f25-0a30-720b-914c-406879bf3fd2",
+        "source": "DEMO-A001",
+        "target": "DEMO-L001",
+        "type": "RELATED_TO",
+        "direction": "UNSPECIFIED",
+        "epistemicStatus": "HYP",
+        "validationStatus": "DRAFT",
+        "causalClaim": false
+      },
+      {
+        "id": "01a26f25-0a30-7507-914c-40687a8cfc00",
+        "source": "DEMO-AO01",
+        "target": "DEMO-A001",
+        "type": "RELATED_TO",
+        "direction": "UNSPECIFIED",
+        "epistemicStatus": "HYP",
+        "validationStatus": "DRAFT",
+        "causalClaim": false
+      },
+      {
+        "id": "01a26f25-0a30-777b-914c-40687af07689",
+        "source": "DEMO-AO01",
+        "target": "DEMO-L001",
+        "type": "REQUIRES_INVESTIGATION",
+        "direction": "UNSPECIFIED",
+        "epistemicStatus": "INV",
+        "validationStatus": "DRAFT",
+        "causalClaim": false
+      },
+      {
+        "id": "01a26f25-0a30-79ff-914c-40687b78dcac",
+        "source": "DEMO-J001",
+        "target": "DEMO-K001",
+        "type": "RELATED_TO",
+        "direction": "UNSPECIFIED",
+        "epistemicStatus": "HYP",
+        "validationStatus": "DRAFT",
+        "causalClaim": false
+      },
+      {
+        "id": "01a26f25-0a30-7cc7-914c-40687c528770",
+        "source": "DEMO-J001",
+        "target": "DEMO-I001",
+        "type": "RELATED_TO",
+        "direction": "UNSPECIFIED",
+        "epistemicStatus": "HYP",
+        "validationStatus": "DRAFT",
+        "causalClaim": false
+      },
+      {
+        "id": "01a26f25-0a30-7f2b-914c-40687cf9f47e",
+        "source": "DEMO-I002",
+        "target": "DEMO-I001",
+        "type": "PART_OF",
+        "direction": "UNSPECIFIED",
+        "epistemicStatus": "HYP",
+        "validationStatus": "DRAFT",
+        "causalClaim": false
+      },
+      {
+        "id": "01a26f25-0a31-723b-b941-620ee045e90c",
+        "source": "DEMO-I002",
+        "target": "DEMO-AM01",
+        "type": "REQUIRES_INVESTIGATION",
+        "direction": "UNSPECIFIED",
+        "epistemicStatus": "INV",
+        "validationStatus": "DRAFT",
+        "causalClaim": false
+      },
+      {
+        "id": "01a26f25-0a31-74f7-b941-620ee12bfd12",
+        "source": "DEMO-AK01",
+        "target": "DEMO-AM01",
+        "type": "CONTRADICTS",
+        "direction": "UNSPECIFIED",
+        "epistemicStatus": "CTR",
+        "validationStatus": "DRAFT",
+        "causalClaim": false
+      },
+      {
+        "id": "01a26f25-0a31-7783-b941-620ee1662d07",
+        "source": "DEMO-AM01",
+        "target": "DEMO-B001",
+        "type": "RELATED_TO",
+        "direction": "UNSPECIFIED",
+        "epistemicStatus": "HYP",
+        "validationStatus": "DRAFT",
+        "causalClaim": false
+      },
+      {
+        "id": "01a26f25-0a31-79fb-b941-620ee24d43a0",
+        "source": "DEMO-B001",
+        "target": "DEMO-B002",
+        "type": "RELATED_TO",
+        "direction": "UNSPECIFIED",
+        "epistemicStatus": "HYP",
+        "validationStatus": "DRAFT",
+        "causalClaim": false
+      },
+      {
+        "id": "01a26f25-0a31-7c97-b941-620ee2ed812b",
+        "source": "DEMO-AF01",
+        "target": "DEMO-AF02",
+        "type": "RELATED_TO",
+        "direction": "UNSPECIFIED",
+        "epistemicStatus": "HYP",
+        "validationStatus": "DRAFT",
+        "causalClaim": false
+      },
+      {
+        "id": "01a26f25-0a31-7f5b-b941-620ee3a2be68",
+        "source": "DEMO-AF01",
+        "target": "DEMO-AF03",
+        "type": "RELATED_TO",
+        "direction": "UNSPECIFIED",
+        "epistemicStatus": "CTR",
+        "validationStatus": "DRAFT",
+        "causalClaim": false
+      },
+      {
+        "id": "01a26f25-0a32-7345-9f35-2eea4b76cf25",
+        "source": "DEMO-AF02",
+        "target": "DEMO-H001",
+        "type": "RELATED_TO",
+        "direction": "UNSPECIFIED",
+        "epistemicStatus": "HYP",
+        "validationStatus": "DRAFT",
+        "causalClaim": false
+      },
+      {
+        "id": "01a26f25-0a32-76a1-9f35-2eea4c03a007",
+        "source": "DEMO-AG01",
+        "target": "DEMO-H001",
+        "type": "RELATED_TO",
+        "direction": "UNSPECIFIED",
+        "epistemicStatus": "HYP",
+        "validationStatus": "DRAFT",
+        "causalClaim": false
+      },
+      {
+        "id": "01a26f25-0a32-7a41-9f35-2eea4c35f5bb",
+        "source": "DEMO-H001",
+        "target": "DEMO-AM01",
+        "type": "RELATED_TO",
+        "direction": "UNSPECIFIED",
+        "epistemicStatus": "HYP",
+        "validationStatus": "DRAFT",
+        "causalClaim": false
+      },
+      {
+        "id": "01a26f25-0a32-7e51-9f35-2eea4cadee29",
+        "source": "DEMO-G003",
+        "target": "DEMO-J001",
+        "type": "REQUIRES_INVESTIGATION",
+        "direction": "UNSPECIFIED",
+        "epistemicStatus": "INV",
+        "validationStatus": "DRAFT",
+        "causalClaim": false
+      }
+    ],
+    "metric": {
+      "size": "degree",
+      "explanation": "Taille = nombre de relations visibles ; aucune importance morale ni causale."
+    }
+  },
+  "nodes": {
+    "DEMO-A001": {
+      "id": "DEMO-A001",
+      "type": "concept",
+      "title": "Santé humaine",
+      "slug": "demo-sante-humaine",
+      "primaryDomain": "A",
+      "epistemicStatus": "INV",
+      "validationStatus": "DRAFT",
+      "summary": "Nœud de démonstration, contenu non validé : Santé humaine.",
+      "investigations": null,
+      "domains": ["A"],
+      "origin": "IA",
+      "restitution": "NEW",
+      "epistemicLabel": "À investiguer",
+      "geo": null,
+      "dates": {
+        "phenomenon": null,
+        "publication": null,
+        "integration": "2026-12-13T11:23:48+00:00"
+      },
+      "links": {
+        "self": "/api/v1/nodes/DEMO-A001",
+        "neighborhood": "/api/v1/graph/neighborhood?node=DEMO-A001",
+        "neural": "/neural/DEMO-A001",
+        "permalink": "/n/DEMO-A001"
+      },
+      "article": null
+    },
+    "DEMO-AF01": {
+      "id": "DEMO-AF01",
+      "type": "concept",
+      "title": "Intelligence artificielle",
+      "slug": "demo-intelligence-artificielle",
+      "primaryDomain": "AF",
+      "epistemicStatus": "INV",
+      "validationStatus": "DRAFT",
+      "summary": "Nœud de démonstration, contenu non validé : Intelligence artificielle.",
+      "investigations": null,
+      "domains": ["AF"],
+      "origin": "IA",
+      "restitution": "NEW",
+      "epistemicLabel": "À investiguer",
+      "geo": null,
+      "dates": {
+        "phenomenon": null,
+        "publication": null,
+        "integration": "2026-12-13T11:23:48+00:00"
+      },
+      "links": {
+        "self": "/api/v1/nodes/DEMO-AF01",
+        "neighborhood": "/api/v1/graph/neighborhood?node=DEMO-AF01",
+        "neural": "/neural/DEMO-AF01",
+        "permalink": "/n/DEMO-AF01"
+      },
+      "article": null
+    },
+    "DEMO-AF02": {
+      "id": "DEMO-AF02",
+      "type": "concept",
+      "title": "Augmentation cognitive",
+      "slug": "demo-augmentation-cognitive",
+      "primaryDomain": "AF",
+      "epistemicStatus": "INV",
+      "validationStatus": "DRAFT",
+      "summary": "Nœud de démonstration, contenu non validé : Augmentation cognitive.",
+      "investigations": null,
+      "domains": ["AF"],
+      "origin": "IA",
+      "restitution": "NEW",
+      "epistemicLabel": "À investiguer",
+      "geo": null,
+      "dates": {
+        "phenomenon": null,
+        "publication": null,
+        "integration": "2026-12-13T11:23:48+00:00"
+      },
+      "links": {
+        "self": "/api/v1/nodes/DEMO-AF02",
+        "neighborhood": "/api/v1/graph/neighborhood?node=DEMO-AF02",
+        "neural": "/neural/DEMO-AF02",
+        "permalink": "/n/DEMO-AF02"
+      },
+      "article": null
+    },
+    "DEMO-AF03": {
+      "id": "DEMO-AF03",
+      "type": "hypothesis",
+      "title": "Décharge cognitive",
+      "slug": "demo-decharge-cognitive",
+      "primaryDomain": "AF",
+      "epistemicStatus": "INV",
+      "validationStatus": "DRAFT",
+      "summary": "Nœud de démonstration, contenu non validé : Décharge cognitive.",
+      "investigations": null,
+      "domains": ["AF"],
+      "origin": "IA",
+      "restitution": "NEW",
+      "epistemicLabel": "À investiguer",
+      "geo": null,
+      "dates": {
+        "phenomenon": null,
+        "publication": null,
+        "integration": "2026-12-13T11:23:48+00:00"
+      },
+      "links": {
+        "self": "/api/v1/nodes/DEMO-AF03",
+        "neighborhood": "/api/v1/graph/neighborhood?node=DEMO-AF03",
+        "neural": "/neural/DEMO-AF03",
+        "permalink": "/n/DEMO-AF03"
+      },
+      "article": null
+    },
+    "DEMO-AG01": {
+      "id": "DEMO-AG01",
+      "type": "concept",
+      "title": "Intégrité historique",
+      "slug": "demo-integrite-historique",
+      "primaryDomain": "AG",
+      "epistemicStatus": "INV",
+      "validationStatus": "DRAFT",
+      "summary": "Nœud de démonstration, contenu non validé : Intégrité historique.",
+      "investigations": null,
+      "domains": ["AG"],
+      "origin": "IA",
+      "restitution": "NEW",
+      "epistemicLabel": "À investiguer",
+      "geo": null,
+      "dates": {
+        "phenomenon": null,
+        "publication": null,
+        "integration": "2026-12-13T11:23:48+00:00"
+      },
+      "links": {
+        "self": "/api/v1/nodes/DEMO-AG01",
+        "neighborhood": "/api/v1/graph/neighborhood?node=DEMO-AG01",
+        "neural": "/neural/DEMO-AG01",
+        "permalink": "/n/DEMO-AG01"
+      },
+      "article": null
+    },
+    "DEMO-AK01": {
+      "id": "DEMO-AK01",
+      "type": "problem",
+      "title": "Concentration des richesses",
+      "slug": "demo-concentration-des-richesses",
+      "primaryDomain": "AK",
+      "epistemicStatus": "INV",
+      "validationStatus": "DRAFT",
+      "summary": "Nœud de démonstration, contenu non validé : Concentration des richesses.",
+      "investigations": null,
+      "domains": ["AK"],
+      "origin": "IA",
+      "restitution": "NEW",
+      "epistemicLabel": "À investiguer",
+      "geo": null,
+      "dates": {
+        "phenomenon": null,
+        "publication": null,
+        "integration": "2026-12-13T11:23:48+00:00"
+      },
+      "links": {
+        "self": "/api/v1/nodes/DEMO-AK01",
+        "neighborhood": "/api/v1/graph/neighborhood?node=DEMO-AK01",
+        "neural": "/neural/DEMO-AK01",
+        "permalink": "/n/DEMO-AK01"
+      },
+      "article": null
+    },
+    "DEMO-AM01": {
+      "id": "DEMO-AM01",
+      "type": "problem",
+      "title": "Pauvreté",
+      "slug": "demo-pauvrete",
+      "primaryDomain": "AM",
+      "epistemicStatus": "INV",
+      "validationStatus": "DRAFT",
+      "summary": "Nœud de démonstration, contenu non validé : Pauvreté.",
+      "investigations": null,
+      "domains": ["AM"],
+      "origin": "IA",
+      "restitution": "NEW",
+      "epistemicLabel": "À investiguer",
+      "geo": null,
+      "dates": {
+        "phenomenon": null,
+        "publication": null,
+        "integration": "2026-12-13T11:23:48+00:00"
+      },
+      "links": {
+        "self": "/api/v1/nodes/DEMO-AM01",
+        "neighborhood": "/api/v1/graph/neighborhood?node=DEMO-AM01",
+        "neural": "/neural/DEMO-AM01",
+        "permalink": "/n/DEMO-AM01"
+      },
+      "article": null
+    },
+    "DEMO-AO01": {
+      "id": "DEMO-AO01",
+      "type": "concept",
+      "title": "Alimentation",
+      "slug": "demo-alimentation",
+      "primaryDomain": "AO",
+      "epistemicStatus": "INV",
+      "validationStatus": "DRAFT",
+      "summary": "Nœud de démonstration, contenu non validé : Alimentation.",
+      "investigations": null,
+      "domains": ["AO"],
+      "origin": "IA",
+      "restitution": "NEW",
+      "epistemicLabel": "À investiguer",
+      "geo": null,
+      "dates": {
+        "phenomenon": null,
+        "publication": null,
+        "integration": "2026-12-13T11:23:48+00:00"
+      },
+      "links": {
+        "self": "/api/v1/nodes/DEMO-AO01",
+        "neighborhood": "/api/v1/graph/neighborhood?node=DEMO-AO01",
+        "neural": "/neural/DEMO-AO01",
+        "permalink": "/n/DEMO-AO01"
+      },
+      "article": null
+    },
+    "DEMO-B001": {
+      "id": "DEMO-B001",
+      "type": "problem",
+      "title": "Sans-abrisme",
+      "slug": "demo-sans-abrisme",
+      "primaryDomain": "B",
+      "epistemicStatus": "INV",
+      "validationStatus": "DRAFT",
+      "summary": "Nœud de démonstration, contenu non validé : Sans-abrisme.",
+      "investigations": null,
+      "domains": ["B"],
+      "origin": "IA",
+      "restitution": "NEW",
+      "epistemicLabel": "À investiguer",
+      "geo": null,
+      "dates": {
+        "phenomenon": null,
+        "publication": null,
+        "integration": "2026-12-13T11:23:48+00:00"
+      },
+      "links": {
+        "self": "/api/v1/nodes/DEMO-B001",
+        "neighborhood": "/api/v1/graph/neighborhood?node=DEMO-B001",
+        "neural": "/neural/DEMO-B001",
+        "permalink": "/n/DEMO-B001"
+      },
+      "article": null
+    },
+    "DEMO-B002": {
+      "id": "DEMO-B002",
+      "type": "need",
+      "title": "Besoins humains fondamentaux",
+      "slug": "demo-besoins-humains-fondamentaux",
+      "primaryDomain": "B",
+      "epistemicStatus": "INV",
+      "validationStatus": "DRAFT",
+      "summary": "Nœud de démonstration, contenu non validé : Besoins humains fondamentaux.",
+      "investigations": null,
+      "domains": ["B"],
+      "origin": "IA",
+      "restitution": "NEW",
+      "epistemicLabel": "À investiguer",
+      "geo": null,
+      "dates": {
+        "phenomenon": null,
+        "publication": null,
+        "integration": "2026-12-13T11:23:48+00:00"
+      },
+      "links": {
+        "self": "/api/v1/nodes/DEMO-B002",
+        "neighborhood": "/api/v1/graph/neighborhood?node=DEMO-B002",
+        "neural": "/neural/DEMO-B002",
+        "permalink": "/n/DEMO-B002"
+      },
+      "article": null
+    },
+    "DEMO-G001": {
+      "id": "DEMO-G001",
+      "type": "problem",
+      "title": "Pollution maritime",
+      "slug": "demo-pollution-maritime",
+      "primaryDomain": "G",
+      "epistemicStatus": "INV",
+      "validationStatus": "DRAFT",
+      "summary": "Nœud de démonstration, contenu non validé : Pollution maritime.",
+      "investigations": null,
+      "domains": ["G"],
+      "origin": "IA",
+      "restitution": "NEW",
+      "epistemicLabel": "À investiguer",
+      "geo": null,
+      "dates": {
+        "phenomenon": null,
+        "publication": null,
+        "integration": "2026-12-13T11:23:48+00:00"
+      },
+      "links": {
+        "self": "/api/v1/nodes/DEMO-G001",
+        "neighborhood": "/api/v1/graph/neighborhood?node=DEMO-G001",
+        "neural": "/neural/DEMO-G001",
+        "permalink": "/n/DEMO-G001"
+      },
+      "article": {
+        "id": "ART-DEMO-G001",
+        "node": "DEMO-G001",
+        "title": "Pollution maritime (démonstration)",
+        "subtitle": "Chapitre pilote fictif",
+        "slug": "demo-pollution-maritime",
+        "language": "fr",
+        "format": "standard",
+        "editorialStatus": "DRAFT",
+        "scientificStatus": "DRAFT",
+        "revision": 1,
+        "updatedAt": "2026-12-13T11:23:48+00:00",
+        "links": {
+          "self": "/api/v1/articles/ART-DEMO-G001",
+          "revisions": "/api/v1/articles/ART-DEMO-G001/revisions",
+          "neural": "/neural/DEMO-G001",
+          "permalink": "/a/ART-DEMO-G001"
+        }
+      }
+    },
+    "DEMO-G002": {
+      "id": "DEMO-G002",
+      "type": "problem",
+      "title": "Déchets ménagers",
+      "slug": "demo-dechets-menagers",
+      "primaryDomain": "G",
+      "epistemicStatus": "INV",
+      "validationStatus": "DRAFT",
+      "summary": "Nœud de démonstration, contenu non validé : Déchets ménagers.",
+      "investigations": null,
+      "domains": ["G"],
+      "origin": "IA",
+      "restitution": "NEW",
+      "epistemicLabel": "À investiguer",
+      "geo": null,
+      "dates": {
+        "phenomenon": null,
+        "publication": null,
+        "integration": "2026-12-13T11:23:48+00:00"
+      },
+      "links": {
+        "self": "/api/v1/nodes/DEMO-G002",
+        "neighborhood": "/api/v1/graph/neighborhood?node=DEMO-G002",
+        "neural": "/neural/DEMO-G002",
+        "permalink": "/n/DEMO-G002"
+      },
+      "article": null
+    },
+    "DEMO-G003": {
+      "id": "DEMO-G003",
+      "type": "problem",
+      "title": "Pollution industrielle",
+      "slug": "demo-pollution-industrielle",
+      "primaryDomain": "G",
+      "epistemicStatus": "INV",
+      "validationStatus": "DRAFT",
+      "summary": "Nœud de démonstration, contenu non validé : Pollution industrielle.",
+      "investigations": null,
+      "domains": ["G"],
+      "origin": "IA",
+      "restitution": "NEW",
+      "epistemicLabel": "À investiguer",
+      "geo": null,
+      "dates": {
+        "phenomenon": null,
+        "publication": null,
+        "integration": "2026-12-13T11:23:48+00:00"
+      },
+      "links": {
+        "self": "/api/v1/nodes/DEMO-G003",
+        "neighborhood": "/api/v1/graph/neighborhood?node=DEMO-G003",
+        "neural": "/neural/DEMO-G003",
+        "permalink": "/n/DEMO-G003"
+      },
+      "article": null
+    },
+    "DEMO-G004": {
+      "id": "DEMO-G004",
+      "type": "concept",
+      "title": "Microplastiques",
+      "slug": "demo-microplastiques",
+      "primaryDomain": "G",
+      "epistemicStatus": "INV",
+      "validationStatus": "DRAFT",
+      "summary": "Nœud de démonstration, contenu non validé : Microplastiques.",
+      "investigations": null,
+      "domains": ["G"],
+      "origin": "IA",
+      "restitution": "NEW",
+      "epistemicLabel": "À investiguer",
+      "geo": null,
+      "dates": {
+        "phenomenon": null,
+        "publication": null,
+        "integration": "2026-12-13T11:23:48+00:00"
+      },
+      "links": {
+        "self": "/api/v1/nodes/DEMO-G004",
+        "neighborhood": "/api/v1/graph/neighborhood?node=DEMO-G004",
+        "neural": "/neural/DEMO-G004",
+        "permalink": "/n/DEMO-G004"
+      },
+      "article": null
+    },
+    "DEMO-G005": {
+      "id": "DEMO-G005",
+      "type": "concept",
+      "title": "Biodiversité marine",
+      "slug": "demo-biodiversite-marine",
+      "primaryDomain": "G",
+      "epistemicStatus": "INV",
+      "validationStatus": "DRAFT",
+      "summary": "Nœud de démonstration, contenu non validé : Biodiversité marine.",
+      "investigations": null,
+      "domains": ["G"],
+      "origin": "IA",
+      "restitution": "NEW",
+      "epistemicLabel": "À investiguer",
+      "geo": null,
+      "dates": {
+        "phenomenon": null,
+        "publication": null,
+        "integration": "2026-12-13T11:23:48+00:00"
+      },
+      "links": {
+        "self": "/api/v1/nodes/DEMO-G005",
+        "neighborhood": "/api/v1/graph/neighborhood?node=DEMO-G005",
+        "neural": "/neural/DEMO-G005",
+        "permalink": "/n/DEMO-G005"
+      },
+      "article": null
+    },
+    "DEMO-H001": {
+      "id": "DEMO-H001",
+      "type": "concept",
+      "title": "Éducation",
+      "slug": "demo-education",
+      "primaryDomain": "H",
+      "epistemicStatus": "INV",
+      "validationStatus": "DRAFT",
+      "summary": "Nœud de démonstration, contenu non validé : Éducation.",
+      "investigations": null,
+      "domains": ["H"],
+      "origin": "IA",
+      "restitution": "NEW",
+      "epistemicLabel": "À investiguer",
+      "geo": null,
+      "dates": {
+        "phenomenon": null,
+        "publication": null,
+        "integration": "2026-12-13T11:23:48+00:00"
+      },
+      "links": {
+        "self": "/api/v1/nodes/DEMO-H001",
+        "neighborhood": "/api/v1/graph/neighborhood?node=DEMO-H001",
+        "neural": "/neural/DEMO-H001",
+        "permalink": "/n/DEMO-H001"
+      },
+      "article": null
+    },
+    "DEMO-I001": {
+      "id": "DEMO-I001",
+      "type": "concept",
+      "title": "Transactions financières",
+      "slug": "demo-transactions-financieres",
+      "primaryDomain": "I",
+      "epistemicStatus": "INV",
+      "validationStatus": "DRAFT",
+      "summary": "Nœud de démonstration, contenu non validé : Transactions financières.",
+      "investigations": null,
+      "domains": ["I"],
+      "origin": "IA",
+      "restitution": "NEW",
+      "epistemicLabel": "À investiguer",
+      "geo": null,
+      "dates": {
+        "phenomenon": null,
+        "publication": null,
+        "integration": "2026-12-13T11:23:48+00:00"
+      },
+      "links": {
+        "self": "/api/v1/nodes/DEMO-I001",
+        "neighborhood": "/api/v1/graph/neighborhood?node=DEMO-I001",
+        "neural": "/neural/DEMO-I001",
+        "permalink": "/n/DEMO-I001"
+      },
+      "article": null
+    },
+    "DEMO-I002": {
+      "id": "DEMO-I002",
+      "type": "problem",
+      "title": "Jeux d’argent et paris sportifs",
+      "slug": "demo-jeux-d-argent-et-paris-sportifs",
+      "primaryDomain": "I",
+      "epistemicStatus": "INV",
+      "validationStatus": "DRAFT",
+      "summary": "Nœud de démonstration, contenu non validé : Jeux d’argent et paris sportifs.",
+      "investigations": null,
+      "domains": ["I"],
+      "origin": "IA",
+      "restitution": "NEW",
+      "epistemicLabel": "À investiguer",
+      "geo": null,
+      "dates": {
+        "phenomenon": null,
+        "publication": null,
+        "integration": "2026-12-13T11:23:48+00:00"
+      },
+      "links": {
+        "self": "/api/v1/nodes/DEMO-I002",
+        "neighborhood": "/api/v1/graph/neighborhood?node=DEMO-I002",
+        "neural": "/neural/DEMO-I002",
+        "permalink": "/n/DEMO-I002"
+      },
+      "article": null
+    },
+    "DEMO-J001": {
+      "id": "DEMO-J001",
+      "type": "problem",
+      "title": "Corruption",
+      "slug": "demo-corruption",
+      "primaryDomain": "J",
+      "epistemicStatus": "INV",
+      "validationStatus": "DRAFT",
+      "summary": "Nœud de démonstration, contenu non validé : Corruption.",
+      "investigations": null,
+      "domains": ["J"],
+      "origin": "IA",
+      "restitution": "NEW",
+      "epistemicLabel": "À investiguer",
+      "geo": null,
+      "dates": {
+        "phenomenon": null,
+        "publication": null,
+        "integration": "2026-12-13T11:23:48+00:00"
+      },
+      "links": {
+        "self": "/api/v1/nodes/DEMO-J001",
+        "neighborhood": "/api/v1/graph/neighborhood?node=DEMO-J001",
+        "neural": "/neural/DEMO-J001",
+        "permalink": "/n/DEMO-J001"
+      },
+      "article": null
+    },
+    "DEMO-K001": {
+      "id": "DEMO-K001",
+      "type": "law",
+      "title": "Législation environnementale",
+      "slug": "demo-legislation-environnementale",
+      "primaryDomain": "K",
+      "epistemicStatus": "INV",
+      "validationStatus": "DRAFT",
+      "summary": "Nœud de démonstration, contenu non validé : Législation environnementale.",
+      "investigations": null,
+      "domains": ["K"],
+      "origin": "IA",
+      "restitution": "NEW",
+      "epistemicLabel": "À investiguer",
+      "geo": null,
+      "dates": {
+        "phenomenon": null,
+        "publication": null,
+        "integration": "2026-12-13T11:23:48+00:00"
+      },
+      "links": {
+        "self": "/api/v1/nodes/DEMO-K001",
+        "neighborhood": "/api/v1/graph/neighborhood?node=DEMO-K001",
+        "neural": "/neural/DEMO-K001",
+        "permalink": "/n/DEMO-K001"
+      },
+      "article": null
+    },
+    "DEMO-L001": {
+      "id": "DEMO-L001",
+      "type": "concept",
+      "title": "Fertilité",
+      "slug": "demo-fertilite",
+      "primaryDomain": "L",
+      "epistemicStatus": "INV",
+      "validationStatus": "DRAFT",
+      "summary": "Nœud de démonstration, contenu non validé : Fertilité.",
+      "investigations": null,
+      "domains": ["L"],
+      "origin": "IA",
+      "restitution": "NEW",
+      "epistemicLabel": "À investiguer",
+      "geo": null,
+      "dates": {
+        "phenomenon": null,
+        "publication": null,
+        "integration": "2026-12-13T11:23:48+00:00"
+      },
+      "links": {
+        "self": "/api/v1/nodes/DEMO-L001",
+        "neighborhood": "/api/v1/graph/neighborhood?node=DEMO-L001",
+        "neural": "/neural/DEMO-L001",
+        "permalink": "/n/DEMO-L001"
+      },
+      "article": null
+    },
+    "DEMO-M001": {
+      "id": "DEMO-M001",
+      "type": "concept",
+      "title": "Transport maritime",
+      "slug": "demo-transport-maritime",
+      "primaryDomain": "M",
+      "epistemicStatus": "INV",
+      "validationStatus": "DRAFT",
+      "summary": "Nœud de démonstration, contenu non validé : Transport maritime.",
+      "investigations": null,
+      "domains": ["M"],
+      "origin": "IA",
+      "restitution": "NEW",
+      "epistemicLabel": "À investiguer",
+      "geo": null,
+      "dates": {
+        "phenomenon": null,
+        "publication": null,
+        "integration": "2026-12-13T11:23:48+00:00"
+      },
+      "links": {
+        "self": "/api/v1/nodes/DEMO-M001",
+        "neighborhood": "/api/v1/graph/neighborhood?node=DEMO-M001",
+        "neural": "/neural/DEMO-M001",
+        "permalink": "/n/DEMO-M001"
+      },
+      "article": null
+    }
+  },
+  "relations": {
+    "DEMO-A001": [
+      {
+        "id": "01a26f25-0a2e-7f8b-89be-021291547328",
+        "source": "DEMO-G001",
+        "target": "DEMO-A001",
+        "targetKind": "entry",
+        "type": "MAY_CAUSE",
+        "direction": "DIRECTED",
+        "description": "Relation de démonstration : piste thématique, aucune causalité affirmée.",
+        "justification": null,
+        "epistemicStatus": "HYP",
+        "epistemicLabel": "Hypothèse",
+        "validationStatus": "DRAFT",
+        "origin": "IA",
+        "causalClaim": false,
+        "sources": []
+      },
+      {
+        "id": "01a26f25-0a2f-7e0a-831c-e86cfbb99c29",
+        "source": "DEMO-G004",
+        "target": "DEMO-A001",
+        "targetKind": "entry",
+        "type": "REQUIRES_INVESTIGATION",
+        "direction": "UNSPECIFIED",
+        "description": "Relation de démonstration : piste thématique, aucune causalité affirmée.",
+        "justification": null,
+        "epistemicStatus": "INV",
+        "epistemicLabel": "À investiguer",
+        "validationStatus": "DRAFT",
+        "origin": "IA",
+        "causalClaim": false,
+        "sources": []
+      },
+      {
+        "id": "01a26f25-0a30-720b-914c-406879bf3fd2",
+        "source": "DEMO-A001",
+        "target": "DEMO-L001",
+        "targetKind": "entry",
+        "type": "RELATED_TO",
+        "direction": "UNSPECIFIED",
+        "description": "Relation de démonstration : piste thématique, aucune causalité affirmée.",
+        "justification": null,
+        "epistemicStatus": "HYP",
+        "epistemicLabel": "Hypothèse",
+        "validationStatus": "DRAFT",
+        "origin": "IA",
+        "causalClaim": false,
+        "sources": []
+      },
+      {
+        "id": "01a26f25-0a30-7507-914c-40687a8cfc00",
+        "source": "DEMO-AO01",
+        "target": "DEMO-A001",
+        "targetKind": "entry",
+        "type": "RELATED_TO",
+        "direction": "UNSPECIFIED",
+        "description": "Relation de démonstration : piste thématique, aucune causalité affirmée.",
+        "justification": null,
+        "epistemicStatus": "HYP",
+        "epistemicLabel": "Hypothèse",
+        "validationStatus": "DRAFT",
+        "origin": "IA",
+        "causalClaim": false,
+        "sources": []
+      }
+    ],
+    "DEMO-AF01": [
+      {
+        "id": "01a26f25-0a31-7c97-b941-620ee2ed812b",
+        "source": "DEMO-AF01",
+        "target": "DEMO-AF02",
+        "targetKind": "entry",
+        "type": "RELATED_TO",
+        "direction": "UNSPECIFIED",
+        "description": "Relation de démonstration : piste thématique, aucune causalité affirmée.",
+        "justification": null,
+        "epistemicStatus": "HYP",
+        "epistemicLabel": "Hypothèse",
+        "validationStatus": "DRAFT",
+        "origin": "IA",
+        "causalClaim": false,
+        "sources": []
+      },
+      {
+        "id": "01a26f25-0a31-7f5b-b941-620ee3a2be68",
+        "source": "DEMO-AF01",
+        "target": "DEMO-AF03",
+        "targetKind": "entry",
+        "type": "RELATED_TO",
+        "direction": "UNSPECIFIED",
+        "description": "Relation de démonstration : piste thématique, aucune causalité affirmée.",
+        "justification": null,
+        "epistemicStatus": "CTR",
+        "epistemicLabel": "Controverse",
+        "validationStatus": "DRAFT",
+        "origin": "IA",
+        "causalClaim": false,
+        "sources": []
+      }
+    ],
+    "DEMO-AF02": [
+      {
+        "id": "01a26f25-0a31-7c97-b941-620ee2ed812b",
+        "source": "DEMO-AF01",
+        "target": "DEMO-AF02",
+        "targetKind": "entry",
+        "type": "RELATED_TO",
+        "direction": "UNSPECIFIED",
+        "description": "Relation de démonstration : piste thématique, aucune causalité affirmée.",
+        "justification": null,
+        "epistemicStatus": "HYP",
+        "epistemicLabel": "Hypothèse",
+        "validationStatus": "DRAFT",
+        "origin": "IA",
+        "causalClaim": false,
+        "sources": []
+      },
+      {
+        "id": "01a26f25-0a32-7345-9f35-2eea4b76cf25",
+        "source": "DEMO-AF02",
+        "target": "DEMO-H001",
+        "targetKind": "entry",
+        "type": "RELATED_TO",
+        "direction": "UNSPECIFIED",
+        "description": "Relation de démonstration : piste thématique, aucune causalité affirmée.",
+        "justification": null,
+        "epistemicStatus": "HYP",
+        "epistemicLabel": "Hypothèse",
+        "validationStatus": "DRAFT",
+        "origin": "IA",
+        "causalClaim": false,
+        "sources": []
+      }
+    ],
+    "DEMO-AF03": [
+      {
+        "id": "01a26f25-0a31-7f5b-b941-620ee3a2be68",
+        "source": "DEMO-AF01",
+        "target": "DEMO-AF03",
+        "targetKind": "entry",
+        "type": "RELATED_TO",
+        "direction": "UNSPECIFIED",
+        "description": "Relation de démonstration : piste thématique, aucune causalité affirmée.",
+        "justification": null,
+        "epistemicStatus": "CTR",
+        "epistemicLabel": "Controverse",
+        "validationStatus": "DRAFT",
+        "origin": "IA",
+        "causalClaim": false,
+        "sources": []
+      }
+    ],
+    "DEMO-AG01": [
+      {
+        "id": "01a26f25-0a32-76a1-9f35-2eea4c03a007",
+        "source": "DEMO-AG01",
+        "target": "DEMO-H001",
+        "targetKind": "entry",
+        "type": "RELATED_TO",
+        "direction": "UNSPECIFIED",
+        "description": "Relation de démonstration : piste thématique, aucune causalité affirmée.",
+        "justification": null,
+        "epistemicStatus": "HYP",
+        "epistemicLabel": "Hypothèse",
+        "validationStatus": "DRAFT",
+        "origin": "IA",
+        "causalClaim": false,
+        "sources": []
+      }
+    ],
+    "DEMO-AK01": [
+      {
+        "id": "01a26f25-0a31-74f7-b941-620ee12bfd12",
+        "source": "DEMO-AK01",
+        "target": "DEMO-AM01",
+        "targetKind": "entry",
+        "type": "CONTRADICTS",
+        "direction": "UNSPECIFIED",
+        "description": "Relation de démonstration : piste thématique, aucune causalité affirmée.",
+        "justification": null,
+        "epistemicStatus": "CTR",
+        "epistemicLabel": "Controverse",
+        "validationStatus": "DRAFT",
+        "origin": "IA",
+        "causalClaim": false,
+        "sources": []
+      }
+    ],
+    "DEMO-AM01": [
+      {
+        "id": "01a26f25-0a31-723b-b941-620ee045e90c",
+        "source": "DEMO-I002",
+        "target": "DEMO-AM01",
+        "targetKind": "entry",
+        "type": "REQUIRES_INVESTIGATION",
+        "direction": "UNSPECIFIED",
+        "description": "Relation de démonstration : piste thématique, aucune causalité affirmée.",
+        "justification": null,
+        "epistemicStatus": "INV",
+        "epistemicLabel": "À investiguer",
+        "validationStatus": "DRAFT",
+        "origin": "IA",
+        "causalClaim": false,
+        "sources": []
+      },
+      {
+        "id": "01a26f25-0a31-74f7-b941-620ee12bfd12",
+        "source": "DEMO-AK01",
+        "target": "DEMO-AM01",
+        "targetKind": "entry",
+        "type": "CONTRADICTS",
+        "direction": "UNSPECIFIED",
+        "description": "Relation de démonstration : piste thématique, aucune causalité affirmée.",
+        "justification": null,
+        "epistemicStatus": "CTR",
+        "epistemicLabel": "Controverse",
+        "validationStatus": "DRAFT",
+        "origin": "IA",
+        "causalClaim": false,
+        "sources": []
+      },
+      {
+        "id": "01a26f25-0a31-7783-b941-620ee1662d07",
+        "source": "DEMO-AM01",
+        "target": "DEMO-B001",
+        "targetKind": "entry",
+        "type": "RELATED_TO",
+        "direction": "UNSPECIFIED",
+        "description": "Relation de démonstration : piste thématique, aucune causalité affirmée.",
+        "justification": null,
+        "epistemicStatus": "HYP",
+        "epistemicLabel": "Hypothèse",
+        "validationStatus": "DRAFT",
+        "origin": "IA",
+        "causalClaim": false,
+        "sources": []
+      },
+      {
+        "id": "01a26f25-0a32-7a41-9f35-2eea4c35f5bb",
+        "source": "DEMO-H001",
+        "target": "DEMO-AM01",
+        "targetKind": "entry",
+        "type": "RELATED_TO",
+        "direction": "UNSPECIFIED",
+        "description": "Relation de démonstration : piste thématique, aucune causalité affirmée.",
+        "justification": null,
+        "epistemicStatus": "HYP",
+        "epistemicLabel": "Hypothèse",
+        "validationStatus": "DRAFT",
+        "origin": "IA",
+        "causalClaim": false,
+        "sources": []
+      }
+    ],
+    "DEMO-AO01": [
+      {
+        "id": "01a26f25-0a30-7507-914c-40687a8cfc00",
+        "source": "DEMO-AO01",
+        "target": "DEMO-A001",
+        "targetKind": "entry",
+        "type": "RELATED_TO",
+        "direction": "UNSPECIFIED",
+        "description": "Relation de démonstration : piste thématique, aucune causalité affirmée.",
+        "justification": null,
+        "epistemicStatus": "HYP",
+        "epistemicLabel": "Hypothèse",
+        "validationStatus": "DRAFT",
+        "origin": "IA",
+        "causalClaim": false,
+        "sources": []
+      },
+      {
+        "id": "01a26f25-0a30-777b-914c-40687af07689",
+        "source": "DEMO-AO01",
+        "target": "DEMO-L001",
+        "targetKind": "entry",
+        "type": "REQUIRES_INVESTIGATION",
+        "direction": "UNSPECIFIED",
+        "description": "Relation de démonstration : piste thématique, aucune causalité affirmée.",
+        "justification": null,
+        "epistemicStatus": "INV",
+        "epistemicLabel": "À investiguer",
+        "validationStatus": "DRAFT",
+        "origin": "IA",
+        "causalClaim": false,
+        "sources": []
+      }
+    ],
+    "DEMO-B001": [
+      {
+        "id": "01a26f25-0a31-7783-b941-620ee1662d07",
+        "source": "DEMO-AM01",
+        "target": "DEMO-B001",
+        "targetKind": "entry",
+        "type": "RELATED_TO",
+        "direction": "UNSPECIFIED",
+        "description": "Relation de démonstration : piste thématique, aucune causalité affirmée.",
+        "justification": null,
+        "epistemicStatus": "HYP",
+        "epistemicLabel": "Hypothèse",
+        "validationStatus": "DRAFT",
+        "origin": "IA",
+        "causalClaim": false,
+        "sources": []
+      },
+      {
+        "id": "01a26f25-0a31-79fb-b941-620ee24d43a0",
+        "source": "DEMO-B001",
+        "target": "DEMO-B002",
+        "targetKind": "entry",
+        "type": "RELATED_TO",
+        "direction": "UNSPECIFIED",
+        "description": "Relation de démonstration : piste thématique, aucune causalité affirmée.",
+        "justification": null,
+        "epistemicStatus": "HYP",
+        "epistemicLabel": "Hypothèse",
+        "validationStatus": "DRAFT",
+        "origin": "IA",
+        "causalClaim": false,
+        "sources": []
+      }
+    ],
+    "DEMO-B002": [
+      {
+        "id": "01a26f25-0a31-79fb-b941-620ee24d43a0",
+        "source": "DEMO-B001",
+        "target": "DEMO-B002",
+        "targetKind": "entry",
+        "type": "RELATED_TO",
+        "direction": "UNSPECIFIED",
+        "description": "Relation de démonstration : piste thématique, aucune causalité affirmée.",
+        "justification": null,
+        "epistemicStatus": "HYP",
+        "epistemicLabel": "Hypothèse",
+        "validationStatus": "DRAFT",
+        "origin": "IA",
+        "causalClaim": false,
+        "sources": []
+      }
+    ],
+    "DEMO-G001": [
+      {
+        "id": "01a26f25-0a2c-7df0-811f-3ab72c0908aa",
+        "source": "DEMO-G001",
+        "target": "DEMO-G002",
+        "targetKind": "entry",
+        "type": "RELATED_TO",
+        "direction": "UNSPECIFIED",
+        "description": "Relation de démonstration : piste thématique, aucune causalité affirmée.",
+        "justification": null,
+        "epistemicStatus": "HYP",
+        "epistemicLabel": "Hypothèse",
+        "validationStatus": "DRAFT",
+        "origin": "IA",
+        "causalClaim": false,
+        "sources": []
+      },
+      {
+        "id": "01a26f25-0a2d-74d4-b747-c41969cd2f2b",
+        "source": "DEMO-G001",
+        "target": "DEMO-G003",
+        "targetKind": "entry",
+        "type": "RELATED_TO",
+        "direction": "UNSPECIFIED",
+        "description": "Relation de démonstration : piste thématique, aucune causalité affirmée.",
+        "justification": null,
+        "epistemicStatus": "HYP",
+        "epistemicLabel": "Hypothèse",
+        "validationStatus": "DRAFT",
+        "origin": "IA",
+        "causalClaim": false,
+        "sources": []
+      },
+      {
+        "id": "01a26f25-0a2d-7d6c-b747-c4196ac5c796",
+        "source": "DEMO-G004",
+        "target": "DEMO-G001",
+        "targetKind": "entry",
+        "type": "PART_OF",
+        "direction": "UNSPECIFIED",
+        "description": "Relation de démonstration : piste thématique, aucune causalité affirmée.",
+        "justification": null,
+        "epistemicStatus": "HYP",
+        "epistemicLabel": "Hypothèse",
+        "validationStatus": "DRAFT",
+        "origin": "IA",
+        "causalClaim": false,
+        "sources": []
+      },
+      {
+        "id": "01a26f25-0a2e-7603-89be-021290b0a60c",
+        "source": "DEMO-G001",
+        "target": "DEMO-G005",
+        "targetKind": "entry",
+        "type": "MAY_CAUSE",
+        "direction": "DIRECTED",
+        "description": "Relation de démonstration : piste thématique, aucune causalité affirmée.",
+        "justification": null,
+        "epistemicStatus": "HYP",
+        "epistemicLabel": "Hypothèse",
+        "validationStatus": "DRAFT",
+        "origin": "IA",
+        "causalClaim": false,
+        "sources": []
+      },
+      {
+        "id": "01a26f25-0a2e-7f8b-89be-021291547328",
+        "source": "DEMO-G001",
+        "target": "DEMO-A001",
+        "targetKind": "entry",
+        "type": "MAY_CAUSE",
+        "direction": "DIRECTED",
+        "description": "Relation de démonstration : piste thématique, aucune causalité affirmée.",
+        "justification": null,
+        "epistemicStatus": "HYP",
+        "epistemicLabel": "Hypothèse",
+        "validationStatus": "DRAFT",
+        "origin": "IA",
+        "causalClaim": false,
+        "sources": []
+      },
+      {
+        "id": "01a26f25-0a2f-7542-831c-e86cfab60ce5",
+        "source": "DEMO-G001",
+        "target": "DEMO-K001",
+        "targetKind": "entry",
+        "type": "REGULATED_BY",
+        "direction": "UNSPECIFIED",
+        "description": "Relation de démonstration : piste thématique, aucune causalité affirmée.",
+        "justification": null,
+        "epistemicStatus": "HYP",
+        "epistemicLabel": "Hypothèse",
+        "validationStatus": "DRAFT",
+        "origin": "IA",
+        "causalClaim": false,
+        "sources": []
+      },
+      {
+        "id": "01a26f25-0a2f-797e-831c-e86cfaf0a2d0",
+        "source": "DEMO-M001",
+        "target": "DEMO-G001",
+        "targetKind": "entry",
+        "type": "RELATED_TO",
+        "direction": "UNSPECIFIED",
+        "description": "Relation de démonstration : piste thématique, aucune causalité affirmée.",
+        "justification": null,
+        "epistemicStatus": "HYP",
+        "epistemicLabel": "Hypothèse",
+        "validationStatus": "DRAFT",
+        "origin": "IA",
+        "causalClaim": false,
+        "sources": []
+      }
+    ],
+    "DEMO-G002": [
+      {
+        "id": "01a26f25-0a2c-7df0-811f-3ab72c0908aa",
+        "source": "DEMO-G001",
+        "target": "DEMO-G002",
+        "targetKind": "entry",
+        "type": "RELATED_TO",
+        "direction": "UNSPECIFIED",
+        "description": "Relation de démonstration : piste thématique, aucune causalité affirmée.",
+        "justification": null,
+        "epistemicStatus": "HYP",
+        "epistemicLabel": "Hypothèse",
+        "validationStatus": "DRAFT",
+        "origin": "IA",
+        "causalClaim": false,
+        "sources": []
+      }
+    ],
+    "DEMO-G003": [
+      {
+        "id": "01a26f25-0a2d-74d4-b747-c41969cd2f2b",
+        "source": "DEMO-G001",
+        "target": "DEMO-G003",
+        "targetKind": "entry",
+        "type": "RELATED_TO",
+        "direction": "UNSPECIFIED",
+        "description": "Relation de démonstration : piste thématique, aucune causalité affirmée.",
+        "justification": null,
+        "epistemicStatus": "HYP",
+        "epistemicLabel": "Hypothèse",
+        "validationStatus": "DRAFT",
+        "origin": "IA",
+        "causalClaim": false,
+        "sources": []
+      },
+      {
+        "id": "01a26f25-0a32-7e51-9f35-2eea4cadee29",
+        "source": "DEMO-G003",
+        "target": "DEMO-J001",
+        "targetKind": "entry",
+        "type": "REQUIRES_INVESTIGATION",
+        "direction": "UNSPECIFIED",
+        "description": "Relation de démonstration : piste thématique, aucune causalité affirmée.",
+        "justification": null,
+        "epistemicStatus": "INV",
+        "epistemicLabel": "À investiguer",
+        "validationStatus": "DRAFT",
+        "origin": "IA",
+        "causalClaim": false,
+        "sources": []
+      }
+    ],
+    "DEMO-G004": [
+      {
+        "id": "01a26f25-0a2d-7d6c-b747-c4196ac5c796",
+        "source": "DEMO-G004",
+        "target": "DEMO-G001",
+        "targetKind": "entry",
+        "type": "PART_OF",
+        "direction": "UNSPECIFIED",
+        "description": "Relation de démonstration : piste thématique, aucune causalité affirmée.",
+        "justification": null,
+        "epistemicStatus": "HYP",
+        "epistemicLabel": "Hypothèse",
+        "validationStatus": "DRAFT",
+        "origin": "IA",
+        "causalClaim": false,
+        "sources": []
+      },
+      {
+        "id": "01a26f25-0a2f-7e0a-831c-e86cfbb99c29",
+        "source": "DEMO-G004",
+        "target": "DEMO-A001",
+        "targetKind": "entry",
+        "type": "REQUIRES_INVESTIGATION",
+        "direction": "UNSPECIFIED",
+        "description": "Relation de démonstration : piste thématique, aucune causalité affirmée.",
+        "justification": null,
+        "epistemicStatus": "INV",
+        "epistemicLabel": "À investiguer",
+        "validationStatus": "DRAFT",
+        "origin": "IA",
+        "causalClaim": false,
+        "sources": []
+      }
+    ],
+    "DEMO-G005": [
+      {
+        "id": "01a26f25-0a2e-7603-89be-021290b0a60c",
+        "source": "DEMO-G001",
+        "target": "DEMO-G005",
+        "targetKind": "entry",
+        "type": "MAY_CAUSE",
+        "direction": "DIRECTED",
+        "description": "Relation de démonstration : piste thématique, aucune causalité affirmée.",
+        "justification": null,
+        "epistemicStatus": "HYP",
+        "epistemicLabel": "Hypothèse",
+        "validationStatus": "DRAFT",
+        "origin": "IA",
+        "causalClaim": false,
+        "sources": []
+      }
+    ],
+    "DEMO-H001": [
+      {
+        "id": "01a26f25-0a32-7345-9f35-2eea4b76cf25",
+        "source": "DEMO-AF02",
+        "target": "DEMO-H001",
+        "targetKind": "entry",
+        "type": "RELATED_TO",
+        "direction": "UNSPECIFIED",
+        "description": "Relation de démonstration : piste thématique, aucune causalité affirmée.",
+        "justification": null,
+        "epistemicStatus": "HYP",
+        "epistemicLabel": "Hypothèse",
+        "validationStatus": "DRAFT",
+        "origin": "IA",
+        "causalClaim": false,
+        "sources": []
+      },
+      {
+        "id": "01a26f25-0a32-76a1-9f35-2eea4c03a007",
+        "source": "DEMO-AG01",
+        "target": "DEMO-H001",
+        "targetKind": "entry",
+        "type": "RELATED_TO",
+        "direction": "UNSPECIFIED",
+        "description": "Relation de démonstration : piste thématique, aucune causalité affirmée.",
+        "justification": null,
+        "epistemicStatus": "HYP",
+        "epistemicLabel": "Hypothèse",
+        "validationStatus": "DRAFT",
+        "origin": "IA",
+        "causalClaim": false,
+        "sources": []
+      },
+      {
+        "id": "01a26f25-0a32-7a41-9f35-2eea4c35f5bb",
+        "source": "DEMO-H001",
+        "target": "DEMO-AM01",
+        "targetKind": "entry",
+        "type": "RELATED_TO",
+        "direction": "UNSPECIFIED",
+        "description": "Relation de démonstration : piste thématique, aucune causalité affirmée.",
+        "justification": null,
+        "epistemicStatus": "HYP",
+        "epistemicLabel": "Hypothèse",
+        "validationStatus": "DRAFT",
+        "origin": "IA",
+        "causalClaim": false,
+        "sources": []
+      }
+    ],
+    "DEMO-I001": [
+      {
+        "id": "01a26f25-0a30-7cc7-914c-40687c528770",
+        "source": "DEMO-J001",
+        "target": "DEMO-I001",
+        "targetKind": "entry",
+        "type": "RELATED_TO",
+        "direction": "UNSPECIFIED",
+        "description": "Relation de démonstration : piste thématique, aucune causalité affirmée.",
+        "justification": null,
+        "epistemicStatus": "HYP",
+        "epistemicLabel": "Hypothèse",
+        "validationStatus": "DRAFT",
+        "origin": "IA",
+        "causalClaim": false,
+        "sources": []
+      },
+      {
+        "id": "01a26f25-0a30-7f2b-914c-40687cf9f47e",
+        "source": "DEMO-I002",
+        "target": "DEMO-I001",
+        "targetKind": "entry",
+        "type": "PART_OF",
+        "direction": "UNSPECIFIED",
+        "description": "Relation de démonstration : piste thématique, aucune causalité affirmée.",
+        "justification": null,
+        "epistemicStatus": "HYP",
+        "epistemicLabel": "Hypothèse",
+        "validationStatus": "DRAFT",
+        "origin": "IA",
+        "causalClaim": false,
+        "sources": []
+      }
+    ],
+    "DEMO-I002": [
+      {
+        "id": "01a26f25-0a30-7f2b-914c-40687cf9f47e",
+        "source": "DEMO-I002",
+        "target": "DEMO-I001",
+        "targetKind": "entry",
+        "type": "PART_OF",
+        "direction": "UNSPECIFIED",
+        "description": "Relation de démonstration : piste thématique, aucune causalité affirmée.",
+        "justification": null,
+        "epistemicStatus": "HYP",
+        "epistemicLabel": "Hypothèse",
+        "validationStatus": "DRAFT",
+        "origin": "IA",
+        "causalClaim": false,
+        "sources": []
+      },
+      {
+        "id": "01a26f25-0a31-723b-b941-620ee045e90c",
+        "source": "DEMO-I002",
+        "target": "DEMO-AM01",
+        "targetKind": "entry",
+        "type": "REQUIRES_INVESTIGATION",
+        "direction": "UNSPECIFIED",
+        "description": "Relation de démonstration : piste thématique, aucune causalité affirmée.",
+        "justification": null,
+        "epistemicStatus": "INV",
+        "epistemicLabel": "À investiguer",
+        "validationStatus": "DRAFT",
+        "origin": "IA",
+        "causalClaim": false,
+        "sources": []
+      }
+    ],
+    "DEMO-J001": [
+      {
+        "id": "01a26f25-0a30-79ff-914c-40687b78dcac",
+        "source": "DEMO-J001",
+        "target": "DEMO-K001",
+        "targetKind": "entry",
+        "type": "RELATED_TO",
+        "direction": "UNSPECIFIED",
+        "description": "Relation de démonstration : piste thématique, aucune causalité affirmée.",
+        "justification": null,
+        "epistemicStatus": "HYP",
+        "epistemicLabel": "Hypothèse",
+        "validationStatus": "DRAFT",
+        "origin": "IA",
+        "causalClaim": false,
+        "sources": []
+      },
+      {
+        "id": "01a26f25-0a30-7cc7-914c-40687c528770",
+        "source": "DEMO-J001",
+        "target": "DEMO-I001",
+        "targetKind": "entry",
+        "type": "RELATED_TO",
+        "direction": "UNSPECIFIED",
+        "description": "Relation de démonstration : piste thématique, aucune causalité affirmée.",
+        "justification": null,
+        "epistemicStatus": "HYP",
+        "epistemicLabel": "Hypothèse",
+        "validationStatus": "DRAFT",
+        "origin": "IA",
+        "causalClaim": false,
+        "sources": []
+      },
+      {
+        "id": "01a26f25-0a32-7e51-9f35-2eea4cadee29",
+        "source": "DEMO-G003",
+        "target": "DEMO-J001",
+        "targetKind": "entry",
+        "type": "REQUIRES_INVESTIGATION",
+        "direction": "UNSPECIFIED",
+        "description": "Relation de démonstration : piste thématique, aucune causalité affirmée.",
+        "justification": null,
+        "epistemicStatus": "INV",
+        "epistemicLabel": "À investiguer",
+        "validationStatus": "DRAFT",
+        "origin": "IA",
+        "causalClaim": false,
+        "sources": []
+      }
+    ],
+    "DEMO-K001": [
+      {
+        "id": "01a26f25-0a2f-7542-831c-e86cfab60ce5",
+        "source": "DEMO-G001",
+        "target": "DEMO-K001",
+        "targetKind": "entry",
+        "type": "REGULATED_BY",
+        "direction": "UNSPECIFIED",
+        "description": "Relation de démonstration : piste thématique, aucune causalité affirmée.",
+        "justification": null,
+        "epistemicStatus": "HYP",
+        "epistemicLabel": "Hypothèse",
+        "validationStatus": "DRAFT",
+        "origin": "IA",
+        "causalClaim": false,
+        "sources": []
+      },
+      {
+        "id": "01a26f25-0a30-79ff-914c-40687b78dcac",
+        "source": "DEMO-J001",
+        "target": "DEMO-K001",
+        "targetKind": "entry",
+        "type": "RELATED_TO",
+        "direction": "UNSPECIFIED",
+        "description": "Relation de démonstration : piste thématique, aucune causalité affirmée.",
+        "justification": null,
+        "epistemicStatus": "HYP",
+        "epistemicLabel": "Hypothèse",
+        "validationStatus": "DRAFT",
+        "origin": "IA",
+        "causalClaim": false,
+        "sources": []
+      }
+    ],
+    "DEMO-L001": [
+      {
+        "id": "01a26f25-0a30-720b-914c-406879bf3fd2",
+        "source": "DEMO-A001",
+        "target": "DEMO-L001",
+        "targetKind": "entry",
+        "type": "RELATED_TO",
+        "direction": "UNSPECIFIED",
+        "description": "Relation de démonstration : piste thématique, aucune causalité affirmée.",
+        "justification": null,
+        "epistemicStatus": "HYP",
+        "epistemicLabel": "Hypothèse",
+        "validationStatus": "DRAFT",
+        "origin": "IA",
+        "causalClaim": false,
+        "sources": []
+      },
+      {
+        "id": "01a26f25-0a30-777b-914c-40687af07689",
+        "source": "DEMO-AO01",
+        "target": "DEMO-L001",
+        "targetKind": "entry",
+        "type": "REQUIRES_INVESTIGATION",
+        "direction": "UNSPECIFIED",
+        "description": "Relation de démonstration : piste thématique, aucune causalité affirmée.",
+        "justification": null,
+        "epistemicStatus": "INV",
+        "epistemicLabel": "À investiguer",
+        "validationStatus": "DRAFT",
+        "origin": "IA",
+        "causalClaim": false,
+        "sources": []
+      }
+    ],
+    "DEMO-M001": [
+      {
+        "id": "01a26f25-0a2f-797e-831c-e86cfaf0a2d0",
+        "source": "DEMO-M001",
+        "target": "DEMO-G001",
+        "targetKind": "entry",
+        "type": "RELATED_TO",
+        "direction": "UNSPECIFIED",
+        "description": "Relation de démonstration : piste thématique, aucune causalité affirmée.",
+        "justification": null,
+        "epistemicStatus": "HYP",
+        "epistemicLabel": "Hypothèse",
+        "validationStatus": "DRAFT",
+        "origin": "IA",
+        "causalClaim": false,
+        "sources": []
+      }
+    ]
+  },
+  "articles": {
+    "ART-DEMO-G001": {
+      "article": {
+        "id": "ART-DEMO-G001",
+        "node": "DEMO-G001",
+        "title": "Pollution maritime (démonstration)",
+        "subtitle": "Chapitre pilote fictif",
+        "slug": "demo-pollution-maritime",
+        "language": "fr",
+        "format": "standard",
+        "editorialStatus": "DRAFT",
+        "scientificStatus": "DRAFT",
+        "revision": 1,
+        "updatedAt": "2026-12-13T11:23:48+00:00",
+        "links": {
+          "self": "/api/v1/articles/ART-DEMO-G001",
+          "revisions": "/api/v1/articles/ART-DEMO-G001/revisions",
+          "neural": "/neural/DEMO-G001",
+          "permalink": "/a/ART-DEMO-G001"
+        },
+        "content": {
+          "sections": [
+            {
+              "type": "notice",
+              "text": "Article de démonstration. Contenu provisoire, non validé, sans valeur scientifique ; aucune statistique ni source n’y est affirmée."
+            },
+            {
+              "type": "summary",
+              "title": "Résumé",
+              "text": "Cette fiche illustre la structure d’un article RISS : définition, mécanismes à documenter, interdépendances, hypothèses, investigations et sources."
+            },
+            {
+              "type": "definition",
+              "title": "Définition de travail",
+              "text": "Introduction dans le milieu marin de substances ou d’objets susceptibles d’en altérer l’état, à préciser à partir de définitions institutionnelles sourcées."
+            },
+            {
+              "type": "mechanisms",
+              "title": "Mécanismes à documenter",
+              "items": [
+                "Apports depuis la terre (déchets, rejets industriels)",
+                "Apports liés au transport maritime",
+                "Fragmentation en microplastiques"
+              ]
+            },
+            {
+              "type": "hypotheses",
+              "title": "Hypothèses à tester",
+              "items": [
+                "Effets sur la biodiversité marine",
+                "Effets sur la santé humaine par la chaîne alimentaire"
+              ]
+            },
+            {
+              "type": "investigations",
+              "title": "Investigations",
+              "items": [
+                "Recenser les sources institutionnelles et scientifiques datées",
+                "Distinguer faits établis, hypothèses et controverses"
+              ]
+            },
+            {
+              "type": "bibliography",
+              "title": "Bibliographie",
+              "items": []
+            }
+          ]
+        }
+      },
+      "revisions": [
+        {
+          "number": 1,
+          "title": "Pollution maritime (démonstration)",
+          "author": "jeu de démonstration",
+          "comment": "Création",
+          "createdAt": "2026-12-13T11:23:48+00:00"
+        }
+      ],
+      "revisionContents": {
+        "1": {
+          "number": 1,
+          "title": "Pollution maritime (démonstration)",
+          "author": "jeu de démonstration",
+          "comment": "Création",
+          "createdAt": "2026-12-13T11:23:48+00:00",
+          "content": {
+            "sections": [
+              {
+                "type": "notice",
+                "text": "Article de démonstration. Contenu provisoire, non validé, sans valeur scientifique ; aucune statistique ni source n’y est affirmée."
+              },
+              {
+                "type": "summary",
+                "title": "Résumé",
+                "text": "Cette fiche illustre la structure d’un article RISS : définition, mécanismes à documenter, interdépendances, hypothèses, investigations et sources."
+              },
+              {
+                "type": "definition",
+                "title": "Définition de travail",
+                "text": "Introduction dans le milieu marin de substances ou d’objets susceptibles d’en altérer l’état, à préciser à partir de définitions institutionnelles sourcées."
+              },
+              {
+                "type": "mechanisms",
+                "title": "Mécanismes à documenter",
+                "items": [
+                  "Apports depuis la terre (déchets, rejets industriels)",
+                  "Apports liés au transport maritime",
+                  "Fragmentation en microplastiques"
+                ]
+              },
+              {
+                "type": "hypotheses",
+                "title": "Hypothèses à tester",
+                "items": [
+                  "Effets sur la biodiversité marine",
+                  "Effets sur la santé humaine par la chaîne alimentaire"
+                ]
+              },
+              {
+                "type": "investigations",
+                "title": "Investigations",
+                "items": [
+                  "Recenser les sources institutionnelles et scientifiques datées",
+                  "Distinguer faits établis, hypothèses et controverses"
+                ]
+              },
+              {
+                "type": "bibliography",
+                "title": "Bibliographie",
+                "items": []
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "methodologies": [
+    {
+      "code": "ACV",
+      "name": "Analyse du cycle de vie",
+      "definition": null,
+      "limitations": "Instrument de travail non validé scientifiquement (prompt §12).",
+      "origin": "IA",
+      "validationStatus": "DRAFT",
+      "version": "0.1"
+    },
+    {
+      "code": "FUIE",
+      "name": "Fiche universelle d'investigation événementielle",
+      "definition": null,
+      "limitations": "Instrument de travail non validé scientifiquement (prompt §12).",
+      "origin": "ORI",
+      "validationStatus": "DRAFT",
+      "version": "0.1"
+    },
+    {
+      "code": "OIP",
+      "name": "Obsolescence institutionnelle positive",
+      "definition": null,
+      "limitations": "Instrument de travail non validé scientifiquement (prompt §12).",
+      "origin": "ORI",
+      "validationStatus": "DRAFT",
+      "version": "0.1"
+    },
+    {
+      "code": "PSR",
+      "name": "Principe de subsidiarité reproductive",
+      "definition": null,
+      "limitations": "Instrument de travail non validé scientifiquement (prompt §12).",
+      "origin": "ORI",
+      "validationStatus": "DRAFT",
+      "version": "0.1"
+    },
+    {
+      "code": "PUAL",
+      "name": "Protocole universel d'audit des lois",
+      "definition": null,
+      "limitations": "Instrument de travail non validé scientifiquement (prompt §12).",
+      "origin": "ORI",
+      "validationStatus": "DRAFT",
+      "version": "0.1"
+    },
+    {
+      "code": "RIRC",
+      "name": "Recherche itérative récursive convergente",
+      "definition": null,
+      "limitations": "Instrument de travail non validé scientifiquement (prompt §12).",
+      "origin": "ORI",
+      "validationStatus": "DRAFT",
+      "version": "0.1"
+    },
+    {
+      "code": "SRP",
+      "name": "Synthèse des recherches parallèles",
+      "definition": null,
+      "limitations": "Instrument de travail non validé scientifiquement (prompt §12).",
+      "origin": "ORI",
+      "validationStatus": "DRAFT",
+      "version": "0.1"
+    },
+    {
+      "code": "TCS",
+      "name": "Test de couverture sociétale",
+      "definition": null,
+      "limitations": "Instrument de travail non validé scientifiquement (prompt §12).",
+      "origin": "ORI",
+      "validationStatus": "DRAFT",
+      "version": "0.1"
+    }
+  ]
+}

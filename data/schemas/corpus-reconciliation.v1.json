@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "description": "Décisions de réconciliation et de suspension appliquées par le convertisseur. Identifiants uniquement, aucun contenu de corpus.",
+  "suspendedRelations": [
+    {
+      "source": "RISS-B008",
+      "target": "W",
+      "decision": "L7",
+      "reason": "Lien retiré des relations actives en attendant sa justification ; trace conservée."
+    }
+  ],
+  "collisionCandidates": [
+    {
+      "ids": ["RISS-C008", "RISS-X008"],
+      "decision": "L5",
+      "note": "Collision sémantique candidate : unifier seulement après contrôle des sources et du périmètre ; conserver les deux alias et rattachements."
+    }
+  ]
+}
